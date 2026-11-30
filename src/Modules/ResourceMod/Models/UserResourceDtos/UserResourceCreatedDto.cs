@@ -1,3 +1,5 @@
+using Entity.ResourceMod;
+
 namespace ResourceMod.Models.UserResourceDtos;
 
 /// <summary>
@@ -8,5 +10,16 @@ public class UserResourceCreatedDto
     /// <summary>
     /// 新创建用户资源的唯一标识。
     /// </summary>
-    public Guid Id { get; set; }
+    public Guid Id
+    {
+        get; set;
+    }
+
+    public static UserResourceCreatedDto FromEntity(UserResource entity)
+    {
+        return new UserResourceCreatedDto
+        {
+            Id = entity.Id,
+        };
+    }
 }

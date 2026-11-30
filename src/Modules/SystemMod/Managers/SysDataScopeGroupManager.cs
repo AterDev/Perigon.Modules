@@ -54,12 +54,7 @@ public class SysDataScopeGroupManager(
 
     public async Task<SysDataScopeGroup> AddAsync(SysDataScopeGroupAddDto dto)
     {
-        SysDataScopeGroup entity = new()
-        {
-            Name = dto.Name,
-            Description = dto.Description,
-            IsEnabled = dto.IsEnabled
-        };
+        SysDataScopeGroup entity = dto.ToEntity();
         entity.Name = dto.Name.Trim();
         await InsertAsync(entity);
         return entity;
@@ -68,21 +63,12 @@ public class SysDataScopeGroupManager(
     public async Task<SysDataScopeGroup> UpdateAsync(Guid id, SysDataScopeGroupUpdateDto dto)
     {
         SysDataScopeGroup current = await _dbSet.Where(group => group.Id == id).SingleOrDefaultAsync()
-            ?? throw new BusinessException(Localizer.NotFoundResource, StatusCodes.Status404NotFound);
+            ?? throw new BusinessException(Localizer.System_NotFoundResource, StatusCodes.Status404NotFound);
 
+        dto.ApplyTo(current);
         if (dto.Name is not null)
         {
-            current.Name = dto.Name.Trim();
-        }
-
-        if (dto.Description is not null)
-        {
-            current.Description = dto.Description;
-        }
-
-        if (dto.IsEnabled is bool isEnabled)
-        {
-            current.IsEnabled = isEnabled;
+            current.Name = current.Name.Trim();
         }
 
         await _dbSet
@@ -121,7 +107,7 @@ public class SysDataScopeGroupManager(
                     .CountAsync();
                 if (userCount != userIds.Length)
                 {
-                    throw new BusinessException("One or more users do not exist.",
+                    throw new BusinessException(Localizer.System_DataScopeGroupUsersNotFound,
                         StatusCodes.Status400BadRequest);
                 }
             }
@@ -156,12 +142,7 @@ public class SysDataScopeGroupManager(
             group.DataScopes = scopes.Where(scope => scope.GroupId == group.Id).ToList();
         }
 
-        return groups.Select(group => new SysUserDataScopeGroupItemDto
-        {
-            Id = group.Id,
-            Name = group.Name,
-            DataScopes = group.DataScopes.Select(MapDataScope).ToList(),
-        }).ToList();
+        return groups.Select(SysUserDataScopeGroupItemDto.FromEntity).ToList();
     }
 
     public async Task<int> DeleteAsync(Guid id)
@@ -173,7 +154,7 @@ public class SysDataScopeGroupManager(
         if (hasScopes || hasUsers)
         {
             throw new BusinessException(
-                "Remove the group's data scopes and users before deleting it.",
+                Localizer.System_DataScopeGroupDeleteBlocked,
                 StatusCodes.Status409Conflict);
         }
 
@@ -189,35 +170,18 @@ public class SysDataScopeGroupManager(
     {
         if (!await HasPermissionAsync(groupId))
         {
-            throw new BusinessException(Localizer.NotFoundResource, StatusCodes.Status404NotFound);
+            throw new BusinessException(Localizer.System_NotFoundResource, StatusCodes.Status404NotFound);
         }
     }
 
-    private static SysDataScopeGroupItemDto MapItem(SysDataScopeGroup group) => new() { Id = group.Id, Name = group.Name, Description = group.Description, IsEnabled = group.IsEnabled };
+    private static SysDataScopeGroupItemDto MapItem(SysDataScopeGroup group)
+    {
+        return SysDataScopeGroupItemDto.FromEntity(group);
+    }
 
     private static SysDataScopeGroupDetailDto MapDetail(SysDataScopeGroup group, List<Guid> userIds)
     {
-        return new SysDataScopeGroupDetailDto
-        {
-            Id = group.Id,
-            Name = group.Name,
-            Description = group.Description,
-            IsEnabled = group.IsEnabled,
-            UserIds = userIds,
-            DataScopes = group.DataScopes.Select(MapDataScope).ToList(),
-        };
+        return SysDataScopeGroupDetailDto.FromEntity(group, userIds);
     }
 
-    private static SysDataScopeItemDto MapDataScope(SysDataScope scope)
-    {
-        return new SysDataScopeItemDto
-        {
-            Id = scope.Id,
-            Name = scope.Name,
-            ResourceCode = scope.ResourceCode,
-            TargetIds = scope.TargetIds,
-            ScopeType = scope.ScopeType,
-            GroupId = scope.GroupId,
-        };
-    }
 }

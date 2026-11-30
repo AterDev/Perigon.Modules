@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 import { PageList } from '../models/perigon/page-list.model';
 import { ArticleCategoryItemDto } from '../models/cmsmod/article-category-item-dto.model';
 import { ArticleCategoryAddDto } from '../models/cmsmod/article-category-add-dto.model';
-import { ArticleCategory } from '../models/entity/article-category.model';
 import { ArticleCategoryUpdateDto } from '../models/cmsmod/article-category-update-dto.model';
 import { ArticleCategoryDetailDto } from '../models/cmsmod/article-category-detail-dto.model';
 /**
@@ -32,9 +31,9 @@ export class ArticleCategoryService extends BaseService {
    * add ✅
    * @param data ArticleCategoryAddDto
    */
-  add(data: ArticleCategoryAddDto): Observable<ArticleCategory> {
+  add(data: ArticleCategoryAddDto): Observable<ArticleCategoryDetailDto> {
     const _url = `/api/ArticleCategory`;
-    return this.request<ArticleCategory>('post', _url, data);
+    return this.request<ArticleCategoryDetailDto>('post', _url, data);
   }
   /**
    * 更新 ✅

@@ -4,6 +4,7 @@ using EntityFramework.AppDbFactory;
 using Perigon.AspNetCore.Abstraction;
 using Perigon.PostgreSQL.Update;
 using Microsoft.AspNetCore.Http;
+using Share;
 using Share.Exceptions;
 
 namespace CMSMod.Managers;
@@ -30,29 +31,17 @@ public class ArticleManager(
             .WhereNotNull(filter.CatalogId, q => q.CatalogId == filter.CatalogId);
 
 
-        return await PageListAsync<ArticleFilterDto, ArticleItemDto>(filter, MapItem);
+        return await PageListAsync<ArticleFilterDto, ArticleItemDto>(filter, ArticleItemDto.FromEntity);
     }
-
-    private static ArticleItemDto MapItem(Article x) => new() { Id = x.Id, Title = x.Title, Description = x.Description, Authors = x.Authors, LanguageType = x.LanguageType, BlogType = x.ContentType, IsAudit = x.IsAudit, IsPublic = x.IsPublic, IsOriginal = x.IsOriginal, UserId = x.UserId, CatalogId = x.CatalogId, ViewCount = x.ViewCount, CreatedTime = x.CreatedTime, UpdatedTime = x.UpdatedTime };
 
     public async Task<Article> AddAsync(ArticleAddDto dto)
     {
         await EnsureCategoryAsync(dto.CatalogId);
-        Article entity = new()
-        {
-            Title = dto.Title,
-            Description = dto.Description,
-            Content = dto.Content,
-            Authors = GetCurrentAuthorName(),
-            LanguageType = dto.LanguageType,
-            ContentType = dto.BlogType,
-            IsAudit = false,
-            IsPublic = dto.IsPublic,
-            IsOriginal = dto.IsOriginal,
-            UserId = _userContext.UserId,
-            CatalogId = dto.CatalogId,
-            ViewCount = 0,
-        };
+        Article entity = dto.ToEntity();
+        entity.Authors = GetCurrentAuthorName();
+        entity.IsAudit = false;
+        entity.UserId = _userContext.UserId;
+        entity.ViewCount = 0;
         await InsertAsync(entity);
         return entity;
     }
@@ -61,7 +50,7 @@ public class ArticleManager(
     {
         if (!await HasPermissionAsync(id))
         {
-            throw new BusinessException("无权查看文章", StatusCodes.Status403Forbidden);
+            throw new BusinessException(Localizer.CMS_ArticleViewDenied, StatusCodes.Status403Forbidden);
         }
 
         Article? entity = await _dbSet
@@ -75,25 +64,7 @@ public class ArticleManager(
         ArticleCategory? catalog = await _dbContext.ArticleCategories
             .Where(c => c.Id == entity.CatalogId)
             .FirstOrDefaultAsync();
-        return new ArticleDetailDto
-        {
-            Id = entity.Id,
-            Title = entity.Title,
-            Description = entity.Description,
-            Content = entity.Content,
-            Authors = entity.Authors,
-            LanguageType = entity.LanguageType,
-            BlogType = entity.ContentType,
-            IsAudit = entity.IsAudit,
-            IsPublic = entity.IsPublic,
-            IsOriginal = entity.IsOriginal,
-            UserId = entity.UserId,
-            CatalogId = entity.CatalogId,
-            Catalog = catalog!,
-            ViewCount = entity.ViewCount,
-            CreatedTime = entity.CreatedTime,
-            UpdatedTime = entity.UpdatedTime,
-        };
+        return ArticleDetailDto.FromEntity(entity, catalog);
     }
 
     public async Task<Article> EditAsync(Guid id, ArticleUpdateDto dto)
@@ -101,14 +72,7 @@ public class ArticleManager(
         Article entity = await GetOwnedAsync(id);
         Guid catalogId = dto.CatalogId ?? entity.CatalogId;
         await EnsureCategoryAsync(catalogId);
-        entity.Title = dto.Title;
-        entity.Description = dto.Description;
-        entity.Content = dto.Content;
-        entity.LanguageType = dto.LanguageType ?? entity.LanguageType;
-        entity.ContentType = dto.BlogType ?? entity.ContentType;
-        entity.IsPublic = dto.IsPublic ?? entity.IsPublic;
-        entity.IsOriginal = dto.IsOriginal ?? entity.IsOriginal;
-        entity.CatalogId = catalogId;
+        dto.ApplyTo(entity);
         entity.UpdatedTime = DateTimeOffset.UtcNow;
         await _dbSet
             .Where(a => a.Id == id)
@@ -146,13 +110,13 @@ public class ArticleManager(
     {
         if (!await HasPermissionAsync(id))
         {
-            throw new BusinessException("无权维护文章", StatusCodes.Status403Forbidden);
+            throw new BusinessException(Localizer.CMS_ArticleEditDenied, StatusCodes.Status403Forbidden);
         }
 
         Article? entity = await _dbSet
             .Where(a => a.Id == id)
             .FirstOrDefaultAsync();
-        return entity ?? throw new BusinessException("文章不存在", StatusCodes.Status404NotFound);
+        return entity ?? throw new BusinessException(Localizer.CMS_ArticleNotFound, StatusCodes.Status404NotFound);
     }
 
     private async Task EnsureCategoryAsync(Guid id)
@@ -163,7 +127,7 @@ public class ArticleManager(
             .AnyAsync();
         if (!exists)
         {
-            throw new BusinessException("文章分类不存在", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.CMS_ArticleCategoryNotFound, StatusCodes.Status400BadRequest);
         }
     }
 

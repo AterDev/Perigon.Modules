@@ -19,4 +19,15 @@ public class UserResourceAddDto
     /// 按资源定义填写的属性值。
     /// </summary>
     public List<ResourceValueDto> Values { get; set; } = [];
+
+    /// <summary>创建用户资源实体。</summary>
+    public UserResource ToEntity(Guid userId)
+    {
+        return new UserResource
+        {
+            UserId = userId,
+            DefinitionId = DefinitionId,
+            Status = Status,
+        };
+    }
 }

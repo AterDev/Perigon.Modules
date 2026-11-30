@@ -17,14 +17,23 @@ public sealed class UserFavoriteResourceEndpoints : RestEndpointBase
         group.MapDelete("{resourceId:guid}", RemoveAsync);
     }
 
+    /// <summary>查询当前用户收藏的资源。</summary>
     public static Task<PageList<UserFavoriteResourceItemDto>> MineAsync(
         [AsParameters] UserFavoriteResourceFilterDto filter,
-        UserFavoriteResourceManager manager) => manager.MineAsync(filter);
+        UserFavoriteResourceManager manager)
+    {
+        return manager.MineAsync(filter);
+    }
 
+    /// <summary>获取当前用户对资源的收藏详情。</summary>
     public static Task<UserFavoriteResourceDetailDto> DetailAsync(
         Guid resourceId,
-        UserFavoriteResourceManager manager) => manager.GetAsync(resourceId);
+        UserFavoriteResourceManager manager)
+    {
+        return manager.GetAsync(resourceId);
+    }
 
+    /// <summary>收藏资源。</summary>
     public static async Task<ApiResult<UserFavoriteResourceCreatedDto>> AddAsync(
         UserFavoriteResourceAddDto input,
         UserFavoriteResourceManager manager)
@@ -32,9 +41,12 @@ public sealed class UserFavoriteResourceEndpoints : RestEndpointBase
         var favorite = await manager.AddAsync(input);
         return TypedResults.Created(
             $"/api/UserFavoriteResource/{favorite.ResourceId}",
-            new UserFavoriteResourceCreatedDto { Id = favorite.Id, ResourceId = favorite.ResourceId });
+            UserFavoriteResourceCreatedDto.FromEntity(favorite));
     }
 
-    public static Task<bool> RemoveAsync(Guid resourceId, UserFavoriteResourceManager manager) =>
-        manager.RemoveAsync(resourceId);
+    /// <summary>取消收藏资源。</summary>
+    public static Task<bool> RemoveAsync(Guid resourceId, UserFavoriteResourceManager manager)
+    {
+        return manager.RemoveAsync(resourceId);
+    }
 }

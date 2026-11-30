@@ -2,7 +2,7 @@
   <div class="d-flex align-items-center justify-content-between gap-3">
     <h2>{{ i18nKeys.resource.userTitle | translate }}</h2>
     <button mat-flat-button color="primary" (click)="add()">
-      <mat-icon>add</mat-icon>{{ i18nKeys.common.add | translate }}
+      <mat-icon>add</mat-icon>{{ i18nKeys.resource.common.add | translate }}
     </button>
   </div>
 
@@ -10,13 +10,13 @@
   <mat-spinner diameter="32" />
   } @else if (loadError()) {
   <p>
-    {{ i18nKeys.common.loadFail | translate }}
+    {{ i18nKeys.resource.common.loadFail | translate }}
     <button mat-button (click)="load()">
-      {{ i18nKeys.common.retry | translate }}
+      {{ i18nKeys.resource.common.retry | translate }}
     </button>
   </p>
   } @else if (resources().length === 0) {
-  <p>{{ i18nKeys.common.noData | translate }}</p>
+  <p>{{ i18nKeys.resource.common.noData | translate }}</p>
   } @else {
   <div class="table-wrap">
     <table>
@@ -26,8 +26,8 @@
           <th>{{ i18nKeys.resource.userVisibility | translate }}</th>
           <th>{{ i18nKeys.resource.auditStatus | translate }}</th>
           <th>{{ i18nKeys.resource.reviewComment | translate }}</th>
-          <th>{{ i18nKeys.common.updatedTime | translate }}</th>
-          <th>{{ i18nKeys.common.actions | translate }}</th>
+          <th>{{ i18nKeys.resource.common.updatedTime | translate }}</th>
+          <th>{{ i18nKeys.resource.common.actions | translate }}</th>
         </tr>
       </thead>
       <tbody>
@@ -42,7 +42,7 @@
             <button
               mat-icon-button
               (click)="detail(resource)"
-              [attr.aria-label]="i18nKeys.common.view | translate"
+              [attr.aria-label]="i18nKeys.resource.common.view | translate"
             >
               <mat-icon>visibility</mat-icon>
             </button>
@@ -50,14 +50,14 @@
             <button
               mat-icon-button
               (click)="edit(resource)"
-              [attr.aria-label]="i18nKeys.common.edit | translate"
+              [attr.aria-label]="i18nKeys.resource.common.edit | translate"
             >
               <mat-icon class="primary">edit</mat-icon>
             </button>
             <button
               mat-icon-button
               (click)="remove(resource)"
-              [attr.aria-label]="i18nKeys.common.delete | translate"
+              [attr.aria-label]="i18nKeys.resource.common.delete | translate"
             >
               <mat-icon class="error">delete</mat-icon>
             </button>

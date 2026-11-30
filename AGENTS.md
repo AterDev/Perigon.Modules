@@ -41,6 +41,7 @@
 
 ## Skill 路由
 
+- `.agents/skills/minimal-api-aot-generation/SKILL.md`：依据实体生成 MiniApi DTO、Manager 和 Endpoint；路由 handler 使用 `public static` 并添加 XML `<summary>`，DTO 按需提供显式转换方法，业务异常使用语言资源键。
 - `.agents/skills/perigon/SKILL.md`：Perigon 主入口。涉及脚手架、模块/服务生成、代码生成、OpenAPI 客户端、MCP、Studio，以及遵循 Perigon 约定的前后端开发时使用。
   - `references/module.md`：官方模块的创建、接线、元数据、兼容性与打包。
   - `references/backend.md`：实体、DbContext、DTO、Manager、Controller、迁移和后端服务模式。
@@ -54,6 +55,8 @@
 - `.agents/skills/module-pack/SKILL.md`：识别受影响模块、按 `modules.json` 递增版本、调用 CLI 打包并同步模块目录。
 
 只读取与任务相关的 skill。完整模块任务通常从 `perigon` 开始，再按范围读取 `references/module.md`、`references/backend.md`、`references/angular.md` 和 `test`；涉及运行时或 AppHost 时追加 `aspire`/`aspire-orchestration`。旧的独立 `engineer`、`module`、`backend` 和 `angular` skill 已并入 Perigon 或删除，不要再引用旧路径。
+
+Native AOT 发布与运行验证按变更的实际风险、发布目标或用户明确要求决定，不要求每次代码修改都执行。记录已验证范围及必要的未验证风险。
 
 ## C# 代码格式（强制）
 

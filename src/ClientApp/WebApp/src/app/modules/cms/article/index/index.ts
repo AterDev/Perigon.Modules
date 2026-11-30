@@ -70,7 +70,7 @@ export class ArticleIndexComponent {
     this.dialog
       .open(ConfirmDialogComponent, {
         data: {
-          title: this.translate.instant(this.i18nKeys.common.confirmDelete),
+          title: this.translate.instant(this.i18nKeys.cms.common.confirmDelete),
           content: this.translate.instant(
             this.i18nKeys.cms.article.deleteConfirm,
             {
@@ -85,7 +85,7 @@ export class ArticleIndexComponent {
         this.client.article.delete(item.id).subscribe(() => {
           this.snackBar.open(
             this.translate.instant(this.i18nKeys.cms.article.deleteSuccess),
-            this.translate.instant(this.i18nKeys.common.close),
+            this.translate.instant(this.i18nKeys.cms.common.close),
             { duration: 2500 },
           );
           this.load();

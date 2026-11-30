@@ -10,9 +10,9 @@
   <mat-spinner diameter="32" />
   } @else if (loadError()) {
   <p>
-    {{ i18nKeys.common.loadFail | translate }}
+    {{ i18nKeys.resource.common.loadFail | translate }}
     <button mat-button (click)="load()">
-      {{ i18nKeys.common.retry | translate }}
+      {{ i18nKeys.resource.common.retry | translate }}
     </button>
   </p>
   } @else if (resources().length === 0) {
@@ -24,8 +24,8 @@
         <tr>
           <th>{{ i18nKeys.resource.definition | translate }}</th>
           <th>{{ i18nKeys.resource.userId | translate }}</th>
-          <th>{{ i18nKeys.common.updatedTime | translate }}</th>
-          <th>{{ i18nKeys.common.actions | translate }}</th>
+          <th>{{ i18nKeys.resource.common.updatedTime | translate }}</th>
+          <th>{{ i18nKeys.resource.common.actions | translate }}</th>
         </tr>
       </thead>
       <tbody>

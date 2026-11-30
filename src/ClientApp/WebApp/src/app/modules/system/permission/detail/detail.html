@@ -5,10 +5,10 @@
       mat-flat-button
       type="button"
       (click)="edit()"
-      [attr.aria-label]="i18nKeys.common.edit | translate"
+      [attr.aria-label]="i18nKeys.system.common.edit | translate"
     >
       <mat-icon class="primary">edit</mat-icon>
-      {{ i18nKeys.common.edit | translate }}
+      {{ i18nKeys.system.common.edit | translate }}
     </button>
     }
   </header>
@@ -17,17 +17,17 @@
   <mat-card>
     <mat-card-content>
       <dl>
-        <dt>{{ i18nKeys.sysDataScope.name | translate }}</dt>
+        <dt>{{ i18nKeys.system.dataScope.name | translate }}</dt>
         <dd><code>{{ item.name }}</code></dd>
-        <dt>{{ i18nKeys.sysDataScope.resourceCode | translate }}</dt>
+        <dt>{{ i18nKeys.system.dataScope.resourceCode | translate }}</dt>
         <dd><code>{{ item.resourceCode }}</code></dd>
-        <dt>{{ i18nKeys.sysDataScope.scopeType | translate }}</dt>
+        <dt>{{ i18nKeys.system.dataScope.scopeType | translate }}</dt>
         <dd>{{ scopeTypeKey(item.scopeType) | translate }}</dd>
-        <dt>{{ i18nKeys.sysDataScope.group | translate }}</dt>
+        <dt>{{ i18nKeys.system.dataScope.group | translate }}</dt>
         <dd>{{ groupName() || item.groupId }}</dd>
-        <dt>{{ i18nKeys.sysDataScope.targetIds | translate }}</dt>
+        <dt>{{ i18nKeys.system.dataScope.targetIds | translate }}</dt>
         <dd>
-          @if (item.targetIds.length === 0) { {{ i18nKeys.common.none |
+          @if (item.targetIds.length === 0) { {{ i18nKeys.system.common.none |
           translate }} } @else {
           <ul>
             @for (targetId of item.targetIds; track targetId) {

@@ -69,10 +69,10 @@
       (click)="cancelEdit()"
       [disabled]="saving()"
     >
-      {{ i18nKeys.common.cancel | translate }}
+      {{ i18nKeys.notification.common.cancel | translate }}
     </button>
     <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
-      {{ i18nKeys.common.save | translate }}
+      {{ i18nKeys.notification.common.save | translate }}
     </button>
   </div>
 </form>
@@ -90,7 +90,7 @@
           <th>{{ notificationKeys.sourceType | translate }}</th>
           <th>{{ notificationKeys.webhookPath | translate }}</th>
           <th>{{ notificationKeys.authType | translate }}</th>
-          <th>{{ i18nKeys.common.actions | translate }}</th>
+          <th>{{ i18nKeys.notification.common.actions | translate }}</th>
         </tr>
       </thead>
       <tbody>
@@ -106,7 +106,7 @@
               type="button"
               (click)="editSource(item)"
               [disabled]="saving()"
-              [attr.aria-label]="i18nKeys.common.edit | translate"
+              [attr.aria-label]="i18nKeys.notification.common.edit | translate"
             >
               <mat-icon>edit</mat-icon>
             </button>
@@ -115,7 +115,7 @@
               type="button"
               (click)="remove(item)"
               [disabled]="saving()"
-              [attr.aria-label]="i18nKeys.common.delete | translate"
+              [attr.aria-label]="i18nKeys.notification.common.delete | translate"
             >
               <mat-icon class="error">delete</mat-icon>
             </button>

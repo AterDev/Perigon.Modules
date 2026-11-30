@@ -1,3 +1,5 @@
+using Share;
+
 namespace AuditMod.Managers;
 
 public sealed class AuditSubmissionManager(
@@ -34,26 +36,26 @@ public sealed class AuditSubmissionManager(
         applyReason = applyReason.Trim();
         if (sceneCode.Length == 0 || bizId.Length == 0 || applyReason.Length == 0)
         {
-            throw new BusinessException("审核业务参数不完整。", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Audit_SubmissionFieldsRequired, StatusCodes.Status400BadRequest);
         }
 
         if (sceneCode.Length > 100 || bizId.Length > 200 || applyReason.Length > 2000)
         {
-            throw new BusinessException("审核业务参数长度超出限制。", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Audit_SubmissionFieldsTooLong, StatusCodes.Status400BadRequest);
         }
 
         if (await _dbSet.AnyAsync(x => x.ApplicantUserId == _userContext.UserId && x.SceneCode == sceneCode && x.BizId == bizId && x.Status == AuditRecordStatus.InProgress, cancellationToken))
         {
-            throw new BusinessException("已提交申请。", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Audit_SubmissionExists, StatusCodes.Status409Conflict);
         }
 
-        var flow = await _dbContext.AuditFlows.SingleOrDefaultAsync(x => x.SceneCode == sceneCode && x.IsEnabled, cancellationToken) ?? throw new BusinessException("当前业务场景没有启用的审核流程。", StatusCodes.Status400BadRequest);
+        var flow = await _dbContext.AuditFlows.SingleOrDefaultAsync(x => x.SceneCode == sceneCode && x.IsEnabled, cancellationToken) ?? throw new BusinessException(Localizer.Audit_EnabledFlowNotFound, StatusCodes.Status400BadRequest);
         var definitions = await _dbContext.AuditStepDefinitions.Where(x => x.FlowId == flow.Id).OrderBy(x => x.StepNo).ToListAsync(cancellationToken);
         Validate(definitions);
         var ids = definitions.SelectMany(x => x.AuditorUserIds).Distinct().ToArray();
         if (ids.Any(id => !auditorNames.ContainsKey(id)))
         {
-            throw new BusinessException("审核人不存在。", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Audit_AuditorNotFound, StatusCodes.Status400BadRequest);
         }
 
         var record = new AuditRecord { FlowId = flow.Id, FlowNameSnapshot = flow.Name, SceneCode = sceneCode, BizId = bizId, ApplicantUserId = _userContext.UserId, ApplicantNameSnapshot = _userContext.UserName ?? _userContext.UserId.ToString(), ApplyReason = applyReason, FormSnapshotJson = formSnapshotJson, CurrentStepNo = definitions[0].StepNo };
@@ -87,12 +89,15 @@ public sealed class AuditSubmissionManager(
         }, cancellationToken);
         return record;
     }
-    public override Task<bool> HasPermissionAsync(Guid id) => _dbSet.AnyAsync(x => x.Id == id && x.ApplicantUserId == _userContext.UserId);
+    public override Task<bool> HasPermissionAsync(Guid id)
+    {
+        return _dbSet.AnyAsync(x => x.Id == id && x.ApplicantUserId == _userContext.UserId);
+    }
     private static void Validate(IReadOnlyList<AuditStepDefinition> definitions)
     {
         if (definitions.Count == 0 || !definitions.Select(x => x.StepNo).SequenceEqual(Enumerable.Range(1, definitions.Count)) || definitions.Any(x => x.AuditorUserIds.Length == 0 || x.AuditorUserIds.Distinct().Count() != x.AuditorUserIds.Length || !Enum.IsDefined(x.AuditMode)))
         {
-            throw new BusinessException("审核步骤配置无效。", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Audit_StepInvalid, StatusCodes.Status400BadRequest);
         }
     }
 

@@ -182,7 +182,7 @@ export class UserResourceAddComponent {
             ? this.i18nKeys.resource.userUpdateSuccess
             : this.i18nKeys.resource.userCreateSuccess,
         ),
-        this.translate.instant(this.i18nKeys.common.close),
+        this.translate.instant(this.i18nKeys.resource.common.close),
         { duration: 2500 },
       );
       this.dialogRef?.close({ saved: true, id });
@@ -190,8 +190,8 @@ export class UserResourceAddComponent {
     const onError = (): void => {
       this.saving = false;
       this.snackBar.open(
-        this.translate.instant(this.i18nKeys.common.saveFail),
-        this.translate.instant(this.i18nKeys.common.close),
+        this.translate.instant(this.i18nKeys.resource.common.saveFail),
+        this.translate.instant(this.i18nKeys.resource.common.close),
         { duration: 2500 },
       );
     };

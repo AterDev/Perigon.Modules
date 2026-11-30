@@ -80,9 +80,9 @@ export class SysUserIndexComponent {
     this.dialog
       .open(ConfirmDialogComponent, {
         data: {
-          title: this.translate.instant(this.i18nKeys.common.confirmDelete),
+          title: this.translate.instant(this.i18nKeys.system.common.confirmDelete),
           content: this.translate.instant(
-            this.i18nKeys.systemUser.deleteConfirm,
+            this.i18nKeys.system.user.deleteConfirm,
             {
               name: user.userName,
             },
@@ -94,8 +94,8 @@ export class SysUserIndexComponent {
         if (!confirmed) return;
         this.client.sysUser.delete(user.id).subscribe(() => {
           this.snackBar.open(
-            this.translate.instant(this.i18nKeys.systemUser.deleteSuccess),
-            this.translate.instant(this.i18nKeys.common.close),
+            this.translate.instant(this.i18nKeys.system.user.deleteSuccess),
+            this.translate.instant(this.i18nKeys.system.common.close),
             { duration: 2500 },
           );
           this.load();

@@ -1,3 +1,5 @@
+using Entity.SystemMod;
+
 namespace SystemMod.Models.SysRoleDtos;
 
 /// <summary>
@@ -30,4 +32,21 @@ public class SysRoleDetailDto
     public Guid Id { get; set; } = Guid.NewGuid();
     public DateTimeOffset CreatedTime { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset UpdatedTime { get; set; } = DateTimeOffset.UtcNow;
+
+    /// <summary>
+    /// 从系统角色实体创建详情。
+    /// </summary>
+    public static SysRoleDetailDto FromEntity(SysRole entity)
+    {
+        return new SysRoleDetailDto
+        {
+            Id = entity.Id,
+            Name = entity.Name,
+            NameValue = entity.NameValue,
+            IsSystem = entity.IsSystem,
+            Icon = entity.Icon,
+            CreatedTime = entity.CreatedTime,
+            UpdatedTime = entity.UpdatedTime
+        };
+    }
 }

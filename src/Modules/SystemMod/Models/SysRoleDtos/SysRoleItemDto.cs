@@ -1,3 +1,5 @@
+using Entity.SystemMod;
+
 namespace SystemMod.Models.SysRoleDtos;
 
 /// <summary>
@@ -25,4 +27,19 @@ public class SysRoleItemDto
     public bool IsSystem { get; set; }
 
     public DateTimeOffset CreatedTime { get; set; } = DateTimeOffset.UtcNow;
+
+    /// <summary>
+    /// 从系统角色实体创建列表项。
+    /// </summary>
+    public static SysRoleItemDto FromEntity(SysRole entity)
+    {
+        return new SysRoleItemDto
+        {
+            Id = entity.Id,
+            Name = entity.Name,
+            NameValue = entity.NameValue,
+            IsSystem = entity.IsSystem,
+            CreatedTime = entity.CreatedTime
+        };
+    }
 }

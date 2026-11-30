@@ -14,4 +14,15 @@ public class AuditFlowAddDto
     public string Name { get; set; } = string.Empty;
     public bool IsEnabled { get; set; }
     public List<AuditFlowStepDto> Steps { get; set; } = [];
+
+    public AuditFlow ToEntity()
+    {
+        return new AuditFlow
+        {
+            FlowKey = FlowKey,
+            SceneCode = SceneCode,
+            Name = Name,
+            IsEnabled = IsEnabled
+        };
+    }
 }

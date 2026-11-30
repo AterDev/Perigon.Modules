@@ -12,8 +12,12 @@ public sealed class SysLogsEndpoints : RestEndpointBase
         group.MapPost("/filter", FilterAsync);
     }
 
-    private static Task<PageList<SysLogsItemDto>> FilterAsync(
+    /// <summary>分页查询系统日志。</summary>
+    public static Task<PageList<SysLogsItemDto>> FilterAsync(
         SysLogsFilterDto filter,
         SysLogsManager manager,
-        CancellationToken cancellationToken) => manager.ToPageAsync(filter);
+        CancellationToken cancellationToken)
+    {
+        return manager.ToPageAsync(filter);
+    }
 }

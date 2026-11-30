@@ -5,10 +5,10 @@
       mat-flat-button
       type="button"
       (click)="edit()"
-      [attr.aria-label]="i18nKeys.common.edit | translate"
+      [attr.aria-label]="i18nKeys.system.common.edit | translate"
     >
       <mat-icon class="primary">edit</mat-icon>
-      {{ i18nKeys.common.edit | translate }}
+      {{ i18nKeys.system.common.edit | translate }}
     </button>
     }
   </header>
@@ -17,18 +17,18 @@
   <mat-card>
     <mat-card-content>
       <dl>
-        <dt>{{ i18nKeys.systemRole.name | translate }}</dt>
+        <dt>{{ i18nKeys.system.role.name | translate }}</dt>
         <dd>{{ item.name }}</dd>
-        <dt>{{ i18nKeys.systemRole.nameValue | translate }}</dt>
+        <dt>{{ i18nKeys.system.role.nameValue | translate }}</dt>
         <dd><code>{{ item.nameValue }}</code></dd>
-        <dt>{{ i18nKeys.systemRole.type | translate }}</dt>
+        <dt>{{ i18nKeys.system.role.type | translate }}</dt>
         <dd>
-          {{ item.isSystem ? (i18nKeys.systemRole.system | translate) :
-          (i18nKeys.systemRole.custom | translate) }}
+          {{ item.isSystem ? (i18nKeys.system.role.system | translate) :
+          (i18nKeys.system.role.custom | translate) }}
         </dd>
-        <dt>{{ i18nKeys.common.createdTime | translate }}</dt>
+        <dt>{{ i18nKeys.system.common.createdTime | translate }}</dt>
         <dd>{{ item.createdTime | date: 'medium' }}</dd>
-        <dt>{{ i18nKeys.common.updatedTime | translate }}</dt>
+        <dt>{{ i18nKeys.system.common.updatedTime | translate }}</dt>
         <dd>{{ item.updatedTime | date: 'medium' }}</dd>
       </dl>
     </mat-card-content>

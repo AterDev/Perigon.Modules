@@ -1,3 +1,5 @@
+using Entity.SystemMod;
+
 namespace SystemMod.Models.SysConfigDtos;
 
 /// <summary>
@@ -24,4 +26,35 @@ public class SysConfigUpdateDto
     /// </summary>
     [StringLength(60)]
     public string? GroupName { get; set; }
+
+    /// <summary>
+    /// 将已提交的字段应用到系统配置实体。
+    /// </summary>
+    public void ApplyTo(SysConfig entity)
+    {
+        if (Key is not null)
+        {
+            entity.Key = Key;
+        }
+
+        if (Value is not null)
+        {
+            entity.Value = Value;
+        }
+
+        if (Description is not null)
+        {
+            entity.Description = Description;
+        }
+
+        if (Valid is bool valid)
+        {
+            entity.Valid = valid;
+        }
+
+        if (GroupName is not null)
+        {
+            entity.GroupName = GroupName;
+        }
+    }
 }

@@ -30,12 +30,12 @@ export class SysUserAddComponent {
   private readonly translate = inject(TranslateService);
   readonly roles = signal<SysRoleItemDto[]>([]);
   readonly genders = [
-    { value: GenderType.Male, labelKey: I18N_KEYS.systemUser.genderTypes.male },
+    { value: GenderType.Male, labelKey: I18N_KEYS.system.user.genderTypes.male },
     {
       value: GenderType.Female,
-      labelKey: I18N_KEYS.systemUser.genderTypes.female,
+      labelKey: I18N_KEYS.system.user.genderTypes.female,
     },
-    { value: GenderType.Else, labelKey: I18N_KEYS.systemUser.genderTypes.else },
+    { value: GenderType.Else, labelKey: I18N_KEYS.system.user.genderTypes.else },
   ] as const;
   saving = false;
   readonly form = this.fb.nonNullable.group({
@@ -64,8 +64,8 @@ export class SysUserAddComponent {
     this.client.sysUser.add(this.form.getRawValue()).subscribe({
       next: () => {
         this.snackBar.open(
-          this.translate.instant(this.i18nKeys.systemUser.createSuccess),
-          this.translate.instant(this.i18nKeys.common.close),
+          this.translate.instant(this.i18nKeys.system.user.createSuccess),
+          this.translate.instant(this.i18nKeys.system.common.close),
           { duration: 2500 },
         );
         this.dialogRef.close({ saved: true });

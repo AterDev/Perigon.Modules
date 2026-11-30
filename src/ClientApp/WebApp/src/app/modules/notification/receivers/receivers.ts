@@ -136,7 +136,7 @@ export class NotificationReceiversComponent {
       this.form.invalid ||
       (requiresSecret && !this.hasSavedSecret() && !value.secret.trim())
     ) {
-      this.actions.notify(this.i18nKeys.common.formInvalid);
+      this.actions.notify(this.i18nKeys.notification.common.formInvalid);
       return;
     }
 
@@ -174,7 +174,7 @@ export class NotificationReceiversComponent {
       },
       error: () => {
         this.saving.set(false);
-        this.actions.notify(this.i18nKeys.common.saveFail);
+        this.actions.notify(this.i18nKeys.notification.common.saveFail);
       },
     });
   }
@@ -194,7 +194,7 @@ export class NotificationReceiversComponent {
           this.actions.notify(this.notificationKeys.deleteSuccess);
           this.list.load();
         },
-        error: () => this.actions.notify(this.i18nKeys.common.deleteFail),
+        error: () => this.actions.notify(this.i18nKeys.notification.common.deleteFail),
       });
   }
 }

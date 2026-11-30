@@ -15,14 +15,14 @@
       subscriptSizing="dynamic"
       class="search-field"
     >
-      <mat-label>{{ i18nKeys.common.title | translate }}</mat-label>
+      <mat-label>{{ i18nKeys.notification.common.title | translate }}</mat-label>
       <input matInput [(ngModel)]="searchTitle" (keyup.enter)="search()" />
     </mat-form-field>
     <button mat-stroked-button (click)="search()">
-      <mat-icon>search</mat-icon>{{ i18nKeys.common.search | translate }}
+      <mat-icon>search</mat-icon>{{ i18nKeys.notification.common.search | translate }}
     </button>
     <button mat-stroked-button (click)="load()">
-      <mat-icon>refresh</mat-icon>{{ i18nKeys.common.retry | translate }}
+      <mat-icon>refresh</mat-icon>{{ i18nKeys.notification.common.retry | translate }}
     </button>
   </div>
 
@@ -30,23 +30,23 @@
   <mat-spinner diameter="32" />
   } @else if (loadError()) {
   <p>
-    {{ i18nKeys.common.loadFail | translate }}
+    {{ i18nKeys.notification.common.loadFail | translate }}
     <button mat-button (click)="load()">
-      {{ i18nKeys.common.retry | translate }}
+      {{ i18nKeys.notification.common.retry | translate }}
     </button>
   </p>
   } @else if (notifications().length === 0) {
-  <p>{{ i18nKeys.common.noData | translate }}</p>
+  <p>{{ i18nKeys.notification.common.noData | translate }}</p>
   } @else {
   <div class="inbox-layout">
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>{{ i18nKeys.common.title | translate }}</th>
-            <th>{{ i18nKeys.common.createdTime | translate }}</th>
+            <th>{{ i18nKeys.notification.common.title | translate }}</th>
+            <th>{{ i18nKeys.notification.common.createdTime | translate }}</th>
             <th>{{ notificationKeys.allRead | translate }}</th>
-            <th>{{ i18nKeys.common.actions | translate }}</th>
+            <th>{{ i18nKeys.notification.common.actions | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -77,7 +77,7 @@
     @if (detailLoading()) {
     <mat-spinner diameter="32" />
     } @if (detailError()) {
-    <p role="alert">{{ i18nKeys.common.loadFail | translate }}</p>
+    <p role="alert">{{ i18nKeys.notification.common.loadFail | translate }}</p>
     } @if (selected(); as detail) {
     <article class="detail-panel">
       <div class="d-flex justify-content-between align-items-start gap-2">
@@ -85,7 +85,7 @@
         <button
           mat-icon-button
           (click)="closeDetail()"
-          [attr.aria-label]="i18nKeys.common.close | translate"
+          [attr.aria-label]="i18nKeys.notification.common.close | translate"
         >
           <mat-icon>close</mat-icon>
         </button>

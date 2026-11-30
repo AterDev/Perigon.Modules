@@ -17,7 +17,7 @@ MiniApi 的 `ApiService.csproj` 默认启用 `IsAotCompatible`、`EnableRequestD
 - DI 自动发现、Options 绑定、EF 模型、资源/本地化；
 - 新增/升级第三方包或修改 publish/Docker 配置。
 
-仅注释、文档、静态资源或能证明不进入发布闭包的变化可记录 `AOT impact: not-affected`，说明依据后免于 publish。
+是否执行 Native AOT publish 和运行验证由实际变更风险、发布目标及用户要求决定；无需对每次敏感变更都发布。记录判断依据和未验证范围。
 
 ## 实现约束
 
@@ -31,7 +31,7 @@ MiniApi 的 `ApiService.csproj` 默认启用 `IsAotCompatible`、`EnableRequestD
 
 ## 验证阶梯
 
-在 `MiniApi` 根目录按影响递进执行：
+在 `MiniApi` 根目录按影响选择以下命令；publish 仅在风险或任务要求时执行：
 
 ```powershell
 dotnet build MyProjectName.slnx -c Release
@@ -40,10 +40,10 @@ dotnet publish src/Services/ApiService/ApiService.csproj -c Release -r linux-x64
 ```
 
 - 审查完整输出中的 linker/AOT/RDG warning，尤其是包含 `IL2`、`IL3` 或 endpoint source-generation 诊断的警告；不只看退出码。
-- AOT-sensitive 变化的 publish 成功后，还要运行发布二进制或目标容器，检查 `/health`、`/alive` 和受影响 endpoint 的绑定、JSON、鉴权及错误响应。
+- 执行 publish 验证时，按影响选择是否运行发布二进制或目标容器，检查 `/health`、`/alive` 和受影响 endpoint 的绑定、JSON、鉴权及错误响应。
 - Docker 发布使用 `scripts/PublishDocker.ps1`；运行前核对脚本和 Dockerfile 不是空占位，并确认本机具备 Docker/Podman 与目标架构能力。
 - 若仓库基线自身导致 publish 失败，保留首个根因和精确命令，在 PT 标记 blocked；不能把普通 build 通过写成 AOT 通过。
 
 ## 完成证据
 
-记录变更类别、AOT 影响判断、精确命令、publish/runtime 结果、warning 处置和未验证目标架构。只有 AOT-sensitive 变化通过所需 publish 与运行验证，或有明确批准的 waiver，才能作为完成证据。
+记录变更类别、AOT 影响判断、精确命令、publish/runtime 结果、warning 处置和未验证目标架构。不将未执行的 publish 或运行验证写成已通过；按风险判断是否需要它们作为完成证据。

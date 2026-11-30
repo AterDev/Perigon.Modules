@@ -31,18 +31,18 @@
         <strong>{{ value.value }}</strong>
       </div>
       } @empty {
-      <span>{{ i18nKeys.common.noData | translate }}</span>
+      <span>{{ i18nKeys.resource.common.noData | translate }}</span>
       }
     </div>
   </section>
   } @else if (loadError()) {
-  <p>{{ i18nKeys.common.loadFail | translate }}</p>
+  <p>{{ i18nKeys.resource.common.loadFail | translate }}</p>
   } @else {
   <mat-spinner diameter="36" />
   }
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close>
-    {{ i18nKeys.common.close | translate }}
+    {{ i18nKeys.resource.common.close | translate }}
   </button>
 </mat-dialog-actions>

@@ -146,10 +146,10 @@
           </mat-hint>
           @if (control.touched || control.dirty) { @if
           (control.hasError('required')) {
-          <mat-error>{{ i18nKeys.validation.required | translate }}</mat-error>
+          <mat-error>{{ i18nKeys.resource.validation.required | translate }}</mat-error>
           } @else if (control.hasError('maxlength')) {
           <mat-error>
-            {{ i18nKeys.validation.maxlength | translate: { requiredLength:
+            {{ i18nKeys.resource.validation.maxlength | translate: { requiredLength:
             property.maxLength } }}
           </mat-error>
           } @else if (control.hasError('resourceValueFormat')) {
@@ -167,7 +167,7 @@
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close>
-    {{ i18nKeys.common.cancel | translate }}
+    {{ i18nKeys.resource.common.cancel | translate }}
   </button>
   <button
     mat-flat-button
@@ -176,6 +176,6 @@
     [disabled]="saving"
     (click)="save()"
   >
-    {{ i18nKeys.common.save | translate }}
+    {{ i18nKeys.resource.common.save | translate }}
   </button>
 </mat-dialog-actions>

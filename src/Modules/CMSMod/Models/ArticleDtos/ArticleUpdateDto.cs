@@ -60,4 +60,17 @@ public class ArticleUpdateDto
     /// 所属目录 ID；未提供时保留原目录。
     /// </summary>
     public Guid? CatalogId { get; set; }
+
+    /// <summary>将允许修改的字段应用到文章。</summary>
+    public void ApplyTo(Article entity)
+    {
+        entity.Title = Title;
+        entity.Description = Description;
+        entity.Content = Content;
+        entity.LanguageType = LanguageType ?? entity.LanguageType;
+        entity.ContentType = BlogType ?? entity.ContentType;
+        entity.IsPublic = IsPublic ?? entity.IsPublic;
+        entity.IsOriginal = IsOriginal ?? entity.IsOriginal;
+        entity.CatalogId = CatalogId ?? entity.CatalogId;
+    }
 }

@@ -99,7 +99,7 @@ export class NotificationSourcesComponent {
     const value = this.form.getRawValue();
     this.form.markAllAsTouched();
     if (this.form.invalid || (!this.hasSavedSecret() && !value.secret.trim())) {
-      this.actions.notify(this.i18nKeys.common.formInvalid);
+      this.actions.notify(this.i18nKeys.notification.common.formInvalid);
       return;
     }
 
@@ -129,7 +129,7 @@ export class NotificationSourcesComponent {
       },
       error: () => {
         this.saving.set(false);
-        this.actions.notify(this.i18nKeys.common.saveFail);
+        this.actions.notify(this.i18nKeys.notification.common.saveFail);
       },
     });
   }
@@ -149,7 +149,7 @@ export class NotificationSourcesComponent {
           this.actions.notify(this.notificationKeys.deleteSuccess);
           this.list.load();
         },
-        error: () => this.actions.notify(this.i18nKeys.common.deleteFail),
+        error: () => this.actions.notify(this.i18nKeys.notification.common.deleteFail),
       });
   }
 }

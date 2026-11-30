@@ -19,27 +19,43 @@ public sealed class ArticleCategoryEndpoints : RestEndpointBase
         group.MapDelete("{id}", DeleteAsync);
     }
 
+    /// <summary>分页查询文章分类。</summary>
     public static Task<PageList<ArticleCategoryItemDto>> ListAsync(
         [AsParameters] ArticleCategoryFilterDto filter,
-        ArticleCategoryManager manager) => manager.FilterAsync(filter);
+        ArticleCategoryManager manager)
+    {
+        return manager.FilterAsync(filter);
+    }
 
-    public static async Task<ApiResult<ArticleCategory>> AddAsync(
+    /// <summary>创建文章分类。</summary>
+    public static async Task<ApiResult<ArticleCategoryDetailDto>> AddAsync(
         ArticleCategoryAddDto dto,
         ArticleCategoryManager manager)
     {
         ArticleCategory entity = await manager.AddAsync(dto);
-        return TypedResults.Created($"/api/ArticleCategory/{entity.Id}", entity);
+        return TypedResults.Created($"/api/ArticleCategory/{entity.Id}", ArticleCategoryDetailDto.FromEntity(entity, null));
     }
 
+    /// <summary>更新文章分类。</summary>
     public static async Task<bool> UpdateAsync(
         Guid id,
         ArticleCategoryUpdateDto dto,
-        ArticleCategoryManager manager) => await manager.EditAsync(id, dto) == 1;
+        ArticleCategoryManager manager)
+    {
+        return await manager.EditAsync(id, dto) == 1;
+    }
 
+    /// <summary>获取文章分类详情。</summary>
     public static Task<ArticleCategoryDetailDto?> DetailAsync(
         Guid id,
-        ArticleCategoryManager manager) => manager.GetAsync(id);
+        ArticleCategoryManager manager)
+    {
+        return manager.GetAsync(id);
+    }
 
-    public static Task<bool> DeleteAsync(Guid id, ArticleCategoryManager manager) =>
-        manager.DeleteAsync([id], false);
+    /// <summary>删除文章分类。</summary>
+    public static Task<bool> DeleteAsync(Guid id, ArticleCategoryManager manager)
+    {
+        return manager.DeleteAsync([id], false);
+    }
 }

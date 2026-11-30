@@ -30,5 +30,17 @@ public class ResGroupAddDto
     /// 所属资源分类 ID。
     /// </summary>
     public Guid CategoryId { get; set; }
+
+    public ResGroup ToEntity()
+    {
+        return new ResGroup
+        {
+            Name = Name,
+            Description = Description,
+            Icon = Icon,
+            Color = Color,
+            CategoryId = CategoryId
+        };
+    }
 }
 

@@ -1,4 +1,5 @@
 using ResourceMod.Models.ResourceDtos;
+using Entity.ResourceMod;
 
 namespace ResourceMod.Models.UserFavoriteResourceDtos;
 
@@ -26,4 +27,16 @@ public class UserFavoriteResourceItemDto
     /// 被收藏资源摘要。
     /// </summary>
     public required ResourceItemDto Resource { get; set; }
+
+    /// <summary>从收藏实体创建列表项。</summary>
+    public static UserFavoriteResourceItemDto FromEntity(UserFavoriteResource entity, ResourceItemDto resource)
+    {
+        return new UserFavoriteResourceItemDto
+        {
+            Id = entity.Id,
+            ResourceId = entity.ResourceId,
+            CreatedTime = entity.CreatedTime,
+            Resource = resource
+        };
+    }
 }

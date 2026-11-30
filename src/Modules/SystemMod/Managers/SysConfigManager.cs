@@ -71,7 +71,7 @@ public class SysConfigManager(
     /// </summary>
     public async Task<SysConfig> AddAsync(SysConfigAddDto dto)
     {
-        var entity = new SysConfig { Key = dto.Key, Value = dto.Value, Description = dto.Description, Valid = dto.Valid, IsSystem = dto.IsSystem, GroupName = dto.GroupName ?? string.Empty };
+        SysConfig entity = dto.ToEntity();
         await InsertAsync(entity);
         return entity;
     }
@@ -83,35 +83,12 @@ public class SysConfigManager(
     {
         if (!await HasPermissionAsync(id))
         {
-            throw new BusinessException(Localizer.NoPermission);
+            throw new BusinessException(Localizer.System_NoPermission);
         }
 
         var current = await _dbSet.Where(config => config.Id == id).FirstOrDefaultAsync()
-            ?? throw new BusinessException(Localizer.NotFoundResource, StatusCodes.Status404NotFound);
-        if (dto.Key is not null)
-        {
-            current.Key = dto.Key;
-        }
-
-        if (dto.Value is not null)
-        {
-            current.Value = dto.Value;
-        }
-
-        if (dto.Description is not null)
-        {
-            current.Description = dto.Description;
-        }
-
-        if (dto.Valid is bool valid)
-        {
-            current.Valid = valid;
-        }
-
-        if (dto.GroupName is not null)
-        {
-            current.GroupName = dto.GroupName;
-        }
+            ?? throw new BusinessException(Localizer.System_NotFoundResource, StatusCodes.Status404NotFound);
+        dto.ApplyTo(current);
 
         return await _dbSet
             .Where(config => config.Id == id)
@@ -159,11 +136,18 @@ public class SysConfigManager(
         {
             return await DeleteOrUpdateAsync([id], false);
         }
-        throw new BusinessException(Localizer.NoPermission);
+        throw new BusinessException(Localizer.System_NoPermission);
     }
 
-    private static SysConfigDetailDto MapDetail(SysConfig x) => new() { Key = x.Key, Description = x.Description, Valid = x.Valid, IsSystem = x.IsSystem, GroupName = x.GroupName };
-    private static SysConfigItemDto MapItem(SysConfig x) => new() { Id = x.Id, Key = x.Key, Value = x.Value, Description = x.Description, Valid = x.Valid, IsSystem = x.IsSystem, GroupName = x.GroupName };
+    private static SysConfigDetailDto MapDetail(SysConfig entity)
+    {
+        return SysConfigDetailDto.FromEntity(entity);
+    }
+
+    private static SysConfigItemDto MapItem(SysConfig entity)
+    {
+        return SysConfigItemDto.FromEntity(entity);
+    }
 
     public override Task<bool> HasPermissionAsync(Guid id)
     {

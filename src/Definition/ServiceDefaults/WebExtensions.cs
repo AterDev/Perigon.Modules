@@ -53,6 +53,8 @@ public static class WebExtensions
         if (!app.Environment.IsProduction())
         {
             app.MapOpenApi();
+            app.UseSwaggerUI(options =>
+                options.SwaggerEndpoint("../openapi/v1.json", "API v1"));
         }
         app.UseMiddleware<GlobalExceptionMiddleware>();
         app.UseAuthentication();

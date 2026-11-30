@@ -2,54 +2,54 @@
   <div class="d-flex align-items-center justify-content-between gap-3">
     <div class="d-flex flex-wrap align-items-center gap-3 flex-grow-1">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>{{ i18nKeys.systemRole.name | translate }}</mat-label>
+        <mat-label>{{ i18nKeys.system.role.name | translate }}</mat-label>
         <input matInput [(ngModel)]="name" (keyup.enter)="load()" />
       </mat-form-field>
       <button mat-stroked-button (click)="load()">
         <mat-icon>search</mat-icon>
-        {{ i18nKeys.common.search | translate }}
+        {{ i18nKeys.system.common.search | translate }}
       </button>
     </div>
     <button mat-flat-button type="button" (click)="add()">
       <mat-icon>add</mat-icon>
-      {{ i18nKeys.systemRole.add | translate }}
+      {{ i18nKeys.system.role.add | translate }}
     </button>
   </div>
 
   @if (loading()) {
   <mat-spinner diameter="36" />
   } @else if (roles().length === 0) {
-  <p class="empty">{{ i18nKeys.systemRole.empty | translate }}</p>
+  <p class="empty">{{ i18nKeys.system.role.empty | translate }}</p>
   } @else {
   <div class="table-wrap">
     <table mat-table [dataSource]="roles()">
       <ng-container matColumnDef="name">
         <th mat-header-cell *matHeaderCellDef>
-          {{ i18nKeys.systemRole.name | translate }}
+          {{ i18nKeys.system.role.name | translate }}
         </th>
         <td mat-cell *matCellDef="let row">{{ row.name }}</td>
       </ng-container>
 
       <ng-container matColumnDef="code">
         <th mat-header-cell *matHeaderCellDef>
-          {{ i18nKeys.systemRole.nameValue | translate }}
+          {{ i18nKeys.system.role.nameValue | translate }}
         </th>
         <td mat-cell *matCellDef="let row"><code>{{ row.nameValue }}</code></td>
       </ng-container>
 
       <ng-container matColumnDef="system">
         <th mat-header-cell *matHeaderCellDef>
-          {{ i18nKeys.systemRole.isSystem | translate }}
+          {{ i18nKeys.system.role.isSystem | translate }}
         </th>
         <td mat-cell *matCellDef="let row">
-          {{ row.isSystem ? (i18nKeys.common.yes | translate) :
-          (i18nKeys.common.no | translate) }}
+          {{ row.isSystem ? (i18nKeys.system.common.yes | translate) :
+          (i18nKeys.system.common.no | translate) }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="created">
         <th mat-header-cell *matHeaderCellDef>
-          {{ i18nKeys.common.createdTime | translate }}
+          {{ i18nKeys.system.common.createdTime | translate }}
         </th>
         <td mat-cell *matCellDef="let row">
           {{ row.createdTime | date: 'yyyy-MM-dd HH:mm' }}
@@ -58,14 +58,14 @@
 
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef>
-          {{ i18nKeys.common.actions | translate }}
+          {{ i18nKeys.system.common.actions | translate }}
         </th>
         <td mat-cell *matCellDef="let row">
           <a
             mat-icon-button
             [routerLink]="[row.id, 'detail']"
-            [matTooltip]="i18nKeys.common.view | translate"
-            [attr.aria-label]="i18nKeys.common.view | translate"
+            [matTooltip]="i18nKeys.system.common.view | translate"
+            [attr.aria-label]="i18nKeys.system.common.view | translate"
           >
             <mat-icon>visibility</mat-icon>
           </a>
@@ -73,8 +73,8 @@
             mat-icon-button
             type="button"
             (click)="edit(row)"
-            [matTooltip]="i18nKeys.common.edit | translate"
-            [attr.aria-label]="i18nKeys.common.edit | translate"
+            [matTooltip]="i18nKeys.system.common.edit | translate"
+            [attr.aria-label]="i18nKeys.system.common.edit | translate"
           >
             <mat-icon class="primary">edit</mat-icon>
           </button>
@@ -82,8 +82,8 @@
             mat-icon-button
             [disabled]="row.isSystem"
             (click)="remove(row)"
-            [matTooltip]="i18nKeys.common.delete | translate"
-            [attr.aria-label]="i18nKeys.common.delete | translate"
+            [matTooltip]="i18nKeys.system.common.delete | translate"
+            [attr.aria-label]="i18nKeys.system.common.delete | translate"
           >
             <mat-icon class="error">delete</mat-icon>
           </button>

@@ -49,4 +49,21 @@ public class UserResourceItemDto
     /// 最后更新时间。
     /// </summary>
     public DateTimeOffset UpdatedTime { get; set; }
+
+    /// <summary>从用户资源创建列表项。</summary>
+    public static UserResourceItemDto FromEntity(UserResource resource, string definitionName)
+    {
+        return new UserResourceItemDto
+        {
+            Id = resource.Id,
+            UserId = resource.UserId,
+            DefinitionId = resource.DefinitionId,
+            DefinitionName = definitionName,
+            Status = resource.Status,
+            AuditStatus = resource.AuditStatus,
+            ApprovedResourceId = resource.ApprovedResourceId,
+            ReviewComment = resource.ReviewComment,
+            UpdatedTime = resource.UpdatedTime,
+        };
+    }
 }

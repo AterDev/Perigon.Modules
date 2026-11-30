@@ -1,3 +1,5 @@
+using Entity.SystemMod;
+
 namespace SystemMod.Models.SysLogsDtos;
 
 /// <summary>
@@ -34,4 +36,19 @@ public class SysLogsAddDto
     /// </summary>
     [StringLength(200)]
     public string? Description { get; set; }
+
+    /// <summary>
+    /// 创建系统日志实体。
+    /// </summary>
+    public SysLogs ToEntity()
+    {
+        return new SysLogs
+        {
+            ActionUserName = ActionUserName,
+            TargetName = TargetName,
+            Route = Route,
+            ActionType = ActionType,
+            Description = Description
+        };
+    }
 }

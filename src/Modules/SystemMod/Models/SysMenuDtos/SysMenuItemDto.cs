@@ -1,3 +1,5 @@
+using Entity.SystemMod;
+
 namespace SystemMod.Models.SysMenuDtos;
 
 /// <summary>
@@ -53,4 +55,25 @@ public class SysMenuItemDto : ITreeNode<SysMenuItemDto>
     /// </summary>
     public bool Hidden { get; set; } = true;
     public List<SysMenuItemDto> Children { get; set; } = [];
+
+    /// <summary>
+    /// 从系统菜单实体创建列表项。
+    /// </summary>
+    public static SysMenuItemDto FromEntity(SysMenu entity)
+    {
+        return new SysMenuItemDto
+        {
+            Id = entity.Id,
+            Name = entity.Name,
+            Path = entity.Path,
+            Icon = entity.Icon,
+            ParentId = entity.ParentId,
+            IsValid = entity.IsValid,
+            AccessCode = entity.AccessCode,
+            MenuType = entity.MenuType,
+            Sort = entity.Sort,
+            Hidden = entity.Hidden,
+            Children = entity.Children.Select(FromEntity).ToList()
+        };
+    }
 }

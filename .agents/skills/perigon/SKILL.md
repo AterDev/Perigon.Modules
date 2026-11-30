@@ -13,7 +13,7 @@ description: MiniApi 项目开发入口。用于 Perigon CLI/MCP、Minimal API E
 - Perigon 负责脚手架、模块和代码生成；构建、测试、运行和分布式编排分别使用 `dotnet`、项目包管理器和 Aspire。
 - 先生成骨架，再审查业务语义。生成结果必须检查 endpoint 静态绑定、请求/响应边界、授权、查询规模、OpenAPI 契约和 AOT/Trim 兼容，不能把生成成功当作完成。
 - 先复用 `src/Perigon`、`Definition/Share`、`ServiceDefaults` 与现有模块能力，再增加新的封装或依赖。
-- 变更后按影响面验证；涉及 endpoint、JSON、反射、依赖、数据库、鉴权或发布时，必须执行 AOT 和对应专项检查。
+- 变更后按影响面验证；评估 AOT 风险，并按风险或明确要求决定是否执行 Native AOT 发布与运行验证。
 
 ## 模板边界
 
@@ -30,6 +30,7 @@ description: MiniApi 项目开发入口。用于 Perigon CLI/MCP、Minimal API E
 | CLI、MCP、Studio、代码生成、模块安装/打包 | [references/perigon-cli.md](references/perigon-cli.md) |
 | 选择模板、理解目录、服务注入、配置与 AppHost 边界 | [references/architecture.md](references/architecture.md) |
 | 实体、DbContext、模型、Manager、Endpoint、缓存/日志/鉴权 | [references/backend.md](references/backend.md) |
+| 根据实体生成 MiniApi DTO、Manager 和 Endpoint | [minimal-api-aot-generation](../minimal-api-aot-generation/SKILL.md) |
 | 安装外部业务模块（确认其支持 MiniApi/AOT 时） | [references/module.md](references/module.md) |
 | Angular 升级、前端模块拆分、页面、菜单、i18n 与生成客户端 | [references/angular.md](references/angular.md) |
 | 清理、迁移、OpenAPI、菜单和镜像脚本 | [references/scripts.md](references/scripts.md) |
@@ -43,5 +44,5 @@ description: MiniApi 项目开发入口。用于 Perigon CLI/MCP、Minimal API E
 2. 检查现有实现和 Perigon 实时帮助；可生成的骨架优先由 CLI/MCP 生成。
 3. 按 Minimal API 架构边界补齐业务代码，并审查静态绑定、公开契约和所有生成内容。
 4. 若实体或公开接口变化，依次处理迁移/OpenAPI/客户端，不跳过契约同步。
-5. 运行最小充分验证；AOT-sensitive 变更必须包含 Native AOT publish 和必要的运行验证，报告任何未执行项。
+5. 运行最小充分验证；根据实际风险决定是否执行 Native AOT publish 和运行验证，并报告验证范围。
 6. 任何 AI coding 后使用 `docs` 和 `delivery-loop` 同步当前 PT 的实现结果、验证/AOT 证据、当前个人月度进度和受影响 PD；文档未同步不属于完成。

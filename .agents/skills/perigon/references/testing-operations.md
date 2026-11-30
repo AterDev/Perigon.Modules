@@ -18,8 +18,8 @@ dotnet test --project tests/ApiTest/ApiTest.csproj
 |---|---|
 | 纯业务逻辑 | Release build + 相关测试或人工验收 |
 | 实体/DbContext | build + 单测 + schema/migration diff；必要时集成测试 + AOT publish |
-| Endpoint/请求响应模型 | build + OpenAPI/真实 HTTP JSON + API 集成测试 + AOT publish |
-| JSON、反射、依赖、DI、EF 模型 | `native-aot` 完整 publish；必要时运行产物 |
+| Endpoint/请求响应模型 | build + 适当的 OpenAPI/真实 HTTP JSON 和 API 测试；AOT publish 按风险决定 |
+| JSON、反射、依赖、DI、EF 模型 | 评估 AOT 风险，必要时 publish 并运行产物 |
 | Angular/生成客户端 | `pnpm build` + 关键页面交互 |
 | ServiceDefaults/AppHost | build + Aspire 资源状态和健康检查 |
 | Dockerfile/发布脚本 | Native AOT publish + 镜像构建 + `/health`、`/alive` 和关键 endpoint |
@@ -29,7 +29,7 @@ Smoke test 只证明资源启动；业务测试必须断言状态、绑定、JSO
 
 ## AOT 与发布
 
-- 使用 `native-aot` 判断变化是否敏感并执行 `linux-x64` 自包含 Native AOT publish。
+- 使用 `native-aot` 判断是否有必要执行 `linux-x64` 自包含 Native AOT publish。
 - 审查 linker/AOT/RDG warning，不抑制未知警告来制造通过。
 - 单服务镜像使用 `scripts/PublishDocker.ps1`。脚本、Dockerfile 或测试脚本为空占位时不得当作证据。
 - MiniApi 没有内置迁移资源；部署管线在 API 启动前完成 schema 校验/变更，并准备备份、恢复和兼容策略。

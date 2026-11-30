@@ -1,14 +1,14 @@
 <section class="page">
   <div class="d-flex align-items-center justify-content-between gap-3">
     <div>
-      <h2>{{ i18nKeys.systemOrganization.title | translate }}</h2>
+      <h2>{{ i18nKeys.system.organization.title | translate }}</h2>
       <p class="text-muted mb-0">
-        {{ i18nKeys.systemOrganization.description | translate }}
+        {{ i18nKeys.system.organization.description | translate }}
       </p>
     </div>
     <button mat-flat-button type="button" (click)="add()">
       <mat-icon>add</mat-icon>
-      {{ i18nKeys.systemOrganization.add | translate }}
+      {{ i18nKeys.system.organization.add | translate }}
     </button>
   </div>
 
@@ -16,13 +16,13 @@
   <mat-spinner diameter="36" />
   } @else if (loadFailed()) {
   <p role="alert">
-    {{ i18nKeys.common.loadFail | translate }}
+    {{ i18nKeys.system.common.loadFail | translate }}
     <button mat-button type="button" (click)="load()">
-      {{ i18nKeys.common.retry | translate }}
+      {{ i18nKeys.system.common.retry | translate }}
     </button>
   </p>
   } @else if (rows().length === 0) {
-  <p class="empty">{{ i18nKeys.systemOrganization.empty | translate }}</p>
+  <p class="empty">{{ i18nKeys.system.organization.empty | translate }}</p>
   } @else {
   <mat-card class="organization-card">
     <mat-card-content>
@@ -41,7 +41,7 @@
             type="button"
             [disabled]="!row.hasChildren"
             (click)="toggle(row.organization)"
-            [attr.aria-label]="i18nKeys.systemOrganization.toggle | translate"
+            [attr.aria-label]="i18nKeys.system.organization.toggle | translate"
           >
             <mat-icon>{{ row.hasChildren && isExpanded(row.organization) ? 'expand_more' : 'chevron_right' }}</mat-icon>
           </button>
@@ -57,8 +57,8 @@
               mat-icon-button
               type="button"
               (click)="add(row.organization.id)"
-              [matTooltip]="i18nKeys.systemOrganization.addChild | translate"
-              [attr.aria-label]="i18nKeys.systemOrganization.addChild | translate"
+              [matTooltip]="i18nKeys.system.organization.addChild | translate"
+              [attr.aria-label]="i18nKeys.system.organization.addChild | translate"
             >
               <mat-icon>subdirectory_arrow_right</mat-icon>
             </button>
@@ -66,8 +66,8 @@
               mat-icon-button
               type="button"
               (click)="edit(row.organization)"
-              [matTooltip]="i18nKeys.common.edit | translate"
-              [attr.aria-label]="i18nKeys.common.edit | translate"
+              [matTooltip]="i18nKeys.system.common.edit | translate"
+              [attr.aria-label]="i18nKeys.system.common.edit | translate"
             >
               <mat-icon class="primary">edit</mat-icon>
             </button>
@@ -75,8 +75,8 @@
               mat-icon-button
               type="button"
               (click)="remove(row.organization)"
-              [matTooltip]="i18nKeys.common.delete | translate"
-              [attr.aria-label]="i18nKeys.common.delete | translate"
+              [matTooltip]="i18nKeys.system.common.delete | translate"
+              [attr.aria-label]="i18nKeys.system.common.delete | translate"
             >
               <mat-icon class="error">delete</mat-icon>
             </button>

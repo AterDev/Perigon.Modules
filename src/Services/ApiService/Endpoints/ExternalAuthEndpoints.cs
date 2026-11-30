@@ -7,6 +7,7 @@ using Share.Models.Auth;
 
 namespace ApiService.Endpoints;
 
+/// <summary>外部账号认证端点。</summary>
 public sealed class ExternalAuthEndpoints : RestEndpointBase
 {
     public static void MapEndpoints(IEndpointRouteBuilder endpoints)
@@ -17,11 +18,17 @@ public sealed class ExternalAuthEndpoints : RestEndpointBase
         group.MapGet("/getToken", GetToken);
     }
 
-    private static ChallengeHttpResult SignInMicrosoft(HttpContext context, string returnUrl = "/") =>
-        Challenge(context, MicrosoftAccountDefaults.AuthenticationScheme, returnUrl);
+    /// <summary>使用 Microsoft 账号登录。</summary>
+    public static ChallengeHttpResult SignInMicrosoft(HttpContext context, string returnUrl = "/")
+    {
+        return Challenge(context, MicrosoftAccountDefaults.AuthenticationScheme, returnUrl);
+    }
 
-    private static ChallengeHttpResult SignInGoogle(HttpContext context, string returnUrl = "/") =>
-        Challenge(context, GoogleDefaults.AuthenticationScheme, returnUrl);
+    /// <summary>使用 Google 账号登录。</summary>
+    public static ChallengeHttpResult SignInGoogle(HttpContext context, string returnUrl = "/")
+    {
+        return Challenge(context, GoogleDefaults.AuthenticationScheme, returnUrl);
+    }
 
     private static ChallengeHttpResult Challenge(HttpContext context, string scheme, string returnUrl)
     {
@@ -31,7 +38,8 @@ public sealed class ExternalAuthEndpoints : RestEndpointBase
             [scheme]);
     }
 
-    private static async Task<Results<BadRequest<string>, Ok<ExternalUserInfoDto>>> GetToken(
+    /// <summary>获取外部登录用户信息。</summary>
+    public static async Task<Results<BadRequest<string>, Ok<ExternalUserInfoDto>>> GetToken(
         HttpContext context,
         ILogger<ExternalAuthEndpoints> logger,
         string type,

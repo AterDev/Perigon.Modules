@@ -1,3 +1,4 @@
+using Share;
 using EntityFramework.AppDbFactory;
 using Microsoft.AspNetCore.Http;
 using Perigon.PostgreSQL;
@@ -17,7 +18,9 @@ public class UserResourceManager(
     private readonly ResourceManager _resourceManager = resourceManager;
 
     public Task<PageList<UserResourceItemDto>> MineAsync(UserResourceFilterDto filter)
-        => PageAsync(_dbSet.Where(resource => resource.UserId == _userContext.UserId), filter);
+    {
+        return PageAsync(_dbSet.Where(resource => resource.UserId == _userContext.UserId), filter);
+    }
 
     public Task<PageList<UserResourceItemDto>> ReviewListAsync(UserResourceFilterDto filter)
     {
@@ -31,45 +34,22 @@ public class UserResourceManager(
             (item.UserId == _userContext.UserId || (_userContext.IsAdmin && item.Status == UserResourceStatus.ApplyPublic)));
         if (resource == null)
         {
-            throw new BusinessException("用户资源不存在或无权访问", StatusCodes.Status403Forbidden);
+            throw new BusinessException(Localizer.Resource_UserResourceAccessDenied, StatusCodes.Status403Forbidden);
         }
 
         ResDefinition definition = await _dbContext.ResDefinitions.FirstOrDefaultAsync(item => item.Id == resource.DefinitionId)
-            ?? throw new BusinessException("资源定义不存在", StatusCodes.Status409Conflict);
+            ?? throw new BusinessException(Localizer.Resource_DefinitionNotFound, StatusCodes.Status409Conflict);
         List<UserResValue> values = await _dbContext.UserResValues.Where(item => item.UserResourceId == id)
             .OrderBy(item => item.CreatedTime).ToListAsync();
-        return new UserResourceDetailDto
-        {
-            Id = resource.Id,
-            UserId = resource.UserId,
-            DefinitionId = resource.DefinitionId,
-            DefinitionName = definition.Name,
-            Status = resource.Status,
-            AuditStatus = resource.AuditStatus,
-            ApprovedResourceId = resource.ApprovedResourceId,
-            ReviewComment = resource.ReviewComment,
-            UpdatedTime = resource.UpdatedTime,
-            Values = values.Select(value => new ResourceValueDetailDto
-            {
-                DefinitionPropertyId = value.DefinitionPropertyId,
-                Name = value.PropertyNameSnapshot,
-                ValueType = value.ValueTypeSnapshot,
-                Value = value.Value
-            }).ToList()
-        };
+        return UserResourceDetailDto.FromEntity(resource, definition.Name, values);
     }
 
     public async Task<UserResource> AddAsync(UserResourceAddDto input)
     {
         ValidateStatus(input.Status);
         List<ResourceValueDto> values = await _resourceManager.ValidateAndNormalizeValuesAsync(_dbContext, input.DefinitionId, input.Values);
-        UserResource resource = new()
-        {
-            UserId = _userContext.UserId,
-            DefinitionId = input.DefinitionId,
-            Status = input.Status,
-            AuditStatus = GetAuditStatus(input.Status)
-        };
+        UserResource resource = input.ToEntity(_userContext.UserId);
+        resource.AuditStatus = GetAuditStatus(input.Status);
         List<UserResValue> entities = await BuildValuesAsync(resource.Id, resource.DefinitionId, values);
         return await _dbContext.TransactionAsync(async _ =>
         {
@@ -89,7 +69,7 @@ public class UserResourceManager(
         UserResource resource = await GetOwnedEntityAsync(id);
         if (resource.AuditStatus == UserResourceAuditStatus.Approved)
         {
-            throw new BusinessException("审核通过的用户资源不能修改", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Resource_ApprovedUserResourceCannotUpdate, StatusCodes.Status409Conflict);
         }
 
         List<ResourceValueDto> values = await _resourceManager.ValidateAndNormalizeValuesAsync(_dbContext, input.DefinitionId, input.Values);
@@ -118,7 +98,7 @@ public class UserResourceManager(
         UserResource resource = await GetOwnedEntityAsync(id);
         if (resource.AuditStatus == UserResourceAuditStatus.Approved)
         {
-            throw new BusinessException("审核通过的用户资源不能删除", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Resource_ApprovedUserResourceCannotDelete, StatusCodes.Status409Conflict);
         }
 
         DateTimeOffset now = DateTimeOffset.UtcNow;
@@ -144,7 +124,7 @@ public class UserResourceManager(
                 UserResource? current = await _dbSet.FirstOrDefaultAsync(resource => resource.Id == id);
                 if (current == null)
                 {
-                    throw new BusinessException("公开申请不存在", StatusCodes.Status404NotFound);
+                    throw new BusinessException(Localizer.Resource_PublicationRequestNotFound, StatusCodes.Status404NotFound);
                 }
 
                 if (current.AuditStatus == UserResourceAuditStatus.Approved && current.ApprovedResourceId.HasValue)
@@ -152,10 +132,10 @@ public class UserResourceManager(
                     return true;
                 }
 
-                throw new BusinessException("公开申请不存在或已审核", StatusCodes.Status409Conflict);
+                throw new BusinessException(Localizer.Resource_PublicationRequestUnavailable, StatusCodes.Status409Conflict);
             }
             UserResource resource = await _dbSet.FirstOrDefaultAsync(item => item.Id == id)
-                ?? throw new BusinessException("公开申请不存在或已审核", StatusCodes.Status409Conflict);
+                ?? throw new BusinessException(Localizer.Resource_PublicationRequestUnavailable, StatusCodes.Status409Conflict);
             List<UserResValue> values = await _dbContext.UserResValues.Where(value => value.UserResourceId == id).OrderBy(value => value.CreatedTime).ToListAsync();
             Resource created = await _resourceManager.AddAsync(_dbContext, new ResourceAddDto
             {
@@ -164,7 +144,7 @@ public class UserResourceManager(
                 GroupId = input.GroupId,
                 DefinitionId = resource.DefinitionId,
                 TagNames = input.TagNames,
-                Values = values.Select(value => new ResourceValueDto { DefinitionPropertyId = value.DefinitionPropertyId, Value = value.Value }).ToList()
+                Values = values.Select(ResourceValueDto.FromEntity).ToList()
             }, saveChanges: false);
             await _dbSet.Where(item => item.Id == id).ExecuteUpdateAsync(s => s.Set(item => item.ApprovedResourceId, created.Id).Set(item => item.UpdatedTime, now));
             return true;
@@ -181,8 +161,11 @@ public class UserResourceManager(
         return true;
     }
 
-    public override Task<bool> HasPermissionAsync(Guid id) => _dbSet.AnyAsync(resource => resource.Id == id &&
-        (resource.UserId == _userContext.UserId || (_userContext.IsAdmin && resource.Status == UserResourceStatus.ApplyPublic)));
+    public override Task<bool> HasPermissionAsync(Guid id)
+    {
+        return _dbSet.AnyAsync(resource => resource.Id == id &&
+            (resource.UserId == _userContext.UserId || (_userContext.IsAdmin && resource.Status == UserResourceStatus.ApplyPublic)));
+    }
 
     private async Task<PageList<UserResourceItemDto>> PageAsync(IQueryable<UserResource> query, UserResourceFilterDto filter)
     {
@@ -195,31 +178,20 @@ public class UserResourceManager(
         {
             Count = count,
             PageIndex = filter.PageIndex.GetValueOrDefault(1),
-            Data = resources.Select(resource => new UserResourceItemDto
-            {
-                Id = resource.Id,
-                UserId = resource.UserId,
-                DefinitionId = resource.DefinitionId,
-                DefinitionName = definitions[resource.DefinitionId],
-                Status = resource.Status,
-                AuditStatus = resource.AuditStatus,
-                ApprovedResourceId = resource.ApprovedResourceId,
-                ReviewComment = resource.ReviewComment,
-                UpdatedTime = resource.UpdatedTime
-            }).ToList()
+            Data = resources.Select(resource => UserResourceItemDto.FromEntity(resource, definitions[resource.DefinitionId])).ToList()
         };
     }
 
     private async Task<UserResource> GetOwnedEntityAsync(Guid id)
     {
         return await _dbSet.FirstOrDefaultAsync(resource => resource.Id == id && resource.UserId == _userContext.UserId)
-            ?? throw new BusinessException("用户资源不存在", StatusCodes.Status404NotFound);
+            ?? throw new BusinessException(Localizer.Resource_UserResourceNotFound, StatusCodes.Status404NotFound);
     }
 
     private async Task<UserResource> GetPendingAsync(Guid id)
     {
         return await _dbSet.FirstOrDefaultAsync(resource => resource.Id == id && resource.Status == UserResourceStatus.ApplyPublic && resource.AuditStatus == UserResourceAuditStatus.Pending)
-            ?? throw new BusinessException("公开申请不存在或已审核", StatusCodes.Status409Conflict);
+            ?? throw new BusinessException(Localizer.Resource_PublicationRequestUnavailable, StatusCodes.Status409Conflict);
     }
 
     private async Task<List<UserResValue>> BuildValuesAsync(Guid userResourceId, Guid definitionId, List<ResourceValueDto> normalizedValues)
@@ -241,20 +213,26 @@ public class UserResourceManager(
         }).ToList();
     }
 
-    private static UserResourceAuditStatus GetAuditStatus(UserResourceStatus status) => status == UserResourceStatus.ApplyPublic ? UserResourceAuditStatus.Pending : UserResourceAuditStatus.NotRequired;
-    private static string? NormalizeComment(string? comment) => string.IsNullOrWhiteSpace(comment) ? null : comment.Trim();
+    private static UserResourceAuditStatus GetAuditStatus(UserResourceStatus status)
+    {
+        return status == UserResourceStatus.ApplyPublic ? UserResourceAuditStatus.Pending : UserResourceAuditStatus.NotRequired;
+    }
+    private static string? NormalizeComment(string? comment)
+    {
+        return string.IsNullOrWhiteSpace(comment) ? null : comment.Trim();
+    }
     private static void ValidateStatus(UserResourceStatus status)
     {
         if (status != UserResourceStatus.Private && status != UserResourceStatus.ApplyPublic)
         {
-            throw new BusinessException("用户资源状态无效", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Resource_UserResourceStatusInvalid, StatusCodes.Status400BadRequest);
         }
     }
     private void EnsureAdmin()
     {
         if (!_userContext.IsAdmin)
         {
-            throw new BusinessException("无审核用户资源权限", StatusCodes.Status403Forbidden);
+            throw new BusinessException(Localizer.Resource_UserResourceReviewDenied, StatusCodes.Status403Forbidden);
         }
     }
 }

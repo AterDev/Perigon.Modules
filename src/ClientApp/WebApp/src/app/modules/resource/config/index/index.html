@@ -24,14 +24,14 @@
               <button
                 mat-icon-button
                 (click)="editEnvironment(item)"
-                [attr.aria-label]="i18nKeys.common.edit | translate"
+                [attr.aria-label]="i18nKeys.resource.common.edit | translate"
               >
                 <mat-icon class="primary">edit</mat-icon>
               </button>
               <button
                 mat-icon-button
                 (click)="deleteEnvironment(item)"
-                [attr.aria-label]="i18nKeys.common.delete | translate"
+                [attr.aria-label]="i18nKeys.resource.common.delete | translate"
               >
                 <mat-icon class="error">delete</mat-icon>
               </button>
@@ -39,7 +39,7 @@
           </mat-card-content>
         </mat-card>
         } @empty {
-        <p class="empty">{{ i18nKeys.common.noData | translate }}</p>
+        <p class="empty">{{ i18nKeys.resource.common.noData | translate }}</p>
         }
       </div>
     </mat-tab>
@@ -69,14 +69,14 @@
               <button
                 mat-icon-button
                 (click)="editCategory(item)"
-                [attr.aria-label]="i18nKeys.common.edit | translate"
+                [attr.aria-label]="i18nKeys.resource.common.edit | translate"
               >
                 <mat-icon class="primary">edit</mat-icon>
               </button>
               <button
                 mat-icon-button
                 (click)="deleteCategory(item)"
-                [attr.aria-label]="i18nKeys.common.delete | translate"
+                [attr.aria-label]="i18nKeys.resource.common.delete | translate"
               >
                 <mat-icon class="error">delete</mat-icon>
               </button>
@@ -84,7 +84,7 @@
           </mat-card-content>
         </mat-card>
         } @empty {
-        <p class="empty">{{ i18nKeys.common.noData | translate }}</p>
+        <p class="empty">{{ i18nKeys.resource.common.noData | translate }}</p>
         }
       </div>
     </mat-tab>

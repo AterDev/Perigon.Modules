@@ -1,3 +1,5 @@
+using Entity.SystemMod;
+
 namespace SystemMod.Models.SysRoleDtos;
 
 /// <summary>
@@ -22,4 +24,17 @@ public class SysRoleAddDto
     /// 是否系统内置
     /// </summary>
     public bool IsSystem { get; set; }
+
+    /// <summary>
+    /// 创建系统角色实体。
+    /// </summary>
+    public SysRole ToEntity()
+    {
+        return new SysRole
+        {
+            Name = Name,
+            NameValue = NameValue,
+            IsSystem = IsSystem
+        };
+    }
 }

@@ -1,3 +1,5 @@
+using Share;
+
 namespace AuditMod.Managers;
 
 public sealed class AuditTaskManager(
@@ -42,20 +44,7 @@ public sealed class AuditTaskManager(
             {
                 var detail = details[task.AuditRecordDetailId];
                 var record = records[detail.AuditRecordId];
-                return new AuditTaskItemDto
-                {
-                    Id = task.Id,
-                    AuditRecordId = record.Id,
-                    AuditRecordDetailId = detail.Id,
-                    AssigneeUserId = task.AssigneeUserId,
-                    AssigneeNameSnapshot = task.AssigneeNameSnapshot,
-                    Status = task.Status,
-                    StepNo = detail.StepNoSnapshot,
-                    StepName = detail.StepNameSnapshot,
-                    BizId = record.BizId,
-                    Comment = task.Comment,
-                    ActedTime = task.ActedTime,
-                };
+                return AuditTaskItemDto.FromEntity(task, record, detail);
             }).ToList();
         return new()
         {
@@ -87,38 +76,45 @@ public sealed class AuditTaskManager(
         var details = await _dbContext.AuditRecordDetails.Where(x => x.AuditRecordId == record.Id).OrderBy(x => x.StepNoSnapshot).ToListAsync(ct);
         Guid[] ids = details.Select(x => x.Id).ToArray();
         var tasks = await _dbContext.AuditTasks.Where(x => ids.Contains(x.AuditRecordDetailId)).ToListAsync(ct);
-        return new AuditTaskDetailDto { Id = task.Id, AuditRecordId = record.Id, AuditRecordDetailId = detail.Id, AssigneeUserId = task.AssigneeUserId, AssigneeNameSnapshot = task.AssigneeNameSnapshot, Status = task.Status, StepNo = detail.StepNoSnapshot, StepName = detail.StepNameSnapshot, BizId = record.BizId, Comment = task.Comment, ActedTime = task.ActedTime, Record = AuditRecordManager.Map(record, details, tasks) };
+        return AuditTaskDetailDto.FromEntity(task, record, detail, AuditRecordManager.Map(record, details, tasks));
     }
-    public Task<AuditTaskDetailDto> ApproveAsync(Guid id, Guid userId, AuditDecisionDto dto, Func<DefaultDbContext, AuditNotificationMessage, CancellationToken, Task> publishNotification, CancellationToken ct = default) => DecideAndGetAsync(id, userId, AuditDecision.Approve, dto.Comment, publishNotification, ct);
-    public Task<AuditTaskDetailDto> RejectAsync(Guid id, Guid userId, AuditDecisionDto dto, Func<DefaultDbContext, AuditNotificationMessage, CancellationToken, Task> publishNotification, CancellationToken ct = default) => DecideAndGetAsync(id, userId, AuditDecision.Reject, dto.Comment, publishNotification, ct);
+    public Task<AuditTaskDetailDto> ApproveAsync(Guid id, Guid userId, AuditDecisionDto dto, Func<DefaultDbContext, AuditNotificationMessage, CancellationToken, Task> publishNotification, CancellationToken ct = default)
+    {
+        return DecideAndGetAsync(id, userId, AuditDecision.Approve, dto.Comment, publishNotification, ct);
+    }
+
+    public Task<AuditTaskDetailDto> RejectAsync(Guid id, Guid userId, AuditDecisionDto dto, Func<DefaultDbContext, AuditNotificationMessage, CancellationToken, Task> publishNotification, CancellationToken ct = default)
+    {
+        return DecideAndGetAsync(id, userId, AuditDecision.Reject, dto.Comment, publishNotification, ct);
+    }
     private async Task<AuditTaskDetailDto> DecideAndGetAsync(Guid id, Guid userId, AuditDecision decision, string? comment, Func<DefaultDbContext, AuditNotificationMessage, CancellationToken, Task> publishNotification, CancellationToken ct)
     {
         if (_userContext.UserId != userId)
         {
-            throw new BusinessException("无权限。", StatusCodes.Status403Forbidden);
+            throw new BusinessException(Localizer.Audit_Forbidden, StatusCodes.Status403Forbidden);
         }
 
         await DecideAsync(id, decision, comment, publishNotification, ct);
-        return await GetAsync(id, userId, ct) ?? throw new BusinessException("未找到审核任务。", StatusCodes.Status404NotFound);
+        return await GetAsync(id, userId, ct) ?? throw new BusinessException(Localizer.Audit_TaskNotFound, StatusCodes.Status404NotFound);
     }
     public async Task<AuditRecord> DecideAsync(Guid taskId, AuditDecision decision, string? comment, Func<DefaultDbContext, AuditNotificationMessage, CancellationToken, Task> publishNotification, CancellationToken ct = default)
     {
-        var task = await _dbSet.FirstOrDefaultAsync(x => x.Id == taskId, ct) ?? throw new BusinessException("未找到审核任务。", StatusCodes.Status404NotFound);
+        var task = await _dbSet.FirstOrDefaultAsync(x => x.Id == taskId, ct) ?? throw new BusinessException(Localizer.Audit_TaskNotFound, StatusCodes.Status404NotFound);
         if (task.AssigneeUserId != _userContext.UserId)
         {
-            throw new BusinessException("无权限。", StatusCodes.Status403Forbidden);
+            throw new BusinessException(Localizer.Audit_Forbidden, StatusCodes.Status403Forbidden);
         }
 
         if (task.Status != AuditTaskStatus.Pending)
         {
-            throw new BusinessException("审核任务已处理。", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Audit_TaskHandled, StatusCodes.Status409Conflict);
         }
 
         var detailReference = await _dbContext.AuditRecordDetails.Where(x => x.Id == task.AuditRecordDetailId).FirstOrDefaultAsync(ct);
         var recordId = detailReference?.AuditRecordId ?? Guid.Empty;
         if (recordId == Guid.Empty)
         {
-            throw new BusinessException("未找到审核记录。", StatusCodes.Status404NotFound);
+            throw new BusinessException(Localizer.Audit_RecordNotFound, StatusCodes.Status404NotFound);
         }
 
         AuditRecord? result = null;
@@ -129,23 +125,23 @@ public sealed class AuditTaskManager(
             {
                 if (!await _dbContext.AuditRecords.Where(x => x.Id == recordId).AnyAsync(ct))
                 {
-                    throw new BusinessException("未找到审核记录。", StatusCodes.Status404NotFound);
+                    throw new BusinessException(Localizer.Audit_RecordNotFound, StatusCodes.Status404NotFound);
                 }
 
-                throw new BusinessException("审核记录已结束。", StatusCodes.Status409Conflict);
+                throw new BusinessException(Localizer.Audit_RecordClosed, StatusCodes.Status409Conflict);
             }
-            var record = await _dbContext.AuditRecords.Where(x => x.Id == recordId).FirstOrDefaultAsync(ct) ?? throw new BusinessException("未找到审核记录。", StatusCodes.Status404NotFound);
-            var detail = await _dbContext.AuditRecordDetails.FirstOrDefaultAsync(x => x.Id == task.AuditRecordDetailId, ct) ?? throw new BusinessException("未找到审核步骤。", StatusCodes.Status404NotFound);
+            var record = await _dbContext.AuditRecords.Where(x => x.Id == recordId).FirstOrDefaultAsync(ct) ?? throw new BusinessException(Localizer.Audit_RecordNotFound, StatusCodes.Status404NotFound);
+            var detail = await _dbContext.AuditRecordDetails.FirstOrDefaultAsync(x => x.Id == task.AuditRecordDetailId, ct) ?? throw new BusinessException(Localizer.Audit_StepNotFound, StatusCodes.Status404NotFound);
             var decisionStatus = decision == AuditDecision.Approve ? AuditTaskStatus.Approved : AuditTaskStatus.Rejected;
             var affected = await _dbContext.AuditTasks.Where(x => x.Id == taskId && x.AssigneeUserId == _userContext.UserId && x.Status == AuditTaskStatus.Pending).ExecuteUpdateAsync(s => s.Set(x => x.Status, decisionStatus).Set(x => x.Comment, comment).Set(x => x.ActedTime, DateTimeOffset.UtcNow), cancellationToken: ct);
             if (affected == 0)
             {
-                throw new BusinessException("审核任务已处理。", StatusCodes.Status409Conflict);
+                throw new BusinessException(Localizer.Audit_TaskHandled, StatusCodes.Status409Conflict);
             }
 
             if (record.Status != AuditRecordStatus.InProgress || detail.Status != AuditStepStatus.Pending)
             {
-                throw new BusinessException("审核记录已结束。", StatusCodes.Status409Conflict);
+                throw new BusinessException(Localizer.Audit_RecordClosed, StatusCodes.Status409Conflict);
             }
 
             var siblings = await _dbContext.AuditTasks.Where(x => x.AuditRecordDetailId == detail.Id).ToListAsync(ct);
@@ -201,7 +197,7 @@ public sealed class AuditTaskManager(
             }
             result = record;
         }, ct);
-        return result ?? throw new BusinessException("未找到审核记录。", StatusCodes.Status404NotFound);
+        return result ?? throw new BusinessException(Localizer.Audit_RecordNotFound, StatusCodes.Status404NotFound);
     }
     private async Task CancelRemainingAsync(Guid id, CancellationToken ct)
     {
@@ -213,7 +209,10 @@ public sealed class AuditTaskManager(
             await _dbContext.AuditTasks.Where(x => x.AuditRecordDetailId == d.Id && (x.Status == AuditTaskStatus.Waiting || x.Status == AuditTaskStatus.Pending)).ExecuteUpdateAsync(s => s.Set(x => x.Status, AuditTaskStatus.Cancelled), cancellationToken: ct);
         }
     }
-    public override Task<bool> HasPermissionAsync(Guid id) => _dbSet.AnyAsync(x => x.Id == id && x.AssigneeUserId == _userContext.UserId);
+    public override Task<bool> HasPermissionAsync(Guid id)
+    {
+        return _dbSet.AnyAsync(x => x.Id == id && x.AssigneeUserId == _userContext.UserId);
+    }
 
     private async Task AddTaskNotificationAsync(AuditRecord record, IEnumerable<Guid> recipientIds, Func<DefaultDbContext, AuditNotificationMessage, CancellationToken, Task> publishNotification, CancellationToken cancellationToken)
     {

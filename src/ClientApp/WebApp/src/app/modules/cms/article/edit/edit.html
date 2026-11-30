@@ -4,7 +4,7 @@
       <mat-label>{{ i18nKeys.cms.article.title | translate }}</mat-label>
       <input matInput [formControl]="form.controls.title" />
       @if (form.controls.title.hasError('required')) {
-      <mat-error>{{ i18nKeys.validation.required | translate }}</mat-error>
+      <mat-error>{{ i18nKeys.cms.validation.required | translate }}</mat-error>
       }
     </mat-form-field>
 
@@ -26,7 +26,7 @@
           }
         </mat-select>
         @if (form.controls.catalogId.hasError('required')) {
-        <mat-error>{{ i18nKeys.validation.required | translate }}</mat-error>
+        <mat-error>{{ i18nKeys.cms.validation.required | translate }}</mat-error>
         }
       </mat-form-field>
 
@@ -48,7 +48,7 @@
       <h2>{{ i18nKeys.cms.article.content | translate }}</h2>
       <app-markdown-editor [formControl]="form.controls.content" />
       @if (form.controls.content.hasError('required')) {
-      <mat-error>{{ i18nKeys.validation.required | translate }}</mat-error>
+      <mat-error>{{ i18nKeys.cms.validation.required | translate }}</mat-error>
       }
     </section>
 
@@ -74,10 +74,10 @@
 
     <div class="d-flex justify-content-end gap-3">
       <button mat-button type="button" routerLink="../../">
-        {{ i18nKeys.common.cancel | translate }}
+        {{ i18nKeys.cms.common.cancel | translate }}
       </button>
       <button mat-flat-button type="submit" [disabled]="saving">
-        {{ i18nKeys.common.save | translate }}
+        {{ i18nKeys.cms.common.save | translate }}
       </button>
     </div>
   </form>

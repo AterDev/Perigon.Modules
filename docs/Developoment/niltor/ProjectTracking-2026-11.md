@@ -1,5 +1,15 @@
 # 2026-11 项目进度
 
+- 2026-11-30：Perigon.CLI 完成模块多语言打包/安装，23 项定向测试通过；本地 CLI 重打五个模块，版本与双语资源核对通过。
+
+- 2026-11-30：完成 PT0004，2/2。多语言相关 C# 文件的格式、IDE0011 和 IDE0022 检查通过；构建和资源测试通过。CLI 打包安装留待后续实现。
+
+- 2026-11-30：根据用户要求删除已迁移的后端旧语言键；中英文资源一致，相关构建和资源测试通过。详情见 PT0004。
+
+- 2026-11-30：后端模块资源前缀见 [PT0004](../../Development/Iter2-NotificationAudit/PT0004-BackendModuleLocalization.md)，1/2。资源与模块引用已迁移，构建、资源测试通过；已有 C# 格式问题待处理。AOT 发布不再设为每次修改的默认要求。
+
+- 2026-11-30：完成 [PT0003 模块前端多语言](../../Development/Iter2-NotificationAudit/PT0003-ModuleLocalization.md)，2/2。五个模块使用各自语言节点和菜单键；语言边界检查及 Angular 生产构建通过。CLI 提取与安装待后续处理。
+
 ## Iter2-NotificationAudit — MiniApi / Native AOT
 
 - 状态：in-progress；依据 `docs/Development/Iter2-NotificationAudit/PT0002-NotificationAudit.md` 的 TASK-008 至 TASK-010 执行。
@@ -69,3 +79,11 @@
 - 2026-11-27：修复 SystemMod 的日志接口、查询契约、本地化和用户信息 DTO 命名差异。1.1.1 候选包通过干净 MiniApi 11.0.0 安装和宿主构建，未发布。
 
 - 2026-11-27：修复 SystemMod、ResourceMod 的 PostgreSQL 0.4.0 DTO 物化冲突，重打 1.2.0 和 1.3.0。notifier 的 CLI 安装、构建和 Windows x64 Native AOT 发布通过。随后升级 Perigon.PostgreSQL 0.4.2，从生成器修复冲突，撤除临时 DTO 映射注解，两个模块重新打包。
+
+- 2026-11-30：为 ApiService 21 个 Endpoint 文件的 143 个路由 handler 添加 XML `<summary>`，并公开 48 个私有映射 handler，使 OpenAPI 注释生成器可以关联摘要。Aspire ApiService rebuild 通过（0 warnings、0 errors）；运行时 142/142 个 API operation 有 summary，14 个整数枚举 schema 含成员、数字值与说明。Whitespace 和 IDE0011 检查通过；AOT 不受影响，未运行测试或 Native AOT publish。
+
+- 2026-11-30：新增 MiniApi AOT 实体代码生成 skill；Resource 创建映射和 CMS 异常语言键完成首批修正，ApiService rebuild 通过。其余模块映射和异常文本、格式检查与 Native AOT 发布仍待完成，详见 PT0002。
+
+- 2026-11-30：MiniApi 生成 skill 已同步模板与模块仓库，补充公开静态 handler 和 XML 摘要规范。整理多个模块 Endpoint 方法体及 CMS 分类 DTO 映射；ApiService rebuild 成功。其余存量改造及 AOT 验证继续进行。
+
+- 2026-11-30：继续整理五个模块的 DTO 映射、方法体与业务异常本地化，资源配置、CMS 和 System 的实体响应改为 DTO 并同步客户端类型。ApiService 构建和前端类型检查通过；新增编译警告已修正但未重复构建。按用户要求暂缓 AOT 发布及运行，OpenAPI 和真实接口契约仍需回归。

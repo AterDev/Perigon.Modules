@@ -1,3 +1,4 @@
+using Share;
 using EntityFramework.AppDbFactory;
 using Microsoft.AspNetCore.Http;
 using Perigon.PostgreSQL;
@@ -36,36 +37,32 @@ public class UserFavoriteResourceManager(
             Count = count,
             PageIndex = filter.PageIndex.GetValueOrDefault(1),
             Data = favorites.Where(item => items.ContainsKey(item.ResourceId))
-            .Select(item => new UserFavoriteResourceItemDto { Id = item.Id, ResourceId = item.ResourceId, CreatedTime = item.CreatedTime, Resource = items[item.ResourceId] }).ToList()
+            .Select(item => UserFavoriteResourceItemDto.FromEntity(item, items[item.ResourceId])).ToList()
         };
     }
 
     public async Task<UserFavoriteResourceDetailDto> GetAsync(Guid resourceId)
     {
         UserFavoriteResource favorite = await _dbSet.FirstOrDefaultAsync(item => item.UserId == _userContext.UserId && item.ResourceId == resourceId)
-            ?? throw new BusinessException("收藏记录不存在", StatusCodes.Status404NotFound);
+            ?? throw new BusinessException(Localizer.Resource_FavoriteNotFound, StatusCodes.Status404NotFound);
         ResourceDetailDto resource = await _resourceManager.GetAsync(resourceId)
-            ?? throw new BusinessException("资源不存在或无权访问", StatusCodes.Status403Forbidden);
-        return new UserFavoriteResourceDetailDto { Id = favorite.Id, ResourceId = favorite.ResourceId, CreatedTime = favorite.CreatedTime, Resource = resource };
+            ?? throw new BusinessException(Localizer.Resource_AccessDenied, StatusCodes.Status403Forbidden);
+        return UserFavoriteResourceDetailDto.FromEntity(favorite, resource);
     }
 
     public async Task<UserFavoriteResource> AddAsync(UserFavoriteResourceAddDto input)
     {
         if (!await _resourceManager.GetVisibleQuery(_dbContext).AnyAsync(resource => resource.Id == input.ResourceId))
         {
-            throw new BusinessException("资源不存在或无权收藏", StatusCodes.Status403Forbidden);
+            throw new BusinessException(Localizer.Resource_FavoriteDenied, StatusCodes.Status403Forbidden);
         }
 
         if (await _dbSet.AnyAsync(favorite => favorite.UserId == _userContext.UserId && favorite.ResourceId == input.ResourceId))
         {
-            throw new BusinessException("资源已收藏", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Resource_AlreadyFavorited, StatusCodes.Status409Conflict);
         }
 
-        UserFavoriteResource favorite = new()
-        {
-            UserId = _userContext.UserId,
-            ResourceId = input.ResourceId
-        };
+        UserFavoriteResource favorite = input.ToEntity(_userContext.UserId);
         await _dbSet.InsertAsync(favorite);
         return favorite;
     }
@@ -73,12 +70,15 @@ public class UserFavoriteResourceManager(
     public async Task<bool> RemoveAsync(Guid resourceId)
     {
         UserFavoriteResource favorite = await _dbSet.FirstOrDefaultAsync(item => item.UserId == _userContext.UserId && item.ResourceId == resourceId)
-            ?? throw new BusinessException("收藏记录不存在", StatusCodes.Status404NotFound);
+            ?? throw new BusinessException(Localizer.Resource_FavoriteNotFound, StatusCodes.Status404NotFound);
         await _dbSet.Where(item => item.Id == favorite.Id).ExecuteUpdateAsync(s => s.Set(item => item.IsDeleted, true));
         return true;
     }
 
-    public override Task<bool> HasPermissionAsync(Guid id) => _dbSet.AnyAsync(favorite => favorite.Id == id && favorite.UserId == _userContext.UserId);
+    public override Task<bool> HasPermissionAsync(Guid id)
+    {
+        return _dbSet.AnyAsync(favorite => favorite.Id == id && favorite.UserId == _userContext.UserId);
+    }
 
     private async Task<Dictionary<Guid, ResourceItemDto>> BuildItemsAsync(List<Resource> resources)
     {
@@ -95,20 +95,12 @@ public class UserFavoriteResourceManager(
         Dictionary<Guid, string> categories = (await _dbContext.ResCategories.Where(item => categoryIds.Contains(item.Id)).ToListAsync()).ToDictionary(item => item.Id, item => item.Name);
         Dictionary<Guid, string> groups = (await _dbContext.ResGroups.Where(item => groupIds.Contains(item.Id)).ToListAsync()).ToDictionary(item => item.Id, item => item.Name);
         Dictionary<Guid, string> definitions = (await _dbContext.ResDefinitions.Where(item => definitionIds.Contains(item.Id)).ToListAsync()).ToDictionary(item => item.Id, item => item.Name);
-        return resources.ToDictionary(resource => resource.Id, resource => new ResourceItemDto
-        {
-            Id = resource.Id,
-            EnvironmentId = resource.EnvironmentId,
-            EnvironmentName = environments[resource.EnvironmentId],
-            CategoryId = resource.CategoryId,
-            CategoryName = categories[resource.CategoryId],
-            GroupId = resource.GroupId,
-            GroupName = resource.GroupId.HasValue && groups.TryGetValue(resource.GroupId.Value, out string? group) ? group : null,
-            DefinitionId = resource.DefinitionId,
-            DefinitionName = definitions[resource.DefinitionId],
-            TagNames = resource.TagNames.ToList(),
-            UpdatedTime = resource.UpdatedTime
-        });
+        return resources.ToDictionary(resource => resource.Id, resource => ResourceItemDto.FromEntity(
+            resource,
+            environments[resource.EnvironmentId],
+            categories[resource.CategoryId],
+            resource.GroupId.HasValue && groups.TryGetValue(resource.GroupId.Value, out string? group) ? group : null,
+            definitions[resource.DefinitionId]));
     }
 }
 

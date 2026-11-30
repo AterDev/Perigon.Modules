@@ -6,7 +6,7 @@
         <input matInput [(ngModel)]="name" />
       </mat-form-field>
       <button mat-stroked-button (click)="load()">
-        {{ i18nKeys.common.search | translate }}
+        {{ i18nKeys.cms.common.search | translate }}
       </button>
     </div>
     <button mat-flat-button type="button" (click)="add()">
@@ -30,7 +30,7 @@
       </ng-container>
       <ng-container matColumnDef="created">
         <th mat-header-cell *matHeaderCellDef>
-          {{ i18nKeys.common.createdTime | translate }}
+          {{ i18nKeys.cms.common.createdTime | translate }}
         </th>
         <td mat-cell *matCellDef="let row">
           {{ row.createdTime | date:'medium' }}
@@ -38,7 +38,7 @@
       </ng-container>
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef>
-          {{ i18nKeys.common.actions | translate }}
+          {{ i18nKeys.cms.common.actions | translate }}
         </th>
         <td mat-cell *matCellDef="let row">
           <a mat-icon-button [routerLink]="[row.id, 'detail']">

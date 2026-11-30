@@ -12,4 +12,22 @@ public class AuditRecordItemDto
     public DateTimeOffset SubmittedTime { get; set; }
     public DateTimeOffset? CompletedTime { get; set; }
     public DateTimeOffset? WithdrawnTime { get; set; }
+
+    public static AuditRecordItemDto FromEntity(AuditRecord entity)
+    {
+        return new AuditRecordItemDto
+        {
+            Id = entity.Id,
+            FlowNameSnapshot = entity.FlowNameSnapshot,
+            SceneCode = entity.SceneCode,
+            BizId = entity.BizId,
+            ApplicantUserId = entity.ApplicantUserId,
+            ApplicantNameSnapshot = entity.ApplicantNameSnapshot,
+            Status = entity.Status,
+            CurrentStepNo = entity.CurrentStepNo,
+            SubmittedTime = entity.SubmittedTime,
+            CompletedTime = entity.CompletedTime,
+            WithdrawnTime = entity.WithdrawnTime
+        };
+    }
 }

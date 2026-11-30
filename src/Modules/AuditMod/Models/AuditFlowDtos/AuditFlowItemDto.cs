@@ -8,4 +8,18 @@ public class AuditFlowItemDto
     public bool IsEnabled { get; set; }
     public DateTimeOffset CreatedTime { get; set; }
     public DateTimeOffset UpdatedTime { get; set; }
+
+    public static AuditFlowItemDto FromEntity(AuditFlow entity)
+    {
+        return new AuditFlowItemDto
+        {
+            Id = entity.Id,
+            FlowKey = entity.FlowKey,
+            SceneCode = entity.SceneCode,
+            Name = entity.Name,
+            IsEnabled = entity.IsEnabled,
+            CreatedTime = entity.CreatedTime,
+            UpdatedTime = entity.UpdatedTime
+        };
+    }
 }

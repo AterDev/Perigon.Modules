@@ -96,7 +96,7 @@ export class NotificationMessagesComponent {
         },
         error: () => {
           this.cancelEdit();
-          this.actions.notify(this.i18nKeys.common.loadFail);
+          this.actions.notify(this.i18nKeys.notification.common.loadFail);
         },
       });
   }
@@ -120,7 +120,7 @@ export class NotificationMessagesComponent {
     }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.actions.notify(this.i18nKeys.common.formInvalid);
+      this.actions.notify(this.i18nKeys.notification.common.formInvalid);
       return;
     }
 
@@ -160,7 +160,7 @@ export class NotificationMessagesComponent {
           this.cancelEdit();
           this.list.load();
         },
-        error: () => this.actions.notify(this.i18nKeys.common.saveFail),
+        error: () => this.actions.notify(this.i18nKeys.notification.common.saveFail),
       });
   }
 
@@ -191,7 +191,7 @@ export class NotificationMessagesComponent {
           this.actions.notify(this.notificationKeys.publishSuccess);
           this.list.load();
         },
-        error: () => this.actions.notify(this.i18nKeys.common.saveFail),
+        error: () => this.actions.notify(this.i18nKeys.notification.common.saveFail),
       });
   }
 
@@ -213,7 +213,7 @@ export class NotificationMessagesComponent {
           this.actions.notify(this.notificationKeys.deleteSuccess);
           this.list.load();
         },
-        error: () => this.actions.notify(this.i18nKeys.common.deleteFail),
+        error: () => this.actions.notify(this.i18nKeys.notification.common.deleteFail),
       });
   }
 

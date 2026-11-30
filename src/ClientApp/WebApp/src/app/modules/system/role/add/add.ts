@@ -36,8 +36,8 @@ export class SysRoleAddComponent {
     this.client.sysRole.add(this.form.getRawValue()).subscribe({
       next: () => {
         this.snackBar.open(
-          this.translate.instant(this.i18nKeys.systemRole.createSuccess),
-          this.translate.instant(this.i18nKeys.common.close),
+          this.translate.instant(this.i18nKeys.system.role.createSuccess),
+          this.translate.instant(this.i18nKeys.system.common.close),
           { duration: 2500 },
         );
         this.dialogRef.close({ saved: true });

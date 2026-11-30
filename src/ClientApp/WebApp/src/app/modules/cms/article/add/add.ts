@@ -88,7 +88,7 @@ export class ArticleAddComponent {
         next: (article) => {
           this.snackBar.open(
             this.translate.instant(this.i18nKeys.cms.article.createSuccess),
-            this.translate.instant(this.i18nKeys.common.close),
+            this.translate.instant(this.i18nKeys.cms.common.close),
             { duration: 2500 },
           );
           this.router.navigate(['/cms/article', article.id, 'detail']);

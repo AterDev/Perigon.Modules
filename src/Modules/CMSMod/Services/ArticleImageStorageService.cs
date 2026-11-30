@@ -3,6 +3,7 @@ using System.Linq;
 using CMSMod.Models.ArticleDtos;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Share;
 using Share.Exceptions;
 
 namespace CMSMod.Services;
@@ -32,20 +33,26 @@ public sealed class ArticleImageStorageService(
         CancellationToken cancellationToken)
     {
         if (file is null || file.Length == 0)
-            throw new BusinessException("文章图片不能为空", StatusCodes.Status400BadRequest);
+        {
+            throw new BusinessException(Localizer.CMS_ArticleImageRequired, StatusCodes.Status400BadRequest);
+        }
 
         if (file.Length > MaxFileSize)
-            throw new BusinessException("文章图片不能超过10MB", StatusCodes.Status413PayloadTooLarge);
+        {
+            throw new BusinessException(Localizer.CMS_ArticleImageTooLarge, StatusCodes.Status413PayloadTooLarge);
+        }
 
         string extension = Path.GetExtension(Path.GetFileName(file.FileName));
         if (!AllowedTypes.TryGetValue(extension, out string? expectedContentType)
             || !string.Equals(file.ContentType, expectedContentType, StringComparison.OrdinalIgnoreCase))
         {
-            throw new BusinessException("文章图片格式不支持", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.CMS_ArticleImageFormatUnsupported, StatusCodes.Status400BadRequest);
         }
 
         if (!await HasValidSignatureAsync(file, extension, cancellationToken))
-            throw new BusinessException("文章图片内容无效", StatusCodes.Status400BadRequest);
+        {
+            throw new BusinessException(Localizer.CMS_ArticleImageInvalid, StatusCodes.Status400BadRequest);
+        }
 
         string datePath = DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         string relativeDirectory = Path.Combine("article", datePath);

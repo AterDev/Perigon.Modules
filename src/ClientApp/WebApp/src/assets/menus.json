@@ -1,6 +1,6 @@
 [
   {
-    "name": "menu.cms",
+    "name": "cms.menu.cms",
     "path": null,
     "accessCode": "cms",
     "icon": "article",
@@ -8,7 +8,7 @@
     "menuType": 0,
     "children": [
       {
-        "name": "menu.article",
+        "name": "cms.menu.article",
         "path": "/cms/article",
         "accessCode": "cms-article",
         "icon": "description",
@@ -16,7 +16,7 @@
         "menuType": 0
       },
       {
-        "name": "menu.articleCategory",
+        "name": "cms.menu.articleCategory",
         "path": "/cms/article-category",
         "accessCode": "cms-article-category",
         "icon": "folder",
@@ -26,7 +26,7 @@
     ]
   },
   {
-    "name": "menu.resource",
+    "name": "resource.menu.resource",
     "path": null,
     "accessCode": "resource",
     "icon": "inventory_2",
@@ -34,7 +34,7 @@
     "menuType": 0,
     "children": [
       {
-        "name": "menu.resourceList",
+        "name": "resource.menu.resourceList",
         "path": "/resource/index",
         "accessCode": "resource-list",
         "icon": "inventory_2",
@@ -42,7 +42,7 @@
         "menuType": 0
       },
       {
-        "name": "menu.userResource",
+        "name": "resource.menu.userResource",
         "path": "/resource/mine",
         "accessCode": "resource-user",
         "icon": "person",
@@ -50,7 +50,7 @@
         "menuType": 0
       },
       {
-        "name": "menu.resourceReview",
+        "name": "resource.menu.resourceReview",
         "path": "/resource/review",
         "accessCode": "resource-review",
         "icon": "fact_check",
@@ -58,7 +58,7 @@
         "menuType": 0
       },
       {
-        "name": "menu.resourceConfig",
+        "name": "resource.menu.resourceConfig",
         "path": "/resource/config",
         "accessCode": "resource-config",
         "icon": "tune",
@@ -66,7 +66,7 @@
         "menuType": 0
       },
       {
-        "name": "menu.resourceDefinition",
+        "name": "resource.menu.resourceDefinition",
         "path": "/resource/definition",
         "accessCode": "resource-definition",
         "icon": "schema",
@@ -76,7 +76,7 @@
     ]
   },
   {
-    "name": "menu.system",
+    "name": "system.menu.system",
     "path": null,
     "accessCode": "system",
     "icon": "admin_panel_settings",
@@ -84,7 +84,7 @@
     "menuType": 0,
     "children": [
       {
-        "name": "menu.systemRole",
+        "name": "system.menu.systemRole",
         "path": "/system/role",
         "accessCode": "system-role",
         "icon": "groups",
@@ -92,7 +92,7 @@
         "menuType": 0
       },
       {
-        "name": "menu.systemUser",
+        "name": "system.menu.systemUser",
         "path": "/system/user",
         "accessCode": "system-user",
         "icon": "manage_accounts",
@@ -100,7 +100,7 @@
         "menuType": 0
       },
       {
-        "name": "menu.systemOrganization",
+        "name": "system.menu.systemOrganization",
         "path": "/system/organization",
         "accessCode": "system-organization",
         "icon": "account_tree",
@@ -109,7 +109,7 @@
         "adminOnly": true
       },
       {
-        "name": "menu.systemLogs",
+        "name": "system.menu.systemLogs",
         "path": "/system/log",
         "accessCode": "system-logs",
         "icon": "manage_search",
@@ -117,7 +117,7 @@
         "menuType": 0
       },
       {
-        "name": "menu.systemPermission",
+        "name": "system.menu.systemPermission",
         "path": "/system/permission",
         "accessCode": "system-permissions",
         "icon": "policy",
@@ -127,7 +127,7 @@
     ]
   },
   {
-    "name": "menu.audit",
+    "name": "audit.menu.audit",
     "path": null,
     "accessCode": "audit",
     "icon": "fact_check",
@@ -135,7 +135,7 @@
     "menuType": 0,
     "children": [
       {
-        "name": "menu.auditTasks",
+        "name": "audit.menu.auditTasks",
         "path": "/audit/tasks",
         "accessCode": "audit-tasks",
         "icon": "task_alt",
@@ -143,7 +143,7 @@
         "menuType": 0
       },
       {
-        "name": "menu.auditMine",
+        "name": "audit.menu.auditMine",
         "path": "/audit/mine",
         "accessCode": "audit-mine",
         "icon": "assignment_ind",
@@ -151,7 +151,7 @@
         "menuType": 0
       },
       {
-        "name": "menu.auditFlows",
+        "name": "audit.menu.auditFlows",
         "path": "/audit/flows",
         "accessCode": "audit-flows",
         "icon": "account_tree",
@@ -160,7 +160,7 @@
         "adminOnly": true
       },
       {
-        "name": "menu.auditRecords",
+        "name": "audit.menu.auditRecords",
         "path": "/audit/records",
         "accessCode": "audit-records",
         "icon": "manage_search",
@@ -171,7 +171,7 @@
     ]
   },
   {
-    "name": "menu.notification",
+    "name": "notification.menu.notification",
     "path": null,
     "accessCode": "notification",
     "icon": "notifications",
@@ -179,7 +179,7 @@
     "menuType": 0,
     "children": [
       {
-        "name": "menu.notificationInbox",
+        "name": "notification.menu.notificationInbox",
         "path": "/notification/inbox",
         "accessCode": "notification-inbox",
         "icon": "inbox",
@@ -187,7 +187,7 @@
         "menuType": 0
       },
       {
-        "name": "menu.notificationAdmin",
+        "name": "notification.menu.notificationAdmin",
         "path": "/notification/index",
         "accessCode": "notification-admin",
         "icon": "campaign",

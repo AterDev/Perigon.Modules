@@ -35,9 +35,16 @@ public abstract class RestEndpointBase
         public static implicit operator ApiResult<T>(ProblemHttpResult result) => new(result);
 
         /// <summary>Wrap any other result; declare its response metadata on the endpoint.</summary>
-        public static ApiResult<T> FromResult(IResult result) => new(result ?? throw new ArgumentNullException(nameof(result)));
+        public static ApiResult<T> FromResult(IResult result)
+        {
+            return new(result ?? throw new ArgumentNullException(nameof(result)));
+        }
 
-        public Task ExecuteAsync(HttpContext httpContext) => _result.ExecuteAsync(httpContext);
+        public Task ExecuteAsync(HttpContext httpContext)
+        {
+            return _result.ExecuteAsync(httpContext);
+        }
+
 
         static void IEndpointMetadataProvider.PopulateMetadata(MethodInfo method, EndpointBuilder builder)
         {
@@ -47,7 +54,11 @@ public abstract class RestEndpointBase
         }
 
         private static void PopulateMetadata<TResult>(MethodInfo method, EndpointBuilder builder)
-            where TResult : IEndpointMetadataProvider => TResult.PopulateMetadata(method, builder);
+            where TResult : IEndpointMetadataProvider
+        {
+            TResult.PopulateMetadata(method, builder);
+        }
+
     }
 
     protected static RouteGroupBuilder MapGroup(
@@ -62,17 +73,26 @@ public abstract class RestEndpointBase
             : group.RequireAuthorization(authorizationPolicy);
     }
 
-    protected static ProblemHttpResult BadRequest(string? detail = null, params object[] arguments) =>
-        Problem(detail, StatusCodes.Status400BadRequest, arguments);
+    protected static ProblemHttpResult BadRequest(string? detail = null, params object[] arguments)
+    {
+        return Problem(detail, StatusCodes.Status400BadRequest, arguments);
+    }
 
-    protected static ProblemHttpResult NotFound(string? detail = null, params object[] arguments) =>
-        Problem(detail, StatusCodes.Status404NotFound, arguments);
+    protected static ProblemHttpResult NotFound(string? detail = null, params object[] arguments)
+    {
+        return Problem(detail, StatusCodes.Status404NotFound, arguments);
+    }
 
-    protected static ProblemHttpResult Forbid(string? detail = null, params object[] arguments) =>
-        Problem(detail, StatusCodes.Status403Forbidden, arguments);
+    protected static ProblemHttpResult Forbid(string? detail = null, params object[] arguments)
+    {
+        return Problem(detail, StatusCodes.Status403Forbidden, arguments);
+    }
 
-    protected static ProblemHttpResult Conflict(string? detail = null, params object[] arguments) =>
-        Problem(detail, StatusCodes.Status409Conflict, arguments);
+    protected static ProblemHttpResult Conflict(string? detail = null, params object[] arguments)
+    {
+        return Problem(detail, StatusCodes.Status409Conflict, arguments);
+    }
+
 
     protected static ProblemHttpResult Problem(
         string? detail = null,

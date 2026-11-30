@@ -30,5 +30,14 @@ public class ResGroupUpdateDto
     /// 所属资源分类 ID。
     /// </summary>
     public Guid CategoryId { get; set; }
+
+    public void ApplyTo(ResGroup entity)
+    {
+        entity.Name = Name;
+        entity.Description = Description;
+        entity.Icon = Icon;
+        entity.Color = Color;
+        entity.CategoryId = CategoryId;
+    }
 }
 

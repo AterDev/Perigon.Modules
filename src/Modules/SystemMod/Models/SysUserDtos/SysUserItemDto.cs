@@ -1,3 +1,5 @@
+using Entity.SystemMod;
+
 namespace SystemMod.Models.SysUserDtos;
 
 /// <summary>
@@ -32,4 +34,21 @@ public class SysUserItemDto
     public GenderType Sex { get; set; } = GenderType.Male;
     public Guid Id { get; set; } = Guid.NewGuid();
     public DateTimeOffset CreatedTime { get; set; } = DateTimeOffset.UtcNow;
+
+    /// <summary>
+    /// 从系统用户实体创建列表项。
+    /// </summary>
+    public static SysUserItemDto FromEntity(SysUser entity)
+    {
+        return new SysUserItemDto
+        {
+            Id = entity.Id,
+            UserName = entity.UserName!,
+            RealName = entity.RealName,
+            Email = entity.Email,
+            LastLoginTime = entity.LastLoginTime,
+            Sex = (GenderType)entity.Sex,
+            CreatedTime = entity.CreatedTime
+        };
+    }
 }

@@ -1,3 +1,5 @@
+using Entity.SystemMod;
+
 namespace SystemMod.Models.SysUserDtos;
 
 /// <summary>
@@ -53,4 +55,31 @@ public class SysUserDetailDto
     public Guid Id { get; set; } = Guid.NewGuid();
     public DateTimeOffset CreatedTime { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset UpdatedTime { get; set; } = DateTimeOffset.UtcNow;
+
+    /// <summary>
+    /// 从系统用户实体创建详情。
+    /// </summary>
+    public static SysUserDetailDto FromEntity(SysUser entity)
+    {
+        return new SysUserDetailDto
+        {
+            Id = entity.Id,
+            UserName = entity.UserName!,
+            RealName = entity.RealName,
+            Email = entity.Email,
+            EmailConfirmed = entity.EmailConfirmed,
+            PhoneNumber = entity.PhoneNumber,
+            PhoneNumberConfirmed = entity.PhoneNumberConfirmed,
+            TwoFactorEnabled = entity.TwoFactorEnabled,
+            LockoutEnd = entity.LockoutEnd,
+            LockoutEnabled = entity.LockoutEnabled,
+            AccessFailedCount = entity.AccessFailedCount,
+            LastLoginTime = entity.LastLoginTime,
+            RetryCount = entity.RetryCount,
+            Avatar = entity.Avatar,
+            Sex = (GenderType)entity.Sex,
+            CreatedTime = entity.CreatedTime,
+            UpdatedTime = entity.UpdatedTime
+        };
+    }
 }

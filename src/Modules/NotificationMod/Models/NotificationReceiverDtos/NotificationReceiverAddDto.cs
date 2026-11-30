@@ -1,3 +1,4 @@
+using Entity.NotificationMod;
 using Microsoft.Extensions.Validation;
 
 namespace NotificationMod.Models.NotificationReceiverDtos;
@@ -21,5 +22,25 @@ public class NotificationReceiverAddDto
     public int RateLimitPerMinute { get; set; } = 20;
     [StringLength(100)] public string SuccessField { get; set; } = string.Empty;
     [StringLength(200)] public string SuccessValue { get; set; } = string.Empty;
+
+    /// <summary>创建通知接收器实体，不包含需要保护的密钥。</summary>
+    public NotificationReceiver ToEntity(NotificationReceiver? entity = null)
+    {
+        entity ??= new NotificationReceiver();
+        entity.Name = Name.Trim();
+        entity.Type = Type.Trim().ToLowerInvariant();
+        entity.Enabled = Enabled;
+        entity.Endpoint = Endpoint.Trim();
+        entity.HttpMethod = HttpMethod.Trim().ToUpperInvariant();
+        entity.AuthType = AuthType.Trim().ToLowerInvariant();
+        entity.AuthName = AuthName.Trim();
+        entity.AuthScheme = AuthScheme.Trim();
+        entity.BodyTemplate = BodyTemplate.Trim();
+        entity.TimeoutSeconds = TimeoutSeconds;
+        entity.RateLimitPerMinute = RateLimitPerMinute;
+        entity.SuccessField = SuccessField.Trim();
+        entity.SuccessValue = SuccessValue;
+        return entity;
+    }
 }
 

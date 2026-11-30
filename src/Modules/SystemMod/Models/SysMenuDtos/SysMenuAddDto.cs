@@ -1,3 +1,5 @@
+using Entity.SystemMod;
+
 namespace SystemMod.Models.SysMenuDtos;
 
 /// <summary>
@@ -50,4 +52,23 @@ public class SysMenuAddDto
     /// 是否显示
     /// </summary>
     public bool Hidden { get; set; } = true;
+
+    /// <summary>
+    /// 创建系统菜单实体。
+    /// </summary>
+    public SysMenu ToEntity()
+    {
+        return new SysMenu
+        {
+            Name = Name,
+            Path = Path,
+            Icon = Icon,
+            ParentId = ParentId,
+            IsValid = IsValid,
+            AccessCode = AccessCode,
+            MenuType = MenuType,
+            Sort = Sort,
+            Hidden = Hidden
+        };
+    }
 }

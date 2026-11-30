@@ -1,11 +1,24 @@
+using Share;
+
 namespace AuditMod.Managers;
 
 public sealed class AuditRecordManager(AppDbFactory dbContextFactory, IUserContext userContext, ILogger<AuditRecordManager> logger)
     : ManagerBase<DefaultDbContext, AuditRecord>(dbContextFactory, userContext, logger)
 {
-    public override Task<bool> HasPermissionAsync(Guid id) => _dbSet.AnyAsync(x => x.Id == id && (_userContext.IsAdmin || x.ApplicantUserId == _userContext.UserId || _dbContext.AuditRecordDetails.Any(d => d.AuditRecordId == id && _dbContext.AuditTasks.Any(t => t.AuditRecordDetailId == d.Id && t.AssigneeUserId == _userContext.UserId))));
-    public Task<PageList<AuditRecordItemDto>> FilterMineAsync(AuditRecordFilterDto filter, CancellationToken ct = default) => PageAsync(Build(filter).Where(x => x.ApplicantUserId == _userContext.UserId), filter, ct);
-    public Task<PageList<AuditRecordItemDto>> FilterAllAsync(AuditRecordFilterDto filter, CancellationToken ct = default) => PageAsync(Build(filter), filter, ct);
+    public override Task<bool> HasPermissionAsync(Guid id)
+    {
+        return _dbSet.AnyAsync(x => x.Id == id && (_userContext.IsAdmin || x.ApplicantUserId == _userContext.UserId || _dbContext.AuditRecordDetails.Any(d => d.AuditRecordId == id && _dbContext.AuditTasks.Any(t => t.AuditRecordDetailId == d.Id && t.AssigneeUserId == _userContext.UserId))));
+    }
+
+    public Task<PageList<AuditRecordItemDto>> FilterMineAsync(AuditRecordFilterDto filter, CancellationToken ct = default)
+    {
+        return PageAsync(Build(filter).Where(x => x.ApplicantUserId == _userContext.UserId), filter, ct);
+    }
+
+    public Task<PageList<AuditRecordItemDto>> FilterAllAsync(AuditRecordFilterDto filter, CancellationToken ct = default)
+    {
+        return PageAsync(Build(filter), filter, ct);
+    }
     public async Task<AuditRecordDetailDto?> GetAsync(Guid id, CancellationToken ct = default)
     {
         var record = await _dbSet.FirstOrDefaultAsync(x => x.Id == id, ct);
@@ -28,7 +41,7 @@ public sealed class AuditRecordManager(AppDbFactory dbContextFactory, IUserConte
     {
         if (_userContext.UserId != userId)
         {
-            throw new BusinessException("无权限。", StatusCodes.Status403Forbidden);
+            throw new BusinessException(Localizer.Audit_Forbidden, StatusCodes.Status403Forbidden);
         }
 
         await ExecuteInTransactionAsync(async () =>
@@ -39,25 +52,25 @@ public sealed class AuditRecordManager(AppDbFactory dbContextFactory, IUserConte
                 var existing = await _dbContext.AuditRecords.Where(x => x.Id == id).FirstOrDefaultAsync(ct);
                 if (existing is null)
                 {
-                    throw new BusinessException("未找到审核记录。", StatusCodes.Status404NotFound);
+                    throw new BusinessException(Localizer.Audit_RecordNotFound, StatusCodes.Status404NotFound);
                 }
 
                 if (existing.ApplicantUserId != userId)
                 {
-                    throw new BusinessException("无权限。", StatusCodes.Status403Forbidden);
+                    throw new BusinessException(Localizer.Audit_Forbidden, StatusCodes.Status403Forbidden);
                 }
 
-                throw new BusinessException("审核记录已结束。", StatusCodes.Status409Conflict);
+                throw new BusinessException(Localizer.Audit_RecordClosed, StatusCodes.Status409Conflict);
             }
-            var record = await _dbSet.Where(x => x.Id == id).FirstOrDefaultAsync(ct) ?? throw new BusinessException("未找到审核记录。", StatusCodes.Status404NotFound);
+            var record = await _dbSet.Where(x => x.Id == id).FirstOrDefaultAsync(ct) ?? throw new BusinessException(Localizer.Audit_RecordNotFound, StatusCodes.Status404NotFound);
             if (record.ApplicantUserId != userId)
             {
-                throw new BusinessException("无权限。", StatusCodes.Status403Forbidden);
+                throw new BusinessException(Localizer.Audit_Forbidden, StatusCodes.Status403Forbidden);
             }
 
             if (record.Status != AuditRecordStatus.InProgress)
             {
-                throw new BusinessException("审核记录已结束。", StatusCodes.Status409Conflict);
+                throw new BusinessException(Localizer.Audit_RecordClosed, StatusCodes.Status409Conflict);
             }
 
             var now = DateTimeOffset.UtcNow;
@@ -69,7 +82,7 @@ public sealed class AuditRecordManager(AppDbFactory dbContextFactory, IUserConte
                 await _dbContext.AuditTasks.Where(x => x.AuditRecordDetailId == detail.Id && (x.Status == AuditTaskStatus.Waiting || x.Status == AuditTaskStatus.Pending)).ExecuteUpdateAsync(s => s.Set(x => x.Status, AuditTaskStatus.Cancelled), cancellationToken: ct);
             }
         }, ct);
-        return await GetAsync(id, ct) ?? throw new BusinessException("未找到审核记录。", StatusCodes.Status404NotFound);
+        return await GetAsync(id, ct) ?? throw new BusinessException(Localizer.Audit_RecordNotFound, StatusCodes.Status404NotFound);
     }
     private IQueryable<AuditRecord> Build(AuditRecordFilterDto filter)
     {
@@ -96,20 +109,7 @@ public sealed class AuditRecordManager(AppDbFactory dbContextFactory, IUserConte
         var count = await q.CountAsync(ct);
         var records = await q.OrderByDescending(x => x.CreatedTime)
             .Skip((f.PageIndex.GetValueOrDefault(1) - 1) * f.PageSize.GetValueOrDefault(20)).Take(f.PageSize.GetValueOrDefault(20)).ToListAsync(ct);
-        var rows = records.Select(x => new AuditRecordItemDto
-        {
-            Id = x.Id,
-            FlowNameSnapshot = x.FlowNameSnapshot,
-            SceneCode = x.SceneCode,
-            BizId = x.BizId,
-            ApplicantUserId = x.ApplicantUserId,
-            ApplicantNameSnapshot = x.ApplicantNameSnapshot,
-            Status = x.Status,
-            CurrentStepNo = x.CurrentStepNo,
-            SubmittedTime = x.SubmittedTime,
-            CompletedTime = x.CompletedTime,
-            WithdrawnTime = x.WithdrawnTime,
-        }).ToList();
+        var rows = records.Select(AuditRecordItemDto.FromEntity).ToList();
         return new()
         {
             Count = count,
@@ -117,7 +117,30 @@ public sealed class AuditRecordManager(AppDbFactory dbContextFactory, IUserConte
             PageIndex = f.PageIndex.GetValueOrDefault(1)
         };
     }
-    internal static AuditRecordDetailDto Map(AuditRecord r, IReadOnlyList<AuditRecordDetail> ds, IReadOnlyList<AuditTask> ts) => new() { Id = r.Id, FlowNameSnapshot = r.FlowNameSnapshot, SceneCode = r.SceneCode, BizId = r.BizId, ApplicantUserId = r.ApplicantUserId, ApplicantNameSnapshot = r.ApplicantNameSnapshot, Status = r.Status, CurrentStepNo = r.CurrentStepNo, SubmittedTime = r.SubmittedTime, CompletedTime = r.CompletedTime, WithdrawnTime = r.WithdrawnTime, ApplyReason = r.ApplyReason, FormSnapshotJson = r.FormSnapshotJson, WithdrawReason = r.WithdrawReason, Steps = ds.Select(d => new AuditRecordStepDto { Id = d.Id, StepNoSnapshot = d.StepNoSnapshot, StepNameSnapshot = d.StepNameSnapshot, AuditModeSnapshot = d.AuditModeSnapshot, Status = d.Status, StartedTime = d.StartedTime, CompletedTime = d.CompletedTime, Tasks = ts.Where(t => t.AuditRecordDetailId == d.Id).Select(t => new AuditRecordTaskDto { Id = t.Id, AuditRecordDetailId = t.AuditRecordDetailId, AssigneeUserId = t.AssigneeUserId, AssigneeNameSnapshot = t.AssigneeNameSnapshot, Status = t.Status, Comment = t.Comment, ActedTime = t.ActedTime }).ToList() }).ToList() };
+    internal static AuditRecordDetailDto Map(AuditRecord r, IReadOnlyList<AuditRecordDetail> ds, IReadOnlyList<AuditTask> ts)
+    {
+        var steps = ds.Select(d => new AuditRecordStepDto
+        {
+            Id = d.Id,
+            StepNoSnapshot = d.StepNoSnapshot,
+            StepNameSnapshot = d.StepNameSnapshot,
+            AuditModeSnapshot = d.AuditModeSnapshot,
+            Status = d.Status,
+            StartedTime = d.StartedTime,
+            CompletedTime = d.CompletedTime,
+            Tasks = ts.Where(t => t.AuditRecordDetailId == d.Id).Select(t => new AuditRecordTaskDto
+            {
+                Id = t.Id,
+                AuditRecordDetailId = t.AuditRecordDetailId,
+                AssigneeUserId = t.AssigneeUserId,
+                AssigneeNameSnapshot = t.AssigneeNameSnapshot,
+                Status = t.Status,
+                Comment = t.Comment,
+                ActedTime = t.ActedTime
+            }).ToList()
+        }).ToList();
+        return AuditRecordDetailDto.FromEntity(r, steps);
+    }
 }
 
 

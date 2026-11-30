@@ -25,5 +25,16 @@ public class ResDefinitionPropertyAddDto
     /// 属性值最大长度，取值范围为 1 到 1000。
     /// </summary>
     [Range(1, 1000)] public int MaxLength { get; set; } = 200;
+
+    public ResDefinitionProperty ToEntity()
+    {
+        return new ResDefinitionProperty
+        {
+            Name = Name,
+            ValueType = ValueType,
+            IsRequired = IsRequired,
+            MaxLength = MaxLength
+        };
+    }
 }
 

@@ -47,13 +47,13 @@ export class SysDataScopeDetailComponent {
   scopeTypeKey(scopeType: DataScopeType): string {
     switch (scopeType) {
       case DataScopeType.None:
-        return this.i18nKeys.sysDataScope.types.none;
+        return this.i18nKeys.system.dataScope.types.none;
       case DataScopeType.All:
-        return this.i18nKeys.sysDataScope.types.all;
+        return this.i18nKeys.system.dataScope.types.all;
       case DataScopeType.Include:
-        return this.i18nKeys.sysDataScope.types.include;
+        return this.i18nKeys.system.dataScope.types.include;
     }
-    return this.i18nKeys.sysDataScope.types.none;
+    return this.i18nKeys.system.dataScope.types.none;
   }
 
   edit(): void {

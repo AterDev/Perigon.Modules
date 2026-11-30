@@ -1,3 +1,4 @@
+using Share;
 using EntityFramework.AppDbFactory;
 using Microsoft.AspNetCore.Http;
 using Perigon.PostgreSQL;
@@ -102,13 +103,8 @@ public class ResourceConfigurationManager(
         string name = input.Name.Trim();
         await EnsurePropertyNameAvailableAsync(name, null);
 
-        ResDefinitionProperty entity = new()
-        {
-            Name = name,
-            ValueType = input.ValueType,
-            IsRequired = input.IsRequired,
-            MaxLength = input.MaxLength,
-        };
+        ResDefinitionProperty entity = input.ToEntity();
+        entity.Name = name;
 
         await _dbContext.ResDefinitionProperties.InsertAsync(entity);
         return ResDefinitionPropertyItemDto.FromEntity(entity);
@@ -124,17 +120,15 @@ public class ResourceConfigurationManager(
         ResDefinitionProperty entity = await GetEntityAsync(
             _dbContext.ResDefinitionProperties,
             id,
-            "资源属性不存在");
+            Localizer.Resource_PropertyNotFound);
         string name = input.Name.Trim();
         ResValueType valueType = input.ValueType;
         await EnsurePropertyNameAvailableAsync(name, id);
         await _dbContext.ResDefinitionProperties.Where(item => item.Id == id).ExecuteUpdateAsync(s => s
             .Set(item => item.Name, name).Set(item => item.ValueType, valueType)
             .Set(item => item.IsRequired, input.IsRequired).Set(item => item.MaxLength, input.MaxLength));
+        input.ApplyTo(entity);
         entity.Name = name;
-        entity.ValueType = input.ValueType;
-        entity.IsRequired = input.IsRequired;
-        entity.MaxLength = input.MaxLength;
         return ResDefinitionPropertyItemDto.FromEntity(entity);
     }
 
@@ -145,7 +139,7 @@ public class ResourceConfigurationManager(
         ResDefinitionProperty entity = await GetEntityAsync(
             _dbContext.ResDefinitionProperties,
             id,
-            "资源属性不存在");
+            Localizer.Resource_PropertyNotFound);
         bool isReferenced = await _dbContext.ResDefinitionPropertyMaps.AnyAsync(map =>
             map.PropertyId == id);
         bool hasValues = await _dbContext.ResValues.AnyAsync(value =>
@@ -154,7 +148,7 @@ public class ResourceConfigurationManager(
             value.DefinitionPropertyId == id);
         if (isReferenced || hasValues || hasUserValues)
         {
-            throw new BusinessException("资源属性正在被使用，不能删除", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Resource_PropertyInUse, StatusCodes.Status409Conflict);
         }
 
         await _dbContext.ResDefinitionProperties.Where(item => item.Id == id).ExecuteDeleteAsync();
@@ -164,12 +158,7 @@ public class ResourceConfigurationManager(
     {
         EnsureAdmin();
 
-        ResEnvironment entity = new()
-        {
-            Name = input.Name,
-            Icon = input.Icon,
-            Color = input.Color,
-        };
+        ResEnvironment entity = input.ToEntity();
 
         await _dbContext.ResEnvironments.InsertAsync(entity);
 
@@ -180,12 +169,10 @@ public class ResourceConfigurationManager(
     {
         EnsureAdmin();
 
-        ResEnvironment entity = await GetEntityAsync(_dbContext.ResEnvironments, id, "环境不存在");
+        ResEnvironment entity = await GetEntityAsync(_dbContext.ResEnvironments, id, Localizer.Resource_EnvironmentNotFound);
         await _dbContext.ResEnvironments.Where(item => item.Id == id).ExecuteUpdateAsync(s => s
             .Set(item => item.Name, input.Name).Set(item => item.Icon, input.Icon).Set(item => item.Color, input.Color));
-        entity.Name = input.Name;
-        entity.Icon = input.Icon;
-        entity.Color = input.Color;
+        input.ApplyTo(entity);
 
         return entity;
     }
@@ -194,14 +181,14 @@ public class ResourceConfigurationManager(
     {
         EnsureAdmin();
 
-        ResEnvironment entity = await GetEntityAsync(_dbContext.ResEnvironments, id, "环境不存在");
+        ResEnvironment entity = await GetEntityAsync(_dbContext.ResEnvironments, id, Localizer.Resource_EnvironmentNotFound);
         bool isReferenced = await _dbContext.Resources.AnyAsync(r =>
             r.EnvironmentId == id);
         bool hasPermissions = await _dbContext.ResPermissions.AnyAsync(p =>
             p.EnvironmentId == id);
         if (isReferenced || hasPermissions)
         {
-            throw new BusinessException("环境已被资源引用，不能删除", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Resource_EnvironmentInUse, StatusCodes.Status409Conflict);
         }
 
         await _dbContext.ResEnvironments.Where(item => item.Id == id).ExecuteDeleteAsync();
@@ -215,16 +202,10 @@ public class ResourceConfigurationManager(
             c.CatalogCode == input.CatalogCode);
         if (codeExists)
         {
-            throw new BusinessException("分类编码已存在", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Resource_CategoryCodeExists, StatusCodes.Status409Conflict);
         }
 
-        ResCategory entity = new()
-        {
-            Name = input.Name,
-            CatalogCode = input.CatalogCode,
-            Icon = input.Icon,
-            Color = input.Color,
-        };
+        ResCategory entity = input.ToEntity();
 
         await _dbContext.ResCategories.InsertAsync(entity);
 
@@ -235,22 +216,19 @@ public class ResourceConfigurationManager(
     {
         EnsureAdmin();
 
-        ResCategory entity = await GetEntityAsync(_dbContext.ResCategories, id, "分类不存在");
+        ResCategory entity = await GetEntityAsync(_dbContext.ResCategories, id, Localizer.Resource_CategoryNotFound);
         bool codeExists = await _dbContext.ResCategories.AnyAsync(c =>
             c.Id != id &&
             c.CatalogCode == input.CatalogCode);
         if (codeExists)
         {
-            throw new BusinessException("分类编码已存在", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Resource_CategoryCodeExists, StatusCodes.Status409Conflict);
         }
 
         await _dbContext.ResCategories.Where(item => item.Id == id).ExecuteUpdateAsync(s => s
             .Set(item => item.Name, input.Name).Set(item => item.CatalogCode, input.CatalogCode)
             .Set(item => item.Icon, input.Icon).Set(item => item.Color, input.Color));
-        entity.Name = input.Name;
-        entity.CatalogCode = input.CatalogCode;
-        entity.Icon = input.Icon;
-        entity.Color = input.Color;
+        input.ApplyTo(entity);
 
         return entity;
     }
@@ -259,7 +237,7 @@ public class ResourceConfigurationManager(
     {
         EnsureAdmin();
 
-        ResCategory entity = await GetEntityAsync(_dbContext.ResCategories, id, "分类不存在");
+        ResCategory entity = await GetEntityAsync(_dbContext.ResCategories, id, Localizer.Resource_CategoryNotFound);
         bool isReferenced = await _dbContext.Resources.AnyAsync(r =>
             r.CategoryId == id);
         bool hasGroups = await _dbContext.ResGroups.AnyAsync(g =>
@@ -268,7 +246,7 @@ public class ResourceConfigurationManager(
             p.CategoryId == id);
         if (isReferenced || hasGroups || hasPermissions)
         {
-            throw new BusinessException("分类已被资源引用，不能删除", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Resource_CategoryInUse, StatusCodes.Status409Conflict);
         }
 
         await _dbContext.ResCategories.Where(item => item.Id == id).ExecuteDeleteAsync();
@@ -279,14 +257,7 @@ public class ResourceConfigurationManager(
         EnsureAdmin();
         await EnsureCategoryAsync(input.CategoryId);
 
-        ResGroup entity = new()
-        {
-            Name = input.Name,
-            Description = input.Description,
-            Icon = input.Icon,
-            Color = input.Color,
-            CategoryId = input.CategoryId,
-        };
+        ResGroup entity = input.ToEntity();
 
         await _dbContext.ResGroups.InsertAsync(entity);
 
@@ -298,16 +269,12 @@ public class ResourceConfigurationManager(
         EnsureAdmin();
         await EnsureCategoryAsync(input.CategoryId);
 
-        ResGroup entity = await GetEntityAsync(_dbContext.ResGroups, id, "分组不存在");
+        ResGroup entity = await GetEntityAsync(_dbContext.ResGroups, id, Localizer.Resource_GroupNotFound);
         await _dbContext.ResGroups.Where(item => item.Id == id).ExecuteUpdateAsync(s => s
             .Set(item => item.Name, input.Name).Set(item => item.Description, input.Description)
             .Set(item => item.Icon, input.Icon).Set(item => item.Color, input.Color)
             .Set(item => item.CategoryId, input.CategoryId));
-        entity.Name = input.Name;
-        entity.Description = input.Description;
-        entity.Icon = input.Icon;
-        entity.Color = input.Color;
-        entity.CategoryId = input.CategoryId;
+        input.ApplyTo(entity);
 
         return entity;
     }
@@ -316,12 +283,12 @@ public class ResourceConfigurationManager(
     {
         EnsureAdmin();
 
-        ResGroup entity = await GetEntityAsync(_dbContext.ResGroups, id, "分组不存在");
+        ResGroup entity = await GetEntityAsync(_dbContext.ResGroups, id, Localizer.Resource_GroupNotFound);
         bool isReferenced = await _dbContext.Resources.AnyAsync(r =>
             r.GroupId == id);
         if (isReferenced)
         {
-            throw new BusinessException("分组已被资源引用，不能删除", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Resource_GroupInUse, StatusCodes.Status409Conflict);
         }
 
         await _dbContext.ResGroups.Where(item => item.Id == id).ExecuteDeleteAsync();
@@ -331,12 +298,7 @@ public class ResourceConfigurationManager(
     {
         EnsureAdmin();
 
-        ResTag entity = new()
-        {
-            Name = input.Name,
-            Color = input.Color,
-            Icon = input.Icon,
-        };
+        ResTag entity = input.ToEntity();
 
         await _dbContext.ResTags.InsertAsync(entity);
 
@@ -347,12 +309,10 @@ public class ResourceConfigurationManager(
     {
         EnsureAdmin();
 
-        ResTag entity = await GetEntityAsync(_dbContext.ResTags, id, "标签不存在");
+        ResTag entity = await GetEntityAsync(_dbContext.ResTags, id, Localizer.Resource_TagNotFound);
         await _dbContext.ResTags.Where(item => item.Id == id).ExecuteUpdateAsync(s => s
             .Set(item => item.Name, input.Name).Set(item => item.Color, input.Color).Set(item => item.Icon, input.Icon));
-        entity.Name = input.Name;
-        entity.Color = input.Color;
-        entity.Icon = input.Icon;
+        input.ApplyTo(entity);
 
         return entity;
     }
@@ -361,12 +321,14 @@ public class ResourceConfigurationManager(
     {
         EnsureAdmin();
 
-        ResTag entity = await GetEntityAsync(_dbContext.ResTags, id, "标签不存在");
+        ResTag entity = await GetEntityAsync(_dbContext.ResTags, id, Localizer.Resource_TagNotFound);
         await _dbContext.ResTags.Where(item => item.Id == id).ExecuteDeleteAsync();
     }
 
     public Task<ResDefinitionItemDto> AddDefinitionAsync(ResDefinitionAddDto input)
-        => _dbContext.TransactionAsync(_ => AddDefinitionCoreAsync(input));
+    {
+        return _dbContext.TransactionAsync(_ => AddDefinitionCoreAsync(input));
+    }
 
     private async Task<ResDefinitionItemDto> AddDefinitionCoreAsync(ResDefinitionAddDto input)
     {
@@ -401,7 +363,9 @@ public class ResourceConfigurationManager(
     }
 
     public Task<ResDefinitionItemDto> UpdateDefinitionAsync(Guid id, ResDefinitionUpdateDto input)
-        => _dbContext.TransactionAsync(_ => UpdateDefinitionCoreAsync(id, input));
+    {
+        return _dbContext.TransactionAsync(_ => UpdateDefinitionCoreAsync(id, input));
+    }
 
     private async Task<ResDefinitionItemDto> UpdateDefinitionCoreAsync(Guid id, ResDefinitionUpdateDto input)
     {
@@ -409,7 +373,7 @@ public class ResourceConfigurationManager(
         ValidateResourceName(input.Name);
         ResDefinition entity = await _dbContext.ResDefinitions
             .FirstOrDefaultAsync(d => d.Id == id)
-            ?? throw new BusinessException("资源定义不存在", StatusCodes.Status404NotFound);
+            ?? throw new BusinessException(Localizer.Resource_DefinitionNotFound, StatusCodes.Status404NotFound);
         entity.PropertyMaps = await _dbContext.ResDefinitionPropertyMaps
             .Where(map => map.DefinitionId == id).OrderBy(map => map.Sort).ToListAsync();
         List<DefinitionPropertySelection> selections =
@@ -431,7 +395,7 @@ public class ResourceConfigurationManager(
             removedPropertyIds.Contains(value.DefinitionPropertyId));
         if (hasRemovedValues || hasRemovedUserValues)
         {
-            throw new BusinessException("定义属性已被资源值引用，不能移除", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Resource_DefinitionPropertyInUse, StatusCodes.Status409Conflict);
         }
 
         if (removed.Count != 0)
@@ -479,14 +443,14 @@ public class ResourceConfigurationManager(
     {
         EnsureAdmin();
 
-        ResDefinition entity = await GetEntityAsync(_dbContext.ResDefinitions, id, "资源定义不存在");
+        ResDefinition entity = await GetEntityAsync(_dbContext.ResDefinitions, id, Localizer.Resource_DefinitionNotFound);
         bool isReferenced = await _dbContext.Resources.AnyAsync(r =>
             r.DefinitionId == id);
         bool hasUserResources = await _dbContext.UserResources.AnyAsync(resource =>
             resource.DefinitionId == id);
         if (isReferenced || hasUserResources)
         {
-            throw new BusinessException("资源定义已被资源引用，不能删除", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Resource_DefinitionInUse, StatusCodes.Status409Conflict);
         }
 
         await _dbContext.ResDefinitions.Where(item => item.Id == id).ExecuteDeleteAsync();
@@ -496,7 +460,7 @@ public class ResourceConfigurationManager(
     {
         ResDefinition entity = await _dbContext.ResDefinitions
             .FirstOrDefaultAsync(d => d.Id == id)
-            ?? throw new BusinessException("资源定义不存在", StatusCodes.Status404NotFound);
+            ?? throw new BusinessException(Localizer.Resource_DefinitionNotFound, StatusCodes.Status404NotFound);
         entity.PropertyMaps = await _dbContext.ResDefinitionPropertyMaps
             .Where(map => map.DefinitionId == id).OrderBy(map => map.Sort).ToListAsync();
         Guid[] propertyIds = entity.PropertyMaps.Select(map => map.PropertyId).ToArray();
@@ -523,7 +487,7 @@ public class ResourceConfigurationManager(
         Guid[] requestedIdValues = requestedIds.ToArray();
         if (requestedIds.Count != inputs.Count(input => input.Id.HasValue))
         {
-            throw new BusinessException("资源定义属性不能重复", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Resource_DefinitionPropertyDuplicate, StatusCodes.Status400BadRequest);
         }
 
         List<ResDefinitionProperty> referencedProperties = await _dbContext.ResDefinitionProperties
@@ -558,7 +522,7 @@ public class ResourceConfigurationManager(
             {
                 if (!propertiesById.TryGetValue(input.Id.Value, out property!))
                 {
-                    throw new BusinessException("资源属性不存在或不属于当前租户", StatusCodes.Status400BadRequest);
+                    throw new BusinessException(Localizer.Resource_PropertyUnavailable, StatusCodes.Status400BadRequest);
                 }
 
                 if (currentPropertyIds.Contains(property.Id) && HasPropertyChanges(property, input))
@@ -570,7 +534,7 @@ public class ResourceConfigurationManager(
                     if (usedByAnotherDefinition)
                     {
                         throw new BusinessException(
-                            "已复用的资源属性不能在资源定义中修改",
+                            Localizer.Resource_SharedPropertyCannotUpdate,
                             StatusCodes.Status409Conflict);
                     }
 
@@ -590,7 +554,7 @@ public class ResourceConfigurationManager(
                 if (!MatchesProperty(existing, input))
                 {
                     throw new BusinessException(
-                        "同名资源属性已存在，请选择已有属性或先修改属性定义",
+                        Localizer.Resource_PropertyNameConflict,
                         StatusCodes.Status409Conflict);
                 }
 
@@ -617,7 +581,7 @@ public class ResourceConfigurationManager(
             .Any(group => group.Count() > 1);
         if (hasDuplicateName)
         {
-            throw new BusinessException("资源定义属性不能重复", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Resource_DefinitionPropertyDuplicate, StatusCodes.Status400BadRequest);
         }
 
         return selections;
@@ -633,7 +597,7 @@ public class ResourceConfigurationManager(
                 property.Name == normalizedName);
         if (exists)
         {
-            throw new BusinessException("资源属性名称已存在", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Resource_PropertyNameExists, StatusCodes.Status409Conflict);
         }
     }
 
@@ -668,7 +632,7 @@ public class ResourceConfigurationManager(
         ValidateResourceName(name);
         if (maxLength is < 1 or > 1000)
         {
-            throw new BusinessException("资源属性无效", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Resource_PropertyInvalid, StatusCodes.Status400BadRequest);
         }
     }
 
@@ -677,7 +641,7 @@ public class ResourceConfigurationManager(
         string value = name?.Trim() ?? string.Empty;
         if (value.Length == 0 || value.Length > 60 || !ResourceNameRegex.IsMatch(value))
         {
-            throw new BusinessException("资源名称只能包含中文、字母、数字、空格、下划线或连字符", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Resource_NameInvalid, StatusCodes.Status400BadRequest);
         }
     }
 
@@ -707,7 +671,7 @@ public class ResourceConfigurationManager(
             c.Id == input.CategoryId);
         if (!environmentExists || !categoryExists)
         {
-            throw new BusinessException("环境或分类不存在", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Resource_EnvironmentOrCategoryNotFound, StatusCodes.Status400BadRequest);
         }
 
         List<Guid> roleIds = input.RoleIds.Distinct().ToList();
@@ -746,7 +710,7 @@ public class ResourceConfigurationManager(
             c.Id == id);
         if (!categoryExists)
         {
-            throw new BusinessException("分类不存在", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Resource_CategoryNotFound, StatusCodes.Status400BadRequest);
         }
     }
 
@@ -754,7 +718,7 @@ public class ResourceConfigurationManager(
     {
         if (!_userContext.IsAdmin)
         {
-            throw new BusinessException("无管理资源权限", StatusCodes.Status403Forbidden);
+            throw new BusinessException(Localizer.Resource_ManagementDenied, StatusCodes.Status403Forbidden);
         }
     }
 

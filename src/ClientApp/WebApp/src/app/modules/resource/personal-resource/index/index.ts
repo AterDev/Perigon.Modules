@@ -95,7 +95,7 @@ export class UserResourceIndexComponent {
     this.dialog
       .open(ConfirmDialogComponent, {
         data: {
-          title: this.translate.instant(this.i18nKeys.common.confirmDelete),
+          title: this.translate.instant(this.i18nKeys.resource.common.confirmDelete),
           content: this.translate.instant(
             this.i18nKeys.resource.userDeleteConfirm,
             {
@@ -111,15 +111,15 @@ export class UserResourceIndexComponent {
           next: () => {
             this.snackBar.open(
               this.translate.instant(this.i18nKeys.resource.userDeleteSuccess),
-              this.translate.instant(this.i18nKeys.common.close),
+              this.translate.instant(this.i18nKeys.resource.common.close),
               { duration: 2500 },
             );
             this.load();
           },
           error: () =>
             this.snackBar.open(
-              this.translate.instant(this.i18nKeys.common.deleteFail),
-              this.translate.instant(this.i18nKeys.common.close),
+              this.translate.instant(this.i18nKeys.resource.common.deleteFail),
+              this.translate.instant(this.i18nKeys.resource.common.close),
               { duration: 2500 },
             ),
         });

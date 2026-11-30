@@ -35,4 +35,13 @@ public class ResourceUpdateDto
     /// 按当前资源定义填写的属性值列表。
     /// </summary>
     public List<ResourceValueDto> Values { get; set; } = [];
+
+    public void ApplyTo(Resource entity)
+    {
+        entity.EnvironmentId = EnvironmentId;
+        entity.CategoryId = CategoryId;
+        entity.GroupId = GroupId;
+        entity.DefinitionId = DefinitionId;
+        entity.TagNames = TagNames.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+    }
 }

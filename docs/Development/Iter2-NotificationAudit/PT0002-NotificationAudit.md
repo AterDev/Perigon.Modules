@@ -47,7 +47,7 @@
 
 ## MiniApi / Native AOT 改造（2026-11-17）
 
-- [ ] TASK-008 [ARCH-001] 将现有业务 Controller 转为 ApiService Endpoint Group，保留路由、鉴权和租户隔离；Verify: Debug/Release build 与接口契约测试。
+- [ ] TASK-008 [ARCH-001] 将现有业务 Controller 转为 ApiService Endpoint Group，保留路由、鉴权和租户隔离；为映射 handler 添加 XML `<summary>`，并在 OpenAPI 验证 operation summary；Verify: Debug/Release build 与接口契约测试。
 - [ ] TASK-009 [ARCH-001] 启用 Native AOT、JSON 源生成和单 ApiService 宿主；逐项处理 AOT/Trim/RDG 警告；Verify: `dotnet publish src/Services/ApiService/ApiService.csproj -c Release -r win-x64 --self-contained true` 和发布产物运行检查。
 - [ ] TASK-010 [REQ-003, REQ-004] 使用真实 PostgreSQL 验证通知收件隔离、Webhook 和审批事务/并发；Verify: `dotnet test --project test/ApiTest/ApiTest.csproj`。
 
@@ -300,3 +300,34 @@
 - 升级 Perigon.PostgreSQL 0.4.2，由生成器跳过无法使用无参工厂构造的 HTTP DTO。已撤除临时映射注解，保留原来的 `required` 请求契约。
 - Perigon CLI 11.0.0-beta1 重打 SystemMod 1.2.0 和 ResourceMod 1.3.0，`modules.json` 与 ZIP 版本一致。两个包已在 notifier 安装，JSON 源生成和解决方案构建通过。
 - 本仓库单元测试 24 项通过，Redis 专项跳过 2 项。notifier Windows x64 Native AOT 发布通过，保留 HybridCache 裁剪告警。使用独立 PostgreSQL 验证健康检查、OpenAPI、登录、用户信息、分类创建与读取，以及缺字段返回 400。包未推送。
+
+### 2026-11-30 — TASK-008 / Endpoint XML summaries
+
+- Status: `in-progress`（TASK-008 的其余迁移与契约验证范围仍未完成）
+- Implementation: 为 21 个 Endpoint 文件中的 143 个路由 handler 添加简短 XML `<summary>`。其中 48 个映射 handler 从 `private static` 调整为 `public static`，使构建期 OpenAPI XML 注释生成器能关联方法注释；未映射的辅助方法保持私有。
+- Code evidence: `src/Services/ApiService/Endpoints/`、`src/Services/ApiService/OpenApi/EnumSchemaTransformer.cs`。
+- Verification: Aspire `ApiService` rebuild 成功，0 warnings、0 errors；ApiService Healthy，运行时 OpenAPI 有 142 个 API operation，142 个均有 summary；14 个整数枚举 schema 使用 `oneOf` 与数字 `const`，成员名和值说明已输出。`dotnet format whitespace --verify-no-changes` 与 `IDE0011` 检查通过。
+- AOT impact: `not-affected`；仅增加编译期 XML 文档并公开已有静态 handler，不引入反射、动态代码或新的 JSON 契约。
+- Documentation: 已在 `docs/UserStory/Design.md` 记录 XML `<summary>` 与 OpenAPI `summary` / `description` 的对应关系。
+- Remaining: XML `<summary>` 填充 OpenAPI operation `summary`；若需填充 operation `description`，需另外提供 XML `<remarks>` 或 description metadata。本次未运行测试或 Native AOT publish。
+
+### 2026-11-30 — MiniApi 实体代码生成规范
+
+- Status: `in-progress`；新增 `.agents/skills/minimal-api-aot-generation/SKILL.md`，规定实体生成 DTO、Manager、Endpoint 的显式映射、方法体和语言键规则。现有模块转换尚未全部迁移。
+- Implementation: Resource 创建 DTO 使用 `ToEntity`，三个创建响应 DTO 使用 `FromEntity`；CMS 九处业务异常改用 Share 中英文资源键。
+- Verification: Aspire `ApiService` rebuild 成功，0 warnings、0 errors。定向格式检查和 Native AOT 发布待完成；其他模块仍有直接异常文本和手写映射。
+- AOT: 涉及 DTO 映射与本地化，须完成 Native AOT 发布及运行验证后才能判定兼容性。
+
+### 2026-11-30 — MiniApi skill 同步与存量整理
+
+- Status: `in-progress`。新 skill 已同步至 Perigon.template 的 MiniApi，并在两仓库的 AGENTS 和 Perigon 入口中登记；公开静态 handler 及 XML 摘要规则已明确。
+- Implementation: CMS、Audit、Notification、System 和 ResourceConfiguration 的 Endpoint 表达式体方法改用完整方法体；CMS 分类新增及列表映射迁移到 DTO。其他模块的 DTO 映射、方法体及直接异常文本仍待逐项迁移。
+- Verification: `aspire resource ApiService rebuild --non-interactive --apphost src/AppHost/AppHost.csproj` 成功，0 warnings、0 errors；定向 whitespace 和 IDE0011 检查通过。`dotnet publish src/Services/ApiService/ApiService.csproj -c Release -r win-x64 --self-contained true -p:PublishAot=true -p:PublishTrimmed=true -o .artifacts/aot-skill-validation` 成功，存在既有 HybridCache IL2026、IL2104、IL3053 及 SysUserManager CS8601；原生运行验证未完成。
+- 后续增量：Article、SysConfig 和 UserFavoriteResource 的部分创建/响应映射迁移到 DTO，各模块分别构建通过；Aspire ApiService 再次重建成功，保留既有 CS8601。上述 AOT 发布早于此增量，不能作为最终变更的 AOT 证据；完整格式与原生发布/运行待重新验证。117 处直接字符串业务异常仍待逐项本地化。
+
+### 2026-11-30 — 存量接口与映射整理
+
+- Status: `in-progress`；按 MiniApi 生成 skill 整理 Audit、CMS、Notification、Resource 和 System 的主要 DTO 映射、Endpoint 方法体和业务异常语言键。异常支持格式参数，中英文资源同步。
+- Implementation: 资源配置、CMS 和 System 原实体响应改用对应 DTO，保持路由与状态码；系统和 CMS Angular 服务类型已同步。导航类型及部分可空性会改变 OpenAPI schema，资源配置当前未加载的导航保持空/null。客户端重新生成和真实接口回归仍需核对。
+- Verification: 合并后 Aspire ApiService rebuild 成功（本次新增的 CS1573/CS0108 警告随后已修正；构建后另将用户选择项和通知已读结果的映射移入 DTO，未重复构建）；`pnpm exec tsc --noEmit -p tsconfig.app.json` 通过；IDE0011 检查通过，whitespace 检查发现的 middleware 换行已修正。
+- AOT: 涉及 DTO、序列化和本地化；按用户要求暂不执行 AOT 发布和运行验证。此前发布早于本次修改，不作为本次证据。

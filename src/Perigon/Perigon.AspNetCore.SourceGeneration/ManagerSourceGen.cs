@@ -393,11 +393,20 @@ public class ManagerSourceGen : IIncrementalGenerator
             FullName = fullName;
         }
 
-        public bool Equals(ManagerInfo other) => FullName == other.FullName;
+        public bool Equals(ManagerInfo other)
+        {
+            return FullName == other.FullName;
+        }
 
-        public override bool Equals(object obj) => obj is ManagerInfo other && Equals(other);
+        public override bool Equals(object obj)
+        {
+            return obj is ManagerInfo other && Equals(other);
+        }
 
-        public override int GetHashCode() => FullName?.GetHashCode() ?? 0;
+        public override int GetHashCode()
+        {
+            return FullName?.GetHashCode() ?? 0;
+        }
     }
 
     /// <summary>
@@ -428,7 +437,10 @@ public class ManagerSourceGen : IIncrementalGenerator
                     : !other.InterfaceNames.IsDefault && InterfaceNames.SequenceEqual(other.InterfaceNames));
         }
 
-        public override bool Equals(object obj) => obj is DemandInfo other && Equals(other);
+        public override bool Equals(object obj)
+        {
+            return obj is DemandInfo other && Equals(other);
+        }
 
         public override int GetHashCode()
         {
@@ -460,11 +472,20 @@ public class ManagerSourceGen : IIncrementalGenerator
             AssemblyName = assemblyName;
         }
 
-        public bool Equals(ModuleInfo other) => AssemblyName == other.AssemblyName;
+        public bool Equals(ModuleInfo other)
+        {
+            return AssemblyName == other.AssemblyName;
+        }
 
-        public override bool Equals(object obj) => obj is ModuleInfo other && Equals(other);
+        public override bool Equals(object obj)
+        {
+            return obj is ModuleInfo other && Equals(other);
+        }
 
-        public override int GetHashCode() => AssemblyName?.GetHashCode() ?? 0;
+        public override int GetHashCode()
+        {
+            return AssemblyName?.GetHashCode() ?? 0;
+        }
     }
 
     /// <summary>
@@ -495,7 +516,10 @@ public class ManagerSourceGen : IIncrementalGenerator
             return Managers.SequenceEqual(other.Managers) && Modules.SequenceEqual(other.Modules);
         }
 
-        public override bool Equals(object obj) => obj is ReferencedData other && Equals(other);
+        public override bool Equals(object obj)
+        {
+            return obj is ReferencedData other && Equals(other);
+        }
 
         public override int GetHashCode()
         {

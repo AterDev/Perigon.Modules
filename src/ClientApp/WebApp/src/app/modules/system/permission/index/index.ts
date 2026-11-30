@@ -62,13 +62,13 @@ export class SysDataScopeIndexComponent {
   scopeTypeKey(scopeType: DataScopeType): string {
     switch (scopeType) {
       case DataScopeType.None:
-        return this.i18nKeys.sysDataScope.types.none;
+        return this.i18nKeys.system.dataScope.types.none;
       case DataScopeType.All:
-        return this.i18nKeys.sysDataScope.types.all;
+        return this.i18nKeys.system.dataScope.types.all;
       case DataScopeType.Include:
-        return this.i18nKeys.sysDataScope.types.include;
+        return this.i18nKeys.system.dataScope.types.include;
     }
-    return this.i18nKeys.sysDataScope.types.none;
+    return this.i18nKeys.system.dataScope.types.none;
   }
 
   add(): void {
@@ -102,9 +102,9 @@ export class SysDataScopeIndexComponent {
     this.dialog
       .open(ConfirmDialogComponent, {
         data: {
-          title: this.translate.instant(this.i18nKeys.common.confirmDelete),
+          title: this.translate.instant(this.i18nKeys.system.common.confirmDelete),
           content: this.translate.instant(
-            this.i18nKeys.sysDataScope.deleteConfirm,
+            this.i18nKeys.system.dataScope.deleteConfirm,
             { name: item.name },
           ),
         },
@@ -114,8 +114,8 @@ export class SysDataScopeIndexComponent {
         if (!confirmed) return;
         this.client.sysDataScope.delete(item.id).subscribe(() => {
           this.snackBar.open(
-            this.translate.instant(this.i18nKeys.sysDataScope.deleteSuccess),
-            this.translate.instant(this.i18nKeys.common.close),
+            this.translate.instant(this.i18nKeys.system.dataScope.deleteSuccess),
+            this.translate.instant(this.i18nKeys.system.common.close),
             { duration: 2500 },
           );
           this.load();

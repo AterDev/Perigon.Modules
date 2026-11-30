@@ -31,14 +31,14 @@ export class NotificationActions {
   }
 
   confirmDelete(): Observable<boolean> {
-    const key = I18N_KEYS.common.confirmDelete;
+    const key = I18N_KEYS.notification.common.confirmDelete;
     return this.confirm(key, key);
   }
 
   notify(key: string, params?: object): void {
     this.snackBar.open(
       this.translate.instant(key, params),
-      this.translate.instant(I18N_KEYS.common.close),
+      this.translate.instant(I18N_KEYS.notification.common.close),
       { duration: 2500 },
     );
   }

@@ -1,3 +1,4 @@
+using Share;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -27,18 +28,18 @@ public sealed class NotificationWebhookDispatcher(
     {
         if (sourceId == Guid.Empty)
         {
-            throw new BusinessException("Webhook路由无效", StatusCodes.Status404NotFound);
+            throw new BusinessException(Localizer.Notification_WebhookRouteInvalid, StatusCodes.Status404NotFound);
         }
 
         await using DefaultDbContext db = dbContextFactory.CreateDbContext();
         NotificationSource source = await db.Set<NotificationSource>().Where(x => x.Id == sourceId && x.Enabled).FirstOrDefaultAsync(cancellationToken)
-            ?? throw new BusinessException("来源不存在或已禁用", StatusCodes.Status404NotFound);
+            ?? throw new BusinessException(Localizer.Notification_SourceDisabledOrNotFound, StatusCodes.Status404NotFound);
         string? supplied = source.AuthType.Equals("header", StringComparison.OrdinalIgnoreCase)
             ? headers[source.HeaderKey].FirstOrDefault()
             : query["secretToken"].FirstOrDefault() ?? query["token"].FirstOrDefault() ?? query["secret"].FirstOrDefault() ?? query["key"].FirstOrDefault() ?? headers[source.HeaderKey].FirstOrDefault();
         if (!VerifySecret(source.ProtectedSecret, supplied))
         {
-            throw new BusinessException("Webhook鉴权失败", StatusCodes.Status401Unauthorized);
+            throw new BusinessException(Localizer.Notification_WebhookAuthenticationFailed, StatusCodes.Status401Unauthorized);
         }
 
         NormalizedEventDto normalized = parser.Parse(payload, source.Type, source.Id, headerEventName, headerEventKey);
@@ -83,29 +84,7 @@ public sealed class NotificationWebhookDispatcher(
             return new DispatchBatch(existing, [], [], true);
         }
 
-        NotificationEvent notificationEvent = new()
-        {
-            SourceId = source.Id,
-            EventKey = normalized.EventKey,
-            EventType = normalized.EventType,
-            ProjectId = normalized.ProjectId,
-            ObjectId = normalized.ObjectId,
-            ProjectName = normalized.ProjectName,
-            Namespace = normalized.Namespace,
-            ActorName = normalized.ActorName,
-            Title = normalized.Title,
-            Content = normalized.Content,
-            Status = normalized.Status,
-            Action = normalized.Action,
-            Ref = normalized.Ref,
-            Tag = normalized.Tag,
-            Sha = normalized.Sha,
-            OccurredAt = normalized.OccurredAt,
-            FinishedAt = normalized.FinishedAt,
-            Duration = normalized.Duration,
-            Url = normalized.Url,
-            ProcessingStatus = "processing",
-        };
+        NotificationEvent notificationEvent = normalized.ToEntity(source.Id);
         await db.Set<NotificationEvent>().InsertAsync(notificationEvent, returning: false, cancellationToken: cancellationToken);
         List<NotificationRule> rules = await db.Set<NotificationRule>().Where(x => x.SourceId == source.Id && x.Enabled).ToListAsync(cancellationToken);
         rules = rules.Where(x => (x.EventTypes.Length == 0 || x.EventTypes.Contains(normalized.EventType)) &&
@@ -162,7 +141,10 @@ public sealed class NotificationWebhookDispatcher(
             string expected = _protector.Unprotect(protectedSecret);
             return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(supplied));
         }
-        catch { return false; }
+        catch
+        {
+            return false;
+        }
     }
 
     private static bool IsDuplicateEventConflict(Exception exception)

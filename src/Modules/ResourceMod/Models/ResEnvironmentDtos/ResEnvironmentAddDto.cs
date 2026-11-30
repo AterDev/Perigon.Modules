@@ -20,5 +20,15 @@ public class ResEnvironmentAddDto
     /// 显示颜色，例如 CSS 十六进制颜色值。
     /// </summary>
     [StringLength(20)] public required string Color { get; set; }
+
+    public ResEnvironment ToEntity()
+    {
+        return new ResEnvironment
+        {
+            Name = Name,
+            Icon = Icon,
+            Color = Color
+        };
+    }
 }
 

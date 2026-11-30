@@ -25,5 +25,13 @@ public class ResCategoryUpdateDto
     /// 显示颜色，例如 CSS 十六进制颜色值。
     /// </summary>
     [StringLength(20)] public required string Color { get; set; }
+
+    public void ApplyTo(ResCategory entity)
+    {
+        entity.Name = Name;
+        entity.CatalogCode = CatalogCode;
+        entity.Icon = Icon;
+        entity.Color = Color;
+    }
 }
 

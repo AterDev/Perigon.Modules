@@ -1,3 +1,4 @@
+using Entity.NotificationMod;
 using Microsoft.Extensions.Validation;
 
 namespace NotificationMod.Models.NotificationSourceDtos;
@@ -13,5 +14,17 @@ public class NotificationSourceAddDto
     [StringLength(256)] public string? Secret { get; set; }
     [StringLength(20)] public string AuthType { get; set; } = "query";
     [StringLength(100)] public string HeaderKey { get; set; } = "X-Gitlab-Token";
+
+    /// <summary>创建通知来源实体，不包含需要保护的密钥。</summary>
+    public NotificationSource ToEntity(NotificationSource? entity = null)
+    {
+        entity ??= new NotificationSource();
+        entity.Name = Name.Trim();
+        entity.Type = Type.Trim().ToLowerInvariant();
+        entity.Enabled = Enabled;
+        entity.AuthType = AuthType.Trim().ToLowerInvariant();
+        entity.HeaderKey = HeaderKey.Trim();
+        return entity;
+    }
 }
 

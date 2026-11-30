@@ -119,9 +119,9 @@ export class SysOrganizationIndexComponent {
     this.dialog
       .open(ConfirmDialogComponent, {
         data: {
-          title: this.translate.instant(this.i18nKeys.common.confirmDelete),
+          title: this.translate.instant(this.i18nKeys.system.common.confirmDelete),
           content: this.translate.instant(
-            this.i18nKeys.systemOrganization.deleteConfirm,
+            this.i18nKeys.system.organization.deleteConfirm,
             { name: organization.name },
           ),
         },
@@ -135,17 +135,17 @@ export class SysOrganizationIndexComponent {
           next: () => {
             this.snackBar.open(
               this.translate.instant(
-                this.i18nKeys.systemOrganization.deleteSuccess,
+                this.i18nKeys.system.organization.deleteSuccess,
               ),
-              this.translate.instant(this.i18nKeys.common.close),
+              this.translate.instant(this.i18nKeys.system.common.close),
               { duration: 2500 },
             );
             this.load();
           },
           error: () => {
             this.snackBar.open(
-              this.translate.instant(this.i18nKeys.common.deleteFail),
-              this.translate.instant(this.i18nKeys.common.close),
+              this.translate.instant(this.i18nKeys.system.common.deleteFail),
+              this.translate.instant(this.i18nKeys.system.common.close),
               { duration: 3000 },
             );
           },

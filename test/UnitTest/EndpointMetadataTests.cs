@@ -58,12 +58,14 @@ public sealed class EndpointMetadataTests
         await Assert.That(Policies(approve)).DoesNotContain(WebConst.AdminUser);
     }
 
-    private static WebApplication BuildApplication() =>
-        WebApplication.CreateBuilder(new WebApplicationOptions
+    private static WebApplication BuildApplication()
+    {
+        return WebApplication.CreateBuilder(new WebApplicationOptions
         {
             ApplicationName = typeof(EndpointMetadataTests).Assembly.GetName().Name,
             EnvironmentName = "UnitTest",
         }).Build();
+    }
 
     private static RouteEndpoint Find(WebApplication app, string route, string method)
     {
@@ -78,11 +80,16 @@ public sealed class EndpointMetadataTests
             $"Endpoint not found: {method} {route}. Actual: {string.Join(", ", endpoints.Select(endpoint => $"{string.Join('|', endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods ?? [])} {endpoint.RoutePattern.RawText}"))}");
     }
 
-    private static string Normalize(string? route) => route?.Trim('/') ?? string.Empty;
+    private static string Normalize(string? route)
+    {
+        return route?.Trim('/') ?? string.Empty;
+    }
 
-    private static IReadOnlyList<string> Policies(RouteEndpoint endpoint) =>
-        endpoint.Metadata
+    private static IReadOnlyList<string> Policies(RouteEndpoint endpoint)
+    {
+        return endpoint.Metadata
             .GetOrderedMetadata<IAuthorizeData>()
             .Select(metadata => metadata.Policy ?? string.Empty)
             .ToArray();
+    }
 }

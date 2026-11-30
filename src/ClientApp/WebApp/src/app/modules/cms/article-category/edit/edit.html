@@ -5,16 +5,16 @@
       <mat-label>{{ i18nKeys.cms.category.name | translate }} </mat-label>
       <input matInput formControlName="name" />
       @if (form.controls.name.hasError('required')) {
-      <mat-error>{{ i18nKeys.validation.required | translate }}</mat-error>
+      <mat-error>{{ i18nKeys.cms.validation.required | translate }}</mat-error>
       }
     </mat-form-field>
   </form>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button type="button" mat-dialog-close>
-    {{ i18nKeys.common.cancel | translate }}
+    {{ i18nKeys.cms.common.cancel | translate }}
   </button>
   <button mat-flat-button type="button" [disabled]="saving" (click)="save()">
-    {{ i18nKeys.common.save | translate }}
+    {{ i18nKeys.cms.common.save | translate }}
   </button>
 </mat-dialog-actions>

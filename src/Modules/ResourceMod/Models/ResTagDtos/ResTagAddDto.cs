@@ -20,5 +20,15 @@ public class ResTagAddDto
     /// Material Icons 图标名称，可选。
     /// </summary>
     [StringLength(60)] public string? Icon { get; set; }
+
+    public ResTag ToEntity()
+    {
+        return new ResTag
+        {
+            Name = Name,
+            Color = Color,
+            Icon = Icon
+        };
+    }
 }
 

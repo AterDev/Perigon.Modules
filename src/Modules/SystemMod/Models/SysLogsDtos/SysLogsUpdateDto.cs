@@ -1,3 +1,5 @@
+using Entity.SystemMod;
+
 namespace SystemMod.Models.SysLogsDtos;
 
 /// <summary>
@@ -34,4 +36,35 @@ public class SysLogsUpdateDto
     /// </summary>
     [StringLength(200)]
     public string? Description { get; set; }
+
+    /// <summary>
+    /// 将已提交的字段应用到系统日志实体。
+    /// </summary>
+    public void ApplyTo(SysLogs entity)
+    {
+        if (ActionUserName is not null)
+        {
+            entity.ActionUserName = ActionUserName;
+        }
+
+        if (TargetName is not null)
+        {
+            entity.TargetName = TargetName;
+        }
+
+        if (Route is not null)
+        {
+            entity.Route = Route;
+        }
+
+        if (ActionType is UserActionType actionType)
+        {
+            entity.ActionType = actionType;
+        }
+
+        if (Description is not null)
+        {
+            entity.Description = Description;
+        }
+    }
 }

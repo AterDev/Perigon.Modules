@@ -52,8 +52,16 @@ public class SysUserManager(
         return users.ToDictionary(user => user.Id, user => user.RealName ?? user.UserName ?? user.Id.ToString());
     }
 
-    private static SysUserItemDto MapItem(SysUser x) => new() { Id = x.Id, UserName = x.UserName!, RealName = x.RealName, Email = x.Email, LastLoginTime = x.LastLoginTime, Sex = (GenderType)x.Sex, CreatedTime = x.CreatedTime };
-    private static SysUserDetailDto MapDetail(SysUser x) => new() { Id = x.Id, UserName = x.UserName!, RealName = x.RealName, Email = x.Email, EmailConfirmed = x.EmailConfirmed, PhoneNumber = x.PhoneNumber, PhoneNumberConfirmed = x.PhoneNumberConfirmed, TwoFactorEnabled = x.TwoFactorEnabled, LockoutEnd = x.LockoutEnd, LockoutEnabled = x.LockoutEnabled, AccessFailedCount = x.AccessFailedCount, LastLoginTime = x.LastLoginTime, RetryCount = x.RetryCount, Avatar = x.Avatar, Sex = (GenderType)x.Sex, CreatedTime = x.CreatedTime, UpdatedTime = x.UpdatedTime };
+    private static SysUserItemDto MapItem(SysUser x)
+    {
+        return SysUserItemDto.FromEntity(x);
+    }
+
+    private static SysUserDetailDto MapDetail(SysUser x)
+    {
+        return SysUserDetailDto.FromEntity(x);
+    }
+
     private readonly CacheService _cache = cache;
     private readonly SystemLogService _logService = logService;
     private readonly Localizer _localizer = localizer;
@@ -105,7 +113,7 @@ public class SysUserManager(
             if (user.LockoutEnabled || user.RetryCount >= loginPolicy.LoginRetry)
             {
                 user.LockoutEnabled = true;
-                throw new BusinessException(Localizer.LockAccountForManyTimes);
+                throw new BusinessException(Localizer.System_LockAccountForManyTimes);
             }
 
             // 验证码处理
@@ -114,20 +122,20 @@ public class SysUserManager(
                 if (dto.VerifyCode == null)
                 {
                     user.RetryCount++;
-                    throw new BusinessException(Localizer.InvalidVerifyCode);
+                    throw new BusinessException(Localizer.System_InvalidVerifyCode);
                 }
                 var key = WebConst.VerifyCodeCachePrefix + user.Email;
                 var code = await _cache.GetValueAsync<string>(key);
                 if (code == null)
                 {
                     user.RetryCount++;
-                    throw new BusinessException(Localizer.VerifyCodeExpired);
+                    throw new BusinessException(Localizer.System_VerifyCodeExpired);
                 }
                 if (!code.Equals(dto.VerifyCode))
                 {
                     await _cache.RemoveAsync(key);
                     user.RetryCount++;
-                    throw new BusinessException(Localizer.InvalidVerifyCode);
+                    throw new BusinessException(Localizer.System_InvalidVerifyCode);
                 }
             }
 
@@ -135,7 +143,7 @@ public class SysUserManager(
             if ((DateTimeOffset.UtcNow - user.LastPwdEditTime).TotalDays > loginPolicy.PasswordExpired)
             {
                 user.RetryCount++;
-                throw new BusinessException(Localizer.PasswordExpired);
+                throw new BusinessException(Localizer.System_PasswordExpired);
             }
         }
 
@@ -143,7 +151,7 @@ public class SysUserManager(
         {
             user.RetryCount++;
             throw new BusinessException(
-                Localizer.PasswordInvalid,
+                Localizer.System_PasswordInvalid,
                 StatusCodes.Status401Unauthorized
             );
         }
@@ -228,11 +236,7 @@ public class SysUserManager(
                 || user.Email.Contains(search));
         var users = await query.OrderBy(user => user.UserName).ThenBy(user => user.Id)
             .Take(20).ToListAsync(cancellationToken);
-        return users.Select(user => new SysUserOptionDto(
-            user.Id,
-            string.IsNullOrWhiteSpace(user.RealName)
-                ? user.UserName ?? user.Id.ToString()
-                : $"{user.RealName} ({user.UserName})")).ToArray();
+        return users.Select(SysUserOptionDto.FromEntity).ToArray();
     }
 
     public async Task<PageList<SysUserItemDto>> ToPageAsync(SysUserFilterDto filter)
@@ -326,7 +330,7 @@ public class SysUserManager(
         // 查询用户
         var user = await _dbSet
             .Where(u => u.Email == dto.Email)
-            .FirstOrDefaultAsync() ?? throw new BusinessException(Localizer.UserNotExists);
+            .FirstOrDefaultAsync() ?? throw new BusinessException(Localizer.System_UserNotExists);
         await LoadUserRolesAsync(user);
         try
         {
@@ -355,9 +359,9 @@ public class SysUserManager(
             );
 
             await _logService.NewLog(
-                Localizer.LoginAction,
+                Localizer.System_LoginAction,
                 UserActionType.Login,
-                Localizer.LoginSuccess,
+                Localizer.System_LoginSuccess,
                 user.UserName,
                 user.Id);
             return jwtToken;
@@ -389,16 +393,7 @@ public class SysUserManager(
     {
         return await ExecuteInTransactionAsync(async () =>
         {
-            SysUser entity = new()
-            {
-                UserName = dto.UserName,
-                RealName = dto.RealName,
-                Email = dto.Email,
-                PhoneNumber = dto.PhoneNumber,
-                Avatar = dto.Avatar,
-                Sex = (Sex)dto.Sex
-            };
-            // 密码处理
+            SysUser entity = dto.ToEntity();
             entity.PasswordSalt = HashCrypto.BuildSalt();
             entity.PasswordHash = HashCrypto.GeneratePwd(dto.Password, entity.PasswordSalt);
 
@@ -424,48 +419,20 @@ public class SysUserManager(
         return await ExecuteInTransactionAsync(async () =>
         {
             var current =
-                await FindAsync(id) ?? throw new BusinessException(Localizer.UserNotFound);
+                await FindAsync(id) ?? throw new BusinessException(Localizer.System_UserNotFound);
 
             // 权限验证，利用 IUserContext
             if (!CanUserModify(current))
             {
                 throw new BusinessException(
-                    Localizer.InsufficientPermissions,
+                    Localizer.System_InsufficientPermissions,
                     StatusCodes.Status403Forbidden
                 );
             }
 
             // Perigon PostgreSQL does not track entities; materialize the current
             // row and issue one explicit update for the supplied fields.
-            if (dto.UserName is not null)
-            {
-                current.UserName = dto.UserName;
-            }
-
-            if (dto.RealName is not null)
-            {
-                current.RealName = dto.RealName;
-            }
-
-            if (dto.Email is not null)
-            {
-                current.Email = dto.Email;
-            }
-
-            if (dto.PhoneNumber is not null)
-            {
-                current.PhoneNumber = dto.PhoneNumber;
-            }
-
-            if (dto.Avatar is not null)
-            {
-                current.Avatar = dto.Avatar;
-            }
-
-            if (dto.Sex is GenderType sex)
-            {
-                current.Sex = (Sex)sex;
-            }
+            dto.ApplyTo(current);
 
             if (dto.UserName is not null || dto.RealName is not null || dto.Email is not null
                 || dto.PhoneNumber is not null || dto.Avatar is not null || dto.Sex is not null)
@@ -487,7 +454,7 @@ public class SysUserManager(
                 if (!await ValidatePasswordAsync(dto.Password))
                 {
                     throw new BusinessException(
-                        Localizer.PasswordComplexityNotMet,
+                        Localizer.System_PasswordComplexityNotMet,
                         StatusCodes.Status400BadRequest
                     );
                 }

@@ -5,7 +5,7 @@ import { SysDataScopeGroupFilterDto } from '../models/system-mod/sys-data-scope-
 import { PageList } from '../models/perigon/page-list.model';
 import { SysDataScopeGroupItemDto } from '../models/system-mod/sys-data-scope-group-item-dto.model';
 import { SysDataScopeGroupAddDto } from '../models/system-mod/sys-data-scope-group-add-dto.model';
-import { SysDataScopeGroup } from '../models/entity/sys-data-scope-group.model';
+import { SysDataScopeGroupMutationDto } from '../models/system-mod/sys-data-scope-group-mutation-dto.model';
 import { SysDataScopeGroupUpdateDto } from '../models/system-mod/sys-data-scope-group-update-dto.model';
 import { SysDataScopeGroupDetailDto } from '../models/system-mod/sys-data-scope-group-detail-dto.model';
 import { SysUserDataScopeGroupSetUsersDto } from '../models/system-mod/sys-user-data-scope-group-set-users-dto.model';
@@ -28,9 +28,9 @@ export class SysDataScopeGroupService extends BaseService {
    * add
    * @param data SysDataScopeGroupAddDto
    */
-  add(data: SysDataScopeGroupAddDto): Observable<SysDataScopeGroup> {
+  add(data: SysDataScopeGroupAddDto): Observable<SysDataScopeGroupMutationDto> {
     const _url = `/api/SysDataScopeGroup`;
-    return this.request<SysDataScopeGroup>('post', _url, data);
+    return this.request<SysDataScopeGroupMutationDto>('post', _url, data);
   }
   /**
    * update
@@ -40,9 +40,9 @@ export class SysDataScopeGroupService extends BaseService {
   update(
     id: string,
     data: SysDataScopeGroupUpdateDto,
-  ): Observable<SysDataScopeGroup> {
+  ): Observable<SysDataScopeGroupMutationDto> {
     const _url = `/api/SysDataScopeGroup/${id}`;
-    return this.request<SysDataScopeGroup>('patch', _url, data);
+    return this.request<SysDataScopeGroupMutationDto>('patch', _url, data);
   }
   /**
    * getDetail

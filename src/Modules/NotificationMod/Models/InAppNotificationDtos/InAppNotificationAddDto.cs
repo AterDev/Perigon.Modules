@@ -1,3 +1,4 @@
+using Entity.NotificationMod;
 using Microsoft.Extensions.Validation;
 
 namespace NotificationMod.Models.InAppNotificationDtos;
@@ -14,4 +15,18 @@ public class InAppNotificationAddDto
     public DateTimeOffset? ExpiresTime { get; set; }
     public Guid[] TargetUserIds { get; set; } = [];
     public bool Publish { get; set; }
+
+    /// <summary>创建站内通知实体。</summary>
+    public InAppNotification ToEntity()
+    {
+        return new InAppNotification
+        {
+            Type = Type.Trim().ToLowerInvariant(),
+            Title = Title.Trim(),
+            Content = Content,
+            Link = Link?.Trim() ?? string.Empty,
+            ExpiresTime = ExpiresTime,
+            TargetUserIds = TargetUserIds.Distinct().ToArray()
+        };
+    }
 }

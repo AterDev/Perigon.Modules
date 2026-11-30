@@ -1,3 +1,5 @@
+using Share;
+
 namespace AuditMod.Managers;
 
 public sealed class AuditFlowManager(
@@ -45,7 +47,7 @@ public sealed class AuditFlowManager(
         var normalized = Normalize(dto);
         if (await _dbContext.AuditFlows.AnyAsync(x => x.FlowKey == normalized.FlowKey, cancellationToken))
         {
-            throw new BusinessException("流程标识已存在。", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Audit_FlowKeyExists, StatusCodes.Status409Conflict);
         }
 
         EnsureAuditorsExist(normalized.Steps, availableUserIds);
@@ -70,10 +72,10 @@ public sealed class AuditFlowManager(
     public async Task<AuditFlowDetailDto> UpdateAsync(Guid id, AuditFlowUpdateDto dto, IReadOnlySet<Guid> availableUserIds, CancellationToken cancellationToken = default)
     {
         var normalized = Normalize(dto);
-        var flow = await _dbContext.AuditFlows.FirstOrDefaultAsync(x => x.Id == id, cancellationToken) ?? throw new BusinessException("未找到流程。", StatusCodes.Status404NotFound);
+        var flow = await _dbContext.AuditFlows.FirstOrDefaultAsync(x => x.Id == id, cancellationToken) ?? throw new BusinessException(Localizer.Audit_FlowNotFound, StatusCodes.Status404NotFound);
         if (await _dbContext.AuditFlows.AnyAsync(x => x.Id != id && x.FlowKey == normalized.FlowKey, cancellationToken))
         {
-            throw new BusinessException("流程标识已存在。", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Audit_FlowKeyExists, StatusCodes.Status409Conflict);
         }
 
         EnsureAuditorsExist(normalized.Steps, availableUserIds);
@@ -94,12 +96,12 @@ public sealed class AuditFlowManager(
                 await _dbContext.AuditStepDefinitions.InsertAsync(step, cancellationToken: cancellationToken);
             }
         }, cancellationToken);
-        return await GetAsync(id, cancellationToken) ?? throw new BusinessException("未找到流程。", StatusCodes.Status404NotFound);
+        return await GetAsync(id, cancellationToken) ?? throw new BusinessException(Localizer.Audit_FlowNotFound, StatusCodes.Status404NotFound);
     }
 
     public async Task SetEnabledAsync(Guid id, AuditFlowEnabledUpdateDto dto, CancellationToken cancellationToken = default)
     {
-        var flow = await _dbContext.AuditFlows.FirstOrDefaultAsync(x => x.Id == id, cancellationToken) ?? throw new BusinessException("未找到流程。", StatusCodes.Status404NotFound);
+        var flow = await _dbContext.AuditFlows.FirstOrDefaultAsync(x => x.Id == id, cancellationToken) ?? throw new BusinessException(Localizer.Audit_FlowNotFound, StatusCodes.Status404NotFound);
         if (dto.Enabled)
         {
             await EnsureUniqueSceneAsync(flow.SceneCode, id, cancellationToken);
@@ -110,7 +112,7 @@ public sealed class AuditFlowManager(
 
     public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var flow = await _dbContext.AuditFlows.FirstOrDefaultAsync(x => x.Id == id, cancellationToken) ?? throw new BusinessException("未找到流程。", StatusCodes.Status404NotFound);
+        var flow = await _dbContext.AuditFlows.FirstOrDefaultAsync(x => x.Id == id, cancellationToken) ?? throw new BusinessException(Localizer.Audit_FlowNotFound, StatusCodes.Status404NotFound);
         var now = DateTimeOffset.UtcNow;
         await ExecuteInTransactionAsync(async () =>
         {
@@ -119,7 +121,10 @@ public sealed class AuditFlowManager(
         }, cancellationToken);
     }
 
-    public override Task<bool> HasPermissionAsync(Guid id) => _dbSet.AnyAsync(x => x.Id == id);
+    public override Task<bool> HasPermissionAsync(Guid id)
+    {
+        return _dbSet.AnyAsync(x => x.Id == id);
+    }
 
     private async Task EnsureUniqueSceneAsync(string scene, Guid? exclude, CancellationToken ct)
     {
@@ -131,7 +136,7 @@ public sealed class AuditFlowManager(
 
         if (await query.AnyAsync(ct))
         {
-            throw new BusinessException("同一场景只能启用一个审核流程。", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Audit_SceneFlowConflict, StatusCodes.Status409Conflict);
         }
     }
     private static Normalized Normalize(AuditFlowAddDto dto)
@@ -141,20 +146,30 @@ public sealed class AuditFlowManager(
         var name = dto.Name.Trim();
         if (flowKey.Length == 0 || scene.Length == 0 || name.Length == 0)
         {
-            throw new BusinessException("流程标识、场景编码和流程名称不能为空。", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Audit_FlowFieldsRequired, StatusCodes.Status400BadRequest);
         }
 
         if (flowKey.Length > 100 || scene.Length > 100 || name.Length > 200)
         {
-            throw new BusinessException("流程字段长度超出限制。", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Audit_FlowFieldsTooLong, StatusCodes.Status400BadRequest);
         }
 
         if (dto.Steps is null || dto.Steps.Count == 0)
         {
-            throw new BusinessException("流程至少需要一个步骤。", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Audit_FlowStepRequired, StatusCodes.Status400BadRequest);
         }
 
-        var steps = dto.Steps.OrderBy(x => x.StepNo).Select((x, i) => { var n = x.Name.Trim(); var ids = x.AuditorUserIds ?? []; if (x.StepNo != i + 1 || n.Length == 0 || n.Length > 200 || ids.Count == 0 || ids.Any(Guid.Empty.Equals) || ids.Distinct().Count() != ids.Count || !Enum.IsDefined(x.AuditMode)) { throw new BusinessException("审核步骤配置无效。", StatusCodes.Status400BadRequest); } return new NormalizedStep(x.StepNo, n, ids, x.AuditMode); }).ToList();
+        var steps = dto.Steps.OrderBy(x => x.StepNo).Select((x, i) =>
+        {
+            var n = x.Name.Trim();
+            var ids = x.AuditorUserIds ?? [];
+            if (x.StepNo != i + 1 || n.Length == 0 || n.Length > 200 || ids.Count == 0 || ids.Any(Guid.Empty.Equals) || ids.Distinct().Count() != ids.Count || !Enum.IsDefined(x.AuditMode))
+            {
+                throw new BusinessException(Localizer.Audit_StepInvalid, StatusCodes.Status400BadRequest);
+            }
+
+            return new NormalizedStep(x.StepNo, n, ids, x.AuditMode);
+        }).ToList();
         return new(flowKey, scene, name, dto.IsEnabled, steps);
     }
     private static void EnsureAuditorsExist(IReadOnlyList<NormalizedStep> steps, IReadOnlySet<Guid> availableUserIds)
@@ -162,13 +177,28 @@ public sealed class AuditFlowManager(
         var ids = steps.SelectMany(step => step.UserIds).Distinct().ToArray();
         if (ids.Any(id => !availableUserIds.Contains(id)))
         {
-            throw new BusinessException("审核人必须属于当前租户。", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Audit_AuditorTenantMismatch, StatusCodes.Status400BadRequest);
         }
     }
-    private static List<AuditStepDefinition> CreateSteps(Guid flowId, IEnumerable<NormalizedStep> steps) => steps.Select(x => new AuditStepDefinition { FlowId = flowId, StepNo = x.StepNo, Name = x.Name, AuditorUserIds = [.. x.UserIds], AuditMode = x.Mode }).ToList();
-    private static AuditFlowItemDto MapItem(AuditFlow x) => new() { Id = x.Id, FlowKey = x.FlowKey, SceneCode = x.SceneCode, Name = x.Name, IsEnabled = x.IsEnabled, CreatedTime = x.CreatedTime, UpdatedTime = x.UpdatedTime };
-    private static AuditFlowDetailDto ToDetail(AuditFlow x, List<AuditFlowStepDto> steps) => new() { Id = x.Id, FlowKey = x.FlowKey, SceneCode = x.SceneCode, Name = x.Name, IsEnabled = x.IsEnabled, CreatedTime = x.CreatedTime, UpdatedTime = x.UpdatedTime, Steps = steps };
-    private static AuditFlowStepDto ToDto(AuditStepDefinition x) => new() { StepNo = x.StepNo, Name = x.Name, AuditorUserIds = x.AuditorUserIds.ToList(), AuditMode = x.AuditMode };
+    private static List<AuditStepDefinition> CreateSteps(Guid flowId, IEnumerable<NormalizedStep> steps)
+    {
+        return steps.Select(x => new AuditStepDefinition { FlowId = flowId, StepNo = x.StepNo, Name = x.Name, AuditorUserIds = [.. x.UserIds], AuditMode = x.Mode }).ToList();
+    }
+
+    private static AuditFlowItemDto MapItem(AuditFlow x)
+    {
+        return AuditFlowItemDto.FromEntity(x);
+    }
+
+    private static AuditFlowDetailDto ToDetail(AuditFlow x, List<AuditFlowStepDto> steps)
+    {
+        return AuditFlowDetailDto.FromEntity(x, steps);
+    }
+
+    private static AuditFlowStepDto ToDto(AuditStepDefinition x)
+    {
+        return AuditFlowStepDto.FromEntity(x);
+    }
     private sealed record Normalized(string FlowKey, string SceneCode, string Name, bool IsEnabled, List<NormalizedStep> Steps);
     private sealed record NormalizedStep(int StepNo, string Name, List<Guid> UserIds, AuditMode Mode);
 }

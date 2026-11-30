@@ -1,3 +1,4 @@
+using Share;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -27,26 +28,22 @@ public sealed class NotificationManager(
 
     private DbSet<T> Set<
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>()
-        where T : class, IEntityBase => _dbContext.Set<T>();
+        where T : class, IEntityBase
+    {
+        return _dbContext.Set<T>();
+    }
 
-    public override Task<bool> HasPermissionAsync(Guid id) => _dbSet.Where(x => x.Id == id).AnyAsync();
+    public override Task<bool> HasPermissionAsync(Guid id)
+    {
+        return _dbSet.Where(x => x.Id == id).AnyAsync();
+    }
 
     public async Task PublishInTransactionAsync(
         DefaultDbContext context,
         InAppNotificationPublishDto message,
         CancellationToken cancellationToken)
     {
-        var notification = new InAppNotification
-        {
-            Type = message.Type,
-            Title = message.Title,
-            Content = message.Content,
-            Link = message.Link,
-            IsPublished = true,
-            PublishedTime = DateTimeOffset.UtcNow,
-            CreatedBy = message.SenderId,
-            TargetUserIds = message.RecipientIds,
-        };
+        InAppNotification notification = message.ToEntity();
         await context.InAppNotifications.InsertAsync(notification, cancellationToken: cancellationToken);
         await context.InAppNotificationRecipients.BulkInsertAsync(
             message.RecipientIds.Select(userId => new InAppNotificationRecipient
@@ -105,20 +102,7 @@ public sealed class NotificationManager(
     public async Task<InAppNotificationDetailDto?> GetAsync(Guid id)
     {
         InAppNotification? row = await _dbSet.Where(x => x.Id == id).FirstOrDefaultAsync();
-        return row is null ? null : new InAppNotificationDetailDto
-        {
-            Id = row.Id,
-            Type = row.Type,
-            Title = row.Title,
-            Content = row.Content,
-            Link = row.Link,
-            IsPublished = row.IsPublished,
-            PublishedTime = row.PublishedTime,
-            ExpiresTime = row.ExpiresTime,
-            CreatedTime = row.CreatedTime,
-            UpdatedTime = row.UpdatedTime,
-            TargetUserIds = row.TargetUserIds,
-        };
+        return row is null ? null : InAppNotificationDetailDto.FromEntity(row);
     }
 
     public async Task<InAppNotificationDetailDto> AddAsync(
@@ -126,16 +110,8 @@ public sealed class NotificationManager(
         IReadOnlyCollection<Guid> recipientIds)
     {
         ValidateContent(dto.Type, dto.Title, dto.Content, dto.Link, dto.ExpiresTime);
-        InAppNotification row = new()
-        {
-            Type = dto.Type.Trim().ToLowerInvariant(),
-            Title = dto.Title.Trim(),
-            Content = dto.Content,
-            Link = dto.Link?.Trim() ?? string.Empty,
-            ExpiresTime = dto.ExpiresTime,
-            TargetUserIds = dto.TargetUserIds.Distinct().ToArray(),
-            CreatedBy = _userContext.UserId,
-        };
+        InAppNotification row = dto.ToEntity();
+        row.CreatedBy = _userContext.UserId;
         await InsertAsync(row);
         if (dto.Publish)
         {
@@ -148,27 +124,22 @@ public sealed class NotificationManager(
     public async Task<bool> UpdateAsync(Guid id, InAppNotificationUpdateDto dto)
     {
         InAppNotification row = await _dbSet.Where(x => x.Id == id).FirstOrDefaultAsync()
-            ?? throw NotFound("通知");
+            ?? throw NotFound(Localizer.Notification_NotFound);
         if (row.IsPublished)
         {
-            throw new BusinessException("已发布的通知不能修改", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Notification_PublishedCannotUpdate, StatusCodes.Status409Conflict);
         }
 
-        string type = dto.Type?.Trim().ToLowerInvariant() ?? row.Type;
-        string title = dto.Title?.Trim() ?? row.Title;
-        string content = dto.Content ?? row.Content;
-        string link = dto.Link?.Trim() ?? row.Link;
-        DateTimeOffset? expires = dto.ClearExpiresTime ? null : dto.ExpiresTime ?? row.ExpiresTime;
-        Guid[] targets = dto.TargetUserIds?.Distinct().ToArray() ?? row.TargetUserIds;
+        dto.ToEntity(row);
         DateTimeOffset now = DateTimeOffset.UtcNow;
-        ValidateContent(type, title, content, link, expires);
+        ValidateContent(row.Type, row.Title, row.Content, row.Link, row.ExpiresTime);
         int updated = await _dbSet.Where(x => x.Id == id && !x.IsPublished).ExecuteUpdateAsync(set => set
-            .Set(x => x.Type, type).Set(x => x.Title, title).Set(x => x.Content, content)
-            .Set(x => x.Link, link).Set(x => x.ExpiresTime, expires)
-            .Set(x => x.TargetUserIds, targets).Set(x => x.UpdatedTime, now));
+            .Set(x => x.Type, row.Type).Set(x => x.Title, row.Title).Set(x => x.Content, row.Content)
+            .Set(x => x.Link, row.Link).Set(x => x.ExpiresTime, row.ExpiresTime)
+            .Set(x => x.TargetUserIds, row.TargetUserIds).Set(x => x.UpdatedTime, now));
         if (updated == 0)
         {
-            throw new BusinessException("通知已发布或已删除", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Notification_AlreadyPublishedOrDeleted, StatusCodes.Status409Conflict);
         }
         return true;
     }
@@ -176,7 +147,7 @@ public sealed class NotificationManager(
     public async Task<Guid[]?> GetUnpublishedTargetIdsAsync(Guid id)
     {
         InAppNotification row = await _dbSet.Where(x => x.Id == id).FirstOrDefaultAsync()
-            ?? throw NotFound("通知");
+            ?? throw NotFound(Localizer.Notification_NotFound);
         return row.IsPublished ? null : row.TargetUserIds.Distinct().ToArray();
     }
 
@@ -198,15 +169,15 @@ public sealed class NotificationManager(
             }
 
             InAppNotification published = await _dbSet.Where(x => x.Id == id).FirstOrDefaultAsync()
-                ?? throw NotFound("通知");
+                ?? throw NotFound(Localizer.Notification_NotFound);
             if (!published.TargetUserIds.ToHashSet().SetEquals(requestedUserIds))
             {
-                throw new BusinessException("通知的目标用户已修改，请重试", StatusCodes.Status409Conflict);
+                throw new BusinessException(Localizer.Notification_TargetUsersChanged, StatusCodes.Status409Conflict);
             }
 
             if (requestedUserIds.Length > 0 && !recipientIds.ToHashSet().SetEquals(requestedUserIds))
             {
-                throw new BusinessException("指定的用户不存在", StatusCodes.Status400BadRequest);
+                throw new BusinessException(Localizer.Notification_RecipientNotFound, StatusCodes.Status400BadRequest);
             }
 
             List<InAppNotificationRecipient> existingRows = await Set<InAppNotificationRecipient>()
@@ -231,14 +202,17 @@ public sealed class NotificationManager(
         InAppNotification? row = await _dbSet.Where(x => x.Id == id && !x.IsPublished).FirstOrDefaultAsync();
         if (row is null)
         {
-            throw NotFound("通知");
+            throw NotFound(Localizer.Notification_NotFound);
         }
 
         await _dbSet.Where(x => x.Id == id).ExecuteUpdateAsync(set => set.Set(x => x.IsDeleted, true));
         return true;
     }
 
-    public Task<PageList<InAppNotificationItemDto>> MineAsync(InAppNotificationFilterDto filter) => FilterAsync(filter, true);
+    public Task<PageList<InAppNotificationItemDto>> MineAsync(InAppNotificationFilterDto filter)
+    {
+        return FilterAsync(filter, true);
+    }
 
     public async Task<InAppNotificationDetailDto> MineDetailAsync(Guid id)
     {
@@ -247,10 +221,10 @@ public sealed class NotificationManager(
         InAppNotification row = await _dbSet.Where(x => x.Id == id && x.IsPublished &&
             (!x.ExpiresTime.HasValue || x.ExpiresTime > now) &&
             recipients.Any(r => r.NotificationId == x.Id && r.UserId == _userContext.UserId))
-            .FirstOrDefaultAsync() ?? throw NotFound("通知");
+            .FirstOrDefaultAsync() ?? throw NotFound(Localizer.Notification_NotFound);
         InAppNotificationRecipient recipient = await Set<InAppNotificationRecipient>()
             .Where(x => x.NotificationId == id && x.UserId == _userContext.UserId).FirstOrDefaultAsync()
-            ?? throw NotFound("通知");
+            ?? throw NotFound(Localizer.Notification_NotFound);
         InAppNotificationDetailDto result = ToDetail(row, recipient.IsRead);
         result.TargetUserIds = [];
         return result;
@@ -269,11 +243,11 @@ public sealed class NotificationManager(
         DateTimeOffset now = DateTimeOffset.UtcNow;
         if (!await _dbSet.Where(x => x.Id == id && x.IsPublished && (!x.ExpiresTime.HasValue || x.ExpiresTime > now)).AnyAsync())
         {
-            throw new BusinessException("通知不存在或已过期", StatusCodes.Status404NotFound);
+            throw new BusinessException(Localizer.Notification_ExpiredOrNotFound, StatusCodes.Status404NotFound);
         }
 
         InAppNotificationRecipient? row = await Set<InAppNotificationRecipient>().Where(x => x.NotificationId == id && x.UserId == _userContext.UserId).FirstOrDefaultAsync()
-            ?? throw new BusinessException("通知不存在或未分配给当前用户", StatusCodes.Status404NotFound);
+            ?? throw new BusinessException(Localizer.Notification_NotAssigned, StatusCodes.Status404NotFound);
         if (!row.IsRead)
         {
             DateTimeOffset readTime = now;
@@ -281,7 +255,7 @@ public sealed class NotificationManager(
                 .ExecuteUpdateAsync(x => x.Set(y => y.IsRead, true).Set(y => y.ReadTime, readTime));
             row = await Set<InAppNotificationRecipient>().Where(x => x.Id == row.Id).FirstOrDefaultAsync() ?? row;
         }
-        return new InAppNotificationReadDto { Id = id, IsRead = true, ReadTime = row.ReadTime };
+        return InAppNotificationReadDto.FromEntity(row);
     }
 
     public async Task<PageList<NotificationSourceItemDto>> SourcesAsync(FilterBase filter)
@@ -300,21 +274,17 @@ public sealed class NotificationManager(
     {
         ValidateName(dto.Name);
         ValidateSource(dto);
-        NotificationSource row = id is Guid key ? await Set<NotificationSource>().Where(x => x.Id == key).FirstOrDefaultAsync() ?? throw NotFound("来源") : new();
+        NotificationSource row = id is Guid key ? await Set<NotificationSource>().Where(x => x.Id == key).FirstOrDefaultAsync() ?? throw NotFound(Localizer.Notification_SourceNotFound) : dto.ToEntity();
+        dto.ToEntity(row);
         if (!string.IsNullOrWhiteSpace(dto.Secret))
         {
             row.ProtectedSecret = _protector.Protect(dto.Secret);
         }
         else if (string.IsNullOrWhiteSpace(row.ProtectedSecret))
         {
-            throw new BusinessException("Secret不能为空", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Notification_SecretRequired, StatusCodes.Status400BadRequest);
         }
 
-        row.Name = dto.Name.Trim();
-        row.Type = dto.Type.Trim().ToLowerInvariant();
-        row.Enabled = dto.Enabled;
-        row.AuthType = dto.AuthType.Trim().ToLowerInvariant();
-        row.HeaderKey = dto.HeaderKey.Trim();
         if (id is null)
         {
             await Set<NotificationSource>().InsertAsync(row);
@@ -330,12 +300,12 @@ public sealed class NotificationManager(
     {
         if (!await Set<NotificationSource>().Where(x => x.Id == id).AnyAsync())
         {
-            throw NotFound("来源");
+            throw NotFound(Localizer.Notification_SourceNotFound);
         }
 
         if (await Set<NotificationRule>().Where(x => x.SourceId == id).AnyAsync())
         {
-            throw new BusinessException("来源被通知规则引用，请先解除引用", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Notification_SourceReferenced, StatusCodes.Status409Conflict);
         }
 
         return await Set<NotificationSource>().Where(x => x.Id == id)
@@ -358,7 +328,8 @@ public sealed class NotificationManager(
     {
         ValidateName(dto.Name);
         ValidateReceiver(dto);
-        NotificationReceiver row = id is Guid key ? await Set<NotificationReceiver>().Where(x => x.Id == key).FirstOrDefaultAsync() ?? throw NotFound("接收者") : new();
+        NotificationReceiver row = id is Guid key ? await Set<NotificationReceiver>().Where(x => x.Id == key).FirstOrDefaultAsync() ?? throw NotFound(Localizer.Notification_ReceiverNotFound) : dto.ToEntity();
+        dto.ToEntity(row);
         if (!string.IsNullOrWhiteSpace(dto.Secret))
         {
             row.ProtectedSecret = _protector.Protect(dto.Secret);
@@ -369,22 +340,9 @@ public sealed class NotificationManager(
         }
         else if (string.IsNullOrWhiteSpace(row.ProtectedSecret))
         {
-            throw new BusinessException("Secret不能为空", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Notification_SecretRequired, StatusCodes.Status400BadRequest);
         }
 
-        row.Name = dto.Name.Trim();
-        row.Type = dto.Type.Trim().ToLowerInvariant();
-        row.Enabled = dto.Enabled;
-        row.Endpoint = dto.Endpoint.Trim();
-        row.HttpMethod = dto.HttpMethod.Trim().ToUpperInvariant();
-        row.AuthType = dto.AuthType.Trim().ToLowerInvariant();
-        row.AuthName = dto.AuthName.Trim();
-        row.AuthScheme = dto.AuthScheme.Trim();
-        row.BodyTemplate = dto.BodyTemplate.Trim();
-        row.TimeoutSeconds = dto.TimeoutSeconds;
-        row.RateLimitPerMinute = dto.RateLimitPerMinute;
-        row.SuccessField = dto.SuccessField.Trim();
-        row.SuccessValue = dto.SuccessValue;
 
         if (id is null)
         {
@@ -410,7 +368,7 @@ public sealed class NotificationManager(
                     .Set(x => x.SuccessValue, row.SuccessValue));
             if (affected == 0)
             {
-                throw NotFound("接收者");
+                throw NotFound(Localizer.Notification_ReceiverNotFound);
             }
         }
 
@@ -420,12 +378,12 @@ public sealed class NotificationManager(
     {
         if (!await Set<NotificationReceiver>().Where(x => x.Id == id).AnyAsync())
         {
-            throw NotFound("接收者");
+            throw NotFound(Localizer.Notification_ReceiverNotFound);
         }
 
         if (await Set<NotificationRuleReceiver>().Where(x => x.ReceiverId == id).AnyAsync())
         {
-            throw new BusinessException("接收者被通知规则引用，请先解除引用", StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.Notification_ReceiverReferenced, StatusCodes.Status409Conflict);
         }
 
         return await Set<NotificationReceiver>().Where(x => x.Id == id)
@@ -450,10 +408,10 @@ public sealed class NotificationManager(
     {
         if (string.IsNullOrWhiteSpace(dto.Name) || dto.ReceiverIds is not { Length: > 0 and <= 100 } || dto.EventTypes is not { Length: > 0 and <= 6 } || dto.EventTypes.Any(x => !EventTypes.Contains(x)) || dto.Statuses is null || dto.Statuses.Length > 3 || dto.Statuses.Any(x => x is not ("success" or "failed" or "canceled")) || dto.ProjectIds is null || dto.ProjectIds.Length > 100 || dto.ProjectIds.Any(x => x <= 0))
         {
-            throw new BusinessException("通知规则参数无效", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Notification_RuleInvalid, StatusCodes.Status400BadRequest);
         }
 
-        NotificationSource source = await Set<NotificationSource>().Where(x => x.Id == dto.SourceId).FirstOrDefaultAsync() ?? throw NotFound("来源");
+        NotificationSource source = await Set<NotificationSource>().Where(x => x.Id == dto.SourceId).FirstOrDefaultAsync() ?? throw NotFound(Localizer.Notification_SourceNotFound);
         string[] allowed = source.Type switch
         {
             "gitlab" => ["pipeline", "push", "tag_push", "merge_request"],
@@ -463,30 +421,49 @@ public sealed class NotificationManager(
         };
         if (dto.EventTypes.Any(x => !allowed.Contains(x)))
         {
-            throw new BusinessException("事件类型与来源类型不匹配", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Notification_EventTypeMismatch, StatusCodes.Status400BadRequest);
         }
 
         Guid[] receiverIds = dto.ReceiverIds.Distinct().ToArray();
         if (await Set<NotificationReceiver>().Where(x => receiverIds.Contains(x.Id)).CountAsync() != receiverIds.Length)
         {
-            throw new BusinessException("部分接收者不存在", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Notification_ReceiverNotFoundForRule, StatusCodes.Status400BadRequest);
         }
 
-        NotificationRule row = id is Guid key ? await Set<NotificationRule>().Where(x => x.Id == key).FirstOrDefaultAsync() ?? throw NotFound("规则") : new();
-        row.Name = dto.Name.Trim();
-        row.SourceId = dto.SourceId;
-        row.Enabled = dto.Enabled;
-        row.EventTypes = dto.EventTypes.Distinct().ToArray();
-        row.Statuses = dto.Statuses.Distinct().ToArray();
-        row.ProjectIds = dto.ProjectIds.Distinct().ToArray();
-        await ExecuteInTransactionAsync(async () => { if (id is null) { await Set<NotificationRule>().InsertAsync(row); } else { await Set<NotificationRule>().Where(x => x.Id == row.Id).ExecuteUpdateAsync(s => s.Set(x => x.Name, row.Name).Set(x => x.SourceId, row.SourceId).Set(x => x.Enabled, row.Enabled).Set(x => x.EventTypes, row.EventTypes).Set(x => x.Statuses, row.Statuses).Set(x => x.ProjectIds, row.ProjectIds)); } await Set<NotificationRuleReceiver>().Where(x => x.RuleId == row.Id).ExecuteDeleteAsync(); await Set<NotificationRuleReceiver>().BulkInsertAsync(receiverIds.Select(receiverId => new NotificationRuleReceiver { RuleId = row.Id, ReceiverId = receiverId })); });
+        NotificationRule row = id is Guid key ? await Set<NotificationRule>().Where(x => x.Id == key).FirstOrDefaultAsync() ?? throw NotFound(Localizer.Notification_RuleNotFound) : dto.ToEntity();
+        dto.ToEntity(row);
+        await ExecuteInTransactionAsync(async () =>
+        {
+            if (id is null)
+            {
+                await Set<NotificationRule>().InsertAsync(row);
+            }
+            else
+            {
+                await Set<NotificationRule>().Where(x => x.Id == row.Id).ExecuteUpdateAsync(s => s
+                    .Set(x => x.Name, row.Name)
+                    .Set(x => x.SourceId, row.SourceId)
+                    .Set(x => x.Enabled, row.Enabled)
+                    .Set(x => x.EventTypes, row.EventTypes)
+                    .Set(x => x.Statuses, row.Statuses)
+                    .Set(x => x.ProjectIds, row.ProjectIds));
+            }
+
+            await Set<NotificationRuleReceiver>().Where(x => x.RuleId == row.Id).ExecuteDeleteAsync();
+            await Set<NotificationRuleReceiver>().BulkInsertAsync(
+                receiverIds.Select(receiverId => new NotificationRuleReceiver
+                {
+                    RuleId = row.Id,
+                    ReceiverId = receiverId
+                }));
+        });
         return ToItem(row, receiverIds);
     }
     public async Task<bool> DeleteRuleAsync(Guid id)
     {
         if (!await Set<NotificationRule>().Where(x => x.Id == id).AnyAsync())
         {
-            throw NotFound("规则");
+            throw NotFound(Localizer.Notification_RuleNotFound);
         }
 
         await ExecuteInTransactionAsync(async () =>
@@ -508,7 +485,7 @@ public sealed class NotificationManager(
         {
             Count = count,
             PageIndex = filter.PageIndex.GetValueOrDefault(1),
-            Data = rows.Select(x => new NotificationEventItemDto { Id = x.Id, EventType = x.EventType, Title = x.Title, Content = x.Content, Status = x.Status, Url = x.Url, OccurredAt = x.OccurredAt, ProcessingStatus = x.ProcessingStatus }).ToList()
+            Data = rows.Select(NotificationEventItemDto.FromEntity).ToList()
         };
     }
 
@@ -526,10 +503,10 @@ public sealed class NotificationManager(
             Count = count,
             PageIndex = filter.PageIndex.GetValueOrDefault(1),
             Data = rows.Select(row =>
-        {
-            lookup.TryGetValue(row.EventId, out NotificationEvent? value);
-            return new NotificationDeliveryItemDto { Id = row.Id, EventId = row.EventId, EventType = value?.EventType ?? string.Empty, ProjectName = value?.ProjectName ?? string.Empty, ObjectId = value?.ObjectId ?? string.Empty, ReceiverName = row.ReceiverName, Status = row.Status, Error = row.Error, SentAt = row.SentAt };
-        }).ToList()
+            {
+                lookup.TryGetValue(row.EventId, out NotificationEvent? value);
+                return NotificationDeliveryItemDto.FromEntity(row, value);
+            }).ToList()
         };
     }
 
@@ -544,55 +521,82 @@ public sealed class NotificationManager(
 
         return true;
     }
-    private static InAppNotificationItemDto ToItem(InAppNotification x, bool read) => new() { Id = x.Id, Type = x.Type, Title = x.Title, Content = x.Content, Link = x.Link, IsPublished = x.IsPublished, PublishedTime = x.PublishedTime, ExpiresTime = x.ExpiresTime, IsRead = read, CreatedTime = x.CreatedTime };
-    private static InAppNotificationDetailDto ToDetail(InAppNotification x, bool read) => new() { Id = x.Id, Type = x.Type, Title = x.Title, Content = x.Content, Link = x.Link, IsPublished = x.IsPublished, PublishedTime = x.PublishedTime, ExpiresTime = x.ExpiresTime, IsRead = read, CreatedTime = x.CreatedTime, UpdatedTime = x.UpdatedTime, TargetUserIds = x.TargetUserIds };
-    private static NotificationSourceItemDto ToItem(NotificationSource x) => new() { Id = x.Id, Name = x.Name, Type = x.Type, Enabled = x.Enabled, HasSecret = !string.IsNullOrWhiteSpace(x.ProtectedSecret), AuthType = x.AuthType, HeaderKey = x.HeaderKey };
-    private static NotificationReceiverItemDto ToItem(NotificationReceiver x) => new() { Id = x.Id, Name = x.Name, Type = x.Type, Enabled = x.Enabled, HasSecret = !string.IsNullOrWhiteSpace(x.ProtectedSecret), Endpoint = x.Endpoint, HttpMethod = x.HttpMethod, AuthType = x.AuthType, AuthName = x.AuthName, AuthScheme = x.AuthScheme, BodyTemplate = x.BodyTemplate, TimeoutSeconds = x.TimeoutSeconds, RateLimitPerMinute = x.RateLimitPerMinute, SuccessField = x.SuccessField, SuccessValue = x.SuccessValue };
-    private static NotificationRuleItemDto ToItem(NotificationRule x, Guid[] receiverIds) => new() { Id = x.Id, Name = x.Name, SourceId = x.SourceId, ReceiverIds = receiverIds, EventTypes = x.EventTypes, Statuses = x.Statuses, ProjectIds = x.ProjectIds, Enabled = x.Enabled };
-    private static BusinessException NotFound(string name) => new($"{name}不存在", StatusCodes.Status404NotFound);
+    private static InAppNotificationItemDto ToItem(InAppNotification x, bool read)
+    {
+        return InAppNotificationItemDto.FromEntity(x, read);
+    }
+
+    private static InAppNotificationDetailDto ToDetail(InAppNotification x, bool read)
+    {
+        return InAppNotificationDetailDto.FromEntity(x, read);
+    }
+
+    private static NotificationSourceItemDto ToItem(NotificationSource x)
+    {
+        return NotificationSourceItemDto.FromEntity(x);
+    }
+
+    private static NotificationReceiverItemDto ToItem(NotificationReceiver x)
+    {
+        return NotificationReceiverItemDto.FromEntity(x);
+    }
+
+    private static NotificationRuleItemDto ToItem(NotificationRule x, Guid[] receiverIds)
+    {
+        return NotificationRuleItemDto.FromEntity(x, receiverIds);
+    }
+
+    private static BusinessException NotFound(string name)
+    {
+        return new(name, StatusCodes.Status404NotFound);
+    }
+
     private static void ValidateName(string name)
     {
         if (string.IsNullOrWhiteSpace(name) || name.Trim().Length > 100)
         {
-            throw new BusinessException("名称必须为1至100个字符", 400);
+            throw new BusinessException(Localizer.Notification_NameInvalid, 400);
         }
     }
     private static void ValidateContent(string type, string title, string content, string link, DateTimeOffset? expires)
     {
         if (type is not ("message" or "announcement") || string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(content))
         {
-            throw new BusinessException("站内通知类型、标题和内容无效", 400);
+            throw new BusinessException(Localizer.Notification_ContentInvalid, 400);
         }
 
         if (!string.IsNullOrWhiteSpace(link) && (!Uri.TryCreate(link, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https")))
         {
-            throw new BusinessException("链接必须为HTTP(S)绝对地址", 400);
+            throw new BusinessException(Localizer.Notification_LinkInvalid, 400);
         }
 
         if (expires <= DateTimeOffset.UtcNow)
         {
-            throw new BusinessException("过期时间必须晚于当前时间", 400);
+            throw new BusinessException(Localizer.Notification_ExpiryInvalid, 400);
         }
     }
     private static void ValidateSource(NotificationSourceAddDto dto)
     {
         if (dto.Type is not ("gitlab" or "event" or "notification") || dto.AuthType is not ("query" or "header") || (dto.AuthType == "header" && !Regex.IsMatch(dto.HeaderKey, "^[A-Za-z0-9-]{1,100}$")))
         {
-            throw new BusinessException("来源参数无效", 400);
+            throw new BusinessException(Localizer.Notification_SourceInvalid, 400);
         }
     }
     private static void ValidateReceiver(NotificationReceiverAddDto dto)
     {
         if (!Uri.TryCreate(dto.Endpoint, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https") || dto.HttpMethod is not ("POST" or "PUT") || dto.AuthType is not ("query" or "header" or "none") || dto.TimeoutSeconds is < 1 or > 30 || dto.RateLimitPerMinute is < 1 or > 600)
         {
-            throw new BusinessException("接收者参数无效", 400);
+            throw new BusinessException(Localizer.Notification_ReceiverInvalid, 400);
         }
 
         try
         {
             using var _ = JsonDocument.Parse(dto.BodyTemplate.Replace("{content}", "content").Replace("{title}", "title").Replace("{link}", "https://example.com"));
         }
-        catch (JsonException) { throw new BusinessException("请求体模板必须是合法JSON", 400); }
+        catch (JsonException)
+        {
+            throw new BusinessException(Localizer.Notification_BodyTemplateInvalid, 400);
+        }
     }
 }
 

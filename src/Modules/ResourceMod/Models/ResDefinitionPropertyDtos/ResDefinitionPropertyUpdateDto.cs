@@ -25,5 +25,13 @@ public class ResDefinitionPropertyUpdateDto
     /// 属性值最大长度，取值范围为 1 到 1000。
     /// </summary>
     [Range(1, 1000)] public int MaxLength { get; set; } = 200;
+
+    public void ApplyTo(ResDefinitionProperty entity)
+    {
+        entity.Name = Name;
+        entity.ValueType = ValueType;
+        entity.IsRequired = IsRequired;
+        entity.MaxLength = MaxLength;
+    }
 }
 

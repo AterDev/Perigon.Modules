@@ -9,6 +9,7 @@ namespace ApiService.OpenApi;
 /// <summary>Describes enum members using metadata produced during the Web project build.</summary>
 public sealed class EnumSchemaTransformer : IOpenApiSchemaTransformer
 {
+    // Must match the embedded resource name emitted by Perigon.AspNetCore.SourceGeneration.
     private const string ResourceName = "Perigon.EnumMetadata.enum-meta.generated.xml";
     private static readonly IReadOnlyDictionary<(string Assembly, string Type), EnumInfo> Metadata = LoadMetadata();
 
@@ -87,7 +88,10 @@ public sealed class EnumSchemaTransformer : IOpenApiSchemaTransformer
     // Microsoft.OpenApi 3.x models Const as string; write the validated numeric JSON literal.
     private sealed class NumericConstExtension(string value) : IOpenApiExtension
     {
-        public void Write(IOpenApiWriter writer, OpenApiSpecVersion version) => writer.WriteRaw(value);
+        public void Write(IOpenApiWriter writer, OpenApiSpecVersion version)
+        {
+            writer.WriteRaw(value);
+        }
     }
 
     private sealed record EnumInfo(bool Flags, IReadOnlyList<EnumMember> Members);

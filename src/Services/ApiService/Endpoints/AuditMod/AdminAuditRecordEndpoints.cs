@@ -5,6 +5,7 @@ using Share.Implement;
 
 namespace ApiService.Endpoints;
 
+/// <summary>审核记录管理端点。</summary>
 public sealed class AdminAuditRecordEndpoints : RestEndpointBase
 {
     public static void MapEndpoints(IEndpointRouteBuilder endpoints)
@@ -14,8 +15,12 @@ public sealed class AdminAuditRecordEndpoints : RestEndpointBase
         group.MapGet("", AllAsync);
     }
 
+    /// <summary>查询全部审核记录。</summary>
     public static Task<PageList<AuditRecordItemDto>> AllAsync(
         [AsParameters] AuditRecordFilterDto filter,
         AuditRecordManager manager,
-        CancellationToken cancellationToken) => manager.FilterAllAsync(filter, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        return manager.FilterAllAsync(filter, cancellationToken);
+    }
 }

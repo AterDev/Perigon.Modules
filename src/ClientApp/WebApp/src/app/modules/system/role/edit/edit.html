@@ -1,32 +1,32 @@
-<h2 mat-dialog-title>{{ i18nKeys.common.edit | translate }}</h2>
+<h2 mat-dialog-title>{{ i18nKeys.system.common.edit | translate }}</h2>
 <mat-dialog-content class="form-dialog-content">
   <form [formGroup]="form" (ngSubmit)="save()" class="dialog-form">
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>{{ i18nKeys.systemRole.name | translate }}</mat-label>
+      <mat-label>{{ i18nKeys.system.role.name | translate }}</mat-label>
       <input matInput formControlName="name" />
       @if (form.controls.name.hasError('required')) {
-      <mat-error>{{ i18nKeys.validation.required | translate }}</mat-error>
+      <mat-error>{{ i18nKeys.system.validation.required | translate }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>{{ i18nKeys.systemRole.nameValue | translate }}</mat-label>
+      <mat-label>{{ i18nKeys.system.role.nameValue | translate }}</mat-label>
       <input matInput formControlName="nameValue" />
       @if (form.controls.nameValue.hasError('required')) {
-      <mat-error>{{ i18nKeys.validation.required | translate }}</mat-error>
+      <mat-error>{{ i18nKeys.system.validation.required | translate }}</mat-error>
       }
     </mat-form-field>
 
     <mat-checkbox formControlName="isSystem">
-      {{ i18nKeys.systemRole.isSystemRole | translate }}
+      {{ i18nKeys.system.role.isSystemRole | translate }}
     </mat-checkbox>
   </form>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button type="button" mat-dialog-close>
-    {{ i18nKeys.common.cancel | translate }}
+    {{ i18nKeys.system.common.cancel | translate }}
   </button>
   <button mat-flat-button type="button" [disabled]="saving" (click)="save()">
-    {{ i18nKeys.common.save | translate }}
+    {{ i18nKeys.system.common.save | translate }}
   </button>
 </mat-dialog-actions>

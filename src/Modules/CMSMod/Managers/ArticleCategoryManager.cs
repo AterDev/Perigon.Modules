@@ -30,12 +30,8 @@ public class ArticleCategoryManager(
             await EnsureParentAsync(parentId);
         }
 
-        var entity = new ArticleCategory
-        {
-            Name = dto.Name,
-            ParentId = dto.ParentId,
-            UserId = _userContext.UserId,
-        };
+        var entity = dto.ToEntity();
+        entity.UserId = _userContext.UserId;
         await InsertAsync(entity);
         return entity;
     }
@@ -58,7 +54,7 @@ public class ArticleCategoryManager(
                     .Set(c => c.Name, dto.Name)
                     .Set(c => c.UpdatedTime, DateTimeOffset.UtcNow));
         }
-        throw new BusinessException(Localizer.NoPermission);
+        throw new BusinessException(Localizer.CMS_NoPermission);
     }
 
     public async Task<ArticleCategoryDetailDto?> GetAsync(Guid id)
@@ -78,17 +74,9 @@ public class ArticleCategoryManager(
                     .Where(q => q.Id == parentId)
                     .FirstOrDefaultAsync()
                 : null;
-            return new ArticleCategoryDetailDto
-            {
-                Name = entity.Name,
-                Level = entity.Level,
-                Parent = parent,
-                ParentId = entity.ParentId,
-                CreatedTime = entity.CreatedTime,
-                UpdatedTime = entity.UpdatedTime,
-            };
+            return ArticleCategoryDetailDto.FromEntity(entity, parent);
         }
-        throw new BusinessException(Localizer.NoPermission);
+        throw new BusinessException(Localizer.CMS_NoPermission);
     }
 
     public async Task<PageList<ArticleCategoryItemDto>> FilterAsync(ArticleCategoryFilterDto filter)
@@ -96,10 +84,8 @@ public class ArticleCategoryManager(
         Queryable = Queryable.WhereNotNull(filter.Name, q => q
             .Name
             .Contains(filter.Name!));
-        return await PageListAsync<ArticleCategoryFilterDto, ArticleCategoryItemDto>(filter, MapItem);
+        return await PageListAsync<ArticleCategoryFilterDto, ArticleCategoryItemDto>(filter, ArticleCategoryItemDto.FromEntity);
     }
-
-    private static ArticleCategoryItemDto MapItem(ArticleCategory x) => new() { Id = x.Id, Name = x.Name, Level = x.Level, ParentId = x.ParentId, CreatedTime = x.CreatedTime };
 
     public async Task<bool> DeleteAsync(IEnumerable<Guid> ids, bool isDelete = false)
     {
@@ -114,7 +100,7 @@ public class ArticleCategoryManager(
             {
                 return await DeleteOrUpdateAsync(ids, !isDelete) > 0;
             }
-            throw new BusinessException(Localizer.NoPermission, StatusCodes.Status403Forbidden);
+            throw new BusinessException(Localizer.CMS_NoPermission, StatusCodes.Status403Forbidden);
         }
         else
         {
@@ -123,7 +109,7 @@ public class ArticleCategoryManager(
             {
                 return await DeleteOrUpdateAsync(ownedIds, !isDelete) > 0;
             }
-            throw new BusinessException(Localizer.NoPermission, StatusCodes.Status403Forbidden);
+            throw new BusinessException(Localizer.CMS_NoPermission, StatusCodes.Status403Forbidden);
         }
     }
 
@@ -201,7 +187,7 @@ public class ArticleCategoryManager(
             .AnyAsync();
         if (!exists)
         {
-            throw new BusinessException("父目录不存在", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.CMS_ArticleCategoryParentNotFound, StatusCodes.Status400BadRequest);
         }
     }
 }

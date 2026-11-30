@@ -9,4 +9,22 @@ public class UserResourceDetailDto : UserResourceItemDto
     /// 用户资源属性值列表。
     /// </summary>
     public List<ResourceValueDetailDto> Values { get; set; } = [];
+
+    /// <summary>从用户资源和属性值创建详情。</summary>
+    public static UserResourceDetailDto FromEntity(UserResource resource, string definitionName, IEnumerable<UserResValue> values)
+    {
+        return new UserResourceDetailDto
+        {
+            Id = resource.Id,
+            UserId = resource.UserId,
+            DefinitionId = resource.DefinitionId,
+            DefinitionName = definitionName,
+            Status = resource.Status,
+            AuditStatus = resource.AuditStatus,
+            ApprovedResourceId = resource.ApprovedResourceId,
+            ReviewComment = resource.ReviewComment,
+            UpdatedTime = resource.UpdatedTime,
+            Values = values.Select(ResourceValueDetailDto.FromEntity).ToList(),
+        };
+    }
 }

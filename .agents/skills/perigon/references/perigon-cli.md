@@ -68,4 +68,4 @@ Studio 不再提供提示词、Razor 模板、自定义生成任务或 MCP 工�
 2. 检查 Model、Manager、Endpoint 的职责边界和源码生成注册。
 3. 检查授权、输入验证、分页/查询规模和敏感字段。
 4. 实体变化按模板处理迁移；公开契约变化同步 OpenAPI 与客户端。
-5. 运行受影响项目的构建和测试；AOT-sensitive 生成结果按 `native-aot` 验证 publish 和运行行为。
+5. 运行受影响项目的构建和测试；按 `native-aot` 评估生成结果，必要时验证 publish 和运行行为。

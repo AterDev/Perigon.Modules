@@ -32,12 +32,12 @@ export class SysUserEditComponent {
   readonly id = this.data.id;
   readonly roles = signal<SysRoleItemDto[]>([]);
   readonly genders = [
-    { value: GenderType.Male, labelKey: I18N_KEYS.systemUser.genderTypes.male },
+    { value: GenderType.Male, labelKey: I18N_KEYS.system.user.genderTypes.male },
     {
       value: GenderType.Female,
-      labelKey: I18N_KEYS.systemUser.genderTypes.female,
+      labelKey: I18N_KEYS.system.user.genderTypes.female,
     },
-    { value: GenderType.Else, labelKey: I18N_KEYS.systemUser.genderTypes.else },
+    { value: GenderType.Else, labelKey: I18N_KEYS.system.user.genderTypes.else },
   ] as const;
   saving = false;
   readonly form = this.fb.nonNullable.group({
@@ -79,8 +79,8 @@ export class SysUserEditComponent {
       .subscribe({
         next: () => {
           this.snackBar.open(
-            this.translate.instant(this.i18nKeys.systemUser.updateSuccess),
-            this.translate.instant(this.i18nKeys.common.close),
+            this.translate.instant(this.i18nKeys.system.user.updateSuccess),
+            this.translate.instant(this.i18nKeys.system.common.close),
             { duration: 2500 },
           );
           this.dialogRef.close({ saved: true });

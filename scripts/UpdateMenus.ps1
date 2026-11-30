@@ -39,7 +39,7 @@ try {
     Write-Host "production"
   }
   
-  $url = $url + '/api/admin/SystemMenu/sync/Perigon.ModulesDefaultKey'
+  $url = $url + '/api/sysMenu/sync/Perigon.ModulesDefaultKey'
   Write-Host 'request:'$url;
   $res = Invoke-RestMethod -Method 'Post' -Uri $url -Body ($content) -ContentType "application/json;charset=utf-8" 
   Write-Host $res

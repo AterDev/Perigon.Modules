@@ -2,7 +2,7 @@
   <header>
     @if (article(); as item) {
     <a mat-flat-button [routerLink]="['../../', item.id, 'edit']">
-      <mat-icon class="primary">edit</mat-icon>{{ i18nKeys.common.edit |
+      <mat-icon class="primary">edit</mat-icon>{{ i18nKeys.cms.common.edit |
       translate }}
     </a>
     }

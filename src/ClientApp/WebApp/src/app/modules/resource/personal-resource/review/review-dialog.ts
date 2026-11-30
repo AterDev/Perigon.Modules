@@ -112,7 +112,7 @@ export class UserResourceReviewDialogComponent {
       next: () => {
         this.snackBar.open(
           this.translate.instant(this.i18nKeys.resource.userApproveSuccess),
-          this.translate.instant(this.i18nKeys.common.close),
+          this.translate.instant(this.i18nKeys.resource.common.close),
           { duration: 2500 },
         );
         this.dialogRef.close(true);
@@ -131,7 +131,7 @@ export class UserResourceReviewDialogComponent {
       next: () => {
         this.snackBar.open(
           this.translate.instant(this.i18nKeys.resource.userRejectSuccess),
-          this.translate.instant(this.i18nKeys.common.close),
+          this.translate.instant(this.i18nKeys.resource.common.close),
           { duration: 2500 },
         );
         this.dialogRef.close(true);
@@ -143,8 +143,8 @@ export class UserResourceReviewDialogComponent {
   private saveFailed(): void {
     this.saving = false;
     this.snackBar.open(
-      this.translate.instant(this.i18nKeys.common.saveFail),
-      this.translate.instant(this.i18nKeys.common.close),
+      this.translate.instant(this.i18nKeys.resource.common.saveFail),
+      this.translate.instant(this.i18nKeys.resource.common.close),
       { duration: 2500 },
     );
   }

@@ -4,13 +4,13 @@
   <mat-spinner diameter="32" [attr.aria-label]="label()" />
   } @else if (page.error()) {
   <p role="alert">
-    {{ i18nKeys.common.loadFail | translate }}
+    {{ i18nKeys.notification.common.loadFail | translate }}
     <button mat-button (click)="page.load()">
-      {{ i18nKeys.common.retry | translate }}
+      {{ i18nKeys.notification.common.retry | translate }}
     </button>
   </p>
   } @else if (page.rows().length === 0) {
-  <p>{{ i18nKeys.common.noData | translate }}</p>
+  <p>{{ i18nKeys.notification.common.noData | translate }}</p>
   }
   <div [hidden]="page.loading() || page.error() || page.rows().length === 0">
     <ng-content />

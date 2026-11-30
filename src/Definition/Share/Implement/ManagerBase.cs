@@ -50,8 +50,10 @@ public abstract class ManagerBase<TDbContext, [DynamicallyAccessedMembers(Dynami
         Queryable = _dbSet;
     }
 
-    public Task<TEntity?> FindAsync(Guid id, CancellationToken cancellationToken = default) =>
-        _dbSet.Where(entity => entity.Id == id).FirstOrDefaultAsync(cancellationToken);
+    public Task<TEntity?> FindAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return _dbSet.Where(entity => entity.Id == id).FirstOrDefaultAsync(cancellationToken);
+    }
 
     protected async Task<TDto?> FindAsync<TDto>(Func<TEntity, TDto> mapper, Expression<Func<TEntity, bool>>? whereExp = null, CancellationToken cancellationToken = default) where TDto : class
     {
@@ -60,8 +62,10 @@ public abstract class ManagerBase<TDbContext, [DynamicallyAccessedMembers(Dynami
         return entity is null ? null : mapper(entity);
     }
 
-    public Task<bool> ExistAsync(Guid id, CancellationToken cancellationToken = default) =>
-        _dbSet.Where(entity => entity.Id == id).AnyAsync(cancellationToken);
+    public Task<bool> ExistAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return _dbSet.Where(entity => entity.Id == id).AnyAsync(cancellationToken);
+    }
 
     protected async Task<List<TDto>> ListAsync<TDto>(Func<TEntity, TDto> mapper, Expression<Func<TEntity, bool>>? whereExp = null, CancellationToken cancellationToken = default) where TDto : class
     {
@@ -113,12 +117,25 @@ public abstract class ManagerBase<TDbContext, [DynamicallyAccessedMembers(Dynami
             : query.ExecuteDeleteAsync(cancellationToken: cancellationToken);
     }
 
-    protected async Task<T> ExecuteInTransactionAsync<T>(Func<Task<T>> operation, CancellationToken cancellationToken = default) =>
+    protected async Task<T> ExecuteInTransactionAsync<T>(Func<Task<T>> operation, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.TransactionAsync(_ => operation(), cancellationToken);
+    }
+
+    protected async Task ExecuteInTransactionAsync(Func<Task> operation, CancellationToken cancellationToken = default)
+    {
         await _dbContext.TransactionAsync(_ => operation(), cancellationToken);
-    protected async Task ExecuteInTransactionAsync(Func<Task> operation, CancellationToken cancellationToken = default) =>
-        await _dbContext.TransactionAsync(_ => operation(), cancellationToken);
-    protected void ResetQuery() => Queryable = IgnoreQueryFilter ? _dbContext.SetWithoutFilters<TEntity>("SoftDelete") : _dbSet;
+    }
+
+    protected void ResetQuery()
+    {
+        Queryable = IgnoreQueryFilter ? _dbContext.SetWithoutFilters<TEntity>("SoftDelete") : _dbSet;
+    }
+
     public abstract Task<bool> HasPermissionAsync(Guid id);
-    public void Dispose() => _dbContext.Dispose();
+    public void Dispose()
+    {
+        _dbContext.Dispose();
+    }
 }
 

@@ -117,21 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="LockAccountForManyTimes" xml:space="preserve">
-    <value>密码错误次数过多，账号已锁定</value>
-  </data>
-  <data name="InvalidVerifyCode" xml:space="preserve">
-    <value>验证码错误</value>
-  </data>
-  <data name="VerifyCodeExpired" xml:space="preserve">
-    <value>验证码已过期</value>
-  </data>
-  <data name="PasswordExpired" xml:space="preserve">
-    <value>密码已过期，请修改密码</value>
-  </data>
-  <data name="InvalidUserOrPassword" xml:space="preserve">
-    <value>用户名或密码错误</value>
-  </data>
   <data name="AddFailed" xml:space="preserve">
     <value>添加失败</value>
   </data>
@@ -144,14 +129,8 @@
   <data name="en-US" xml:space="preserve">
     <value>英语</value>
   </data>
-  <data name="ExistUserName" xml:space="preserve">
+  <data name="System_ExistUserName" xml:space="preserve">
     <value>用户名已存在</value>
-  </data>
-  <data name="NotFoundResource" xml:space="preserve">
-    <value>未找到的资源</value>
-  </data>
-  <data name="NotFoundUser" xml:space="preserve">
-    <value>未找到该用户</value>
   </data>
   <data name="OnlyClient" xml:space="preserve">
     <value>客户端唯一</value>
@@ -159,64 +138,33 @@
   <data name="zh-CN" xml:space="preserve">
     <value>简体中文</value>
   </data>
-  <data name="UserNotFound" xml:space="preserve">
-    <value>用户不存在</value>
-  </data>
-  <data name="RoleNotFound" xml:space="preserve">
-    <value>角色不存在</value>
-  </data>
-  <data name="InsufficientPermissions" xml:space="preserve">
-    <value>权限不足</value>
-  </data>
-  <data name="PasswordComplexityNotMet" xml:space="preserve">
-    <value>密码复杂度不符合要求</value>
-  </data>
   <data name="EntityNotFound" xml:space="preserve">
     <value>要删除的实体不存在</value>
   </data>
-  <data name="MenuUpdateFailed" xml:space="preserve">
+  <data name="System_MenuUpdateFailed" xml:space="preserve">
     <value>菜单更新失败</value>
   </data>
-  <data name="PermissionGroupUpdateFailed" xml:space="preserve">
+  <data name="System_PermissionGroupUpdateFailed" xml:space="preserve">
     <value>权限组更新失败</value>
   </data>
-  <data name="VerifyCodeAlreadySent" xml:space="preserve">
-    <value>VerifyCode already sent</value>
-    <comment>验证码已发送</comment>
-  </data>
-  <data name="UserNotExists" xml:space="preserve">
-    <value>不存在该用户</value>
-  </data>
-  <data name="PasswordInvalid" xml:space="preserve">
-    <value>密码错误</value>
-  </data>
-  <data name="PasswordComplexitySimple" xml:space="preserve">
+  <data name="System_PasswordComplexitySimple" xml:space="preserve">
     <value>密码长度6-60位</value>
   </data>
-  <data name="PasswordComplexityNormal" xml:space="preserve">
+  <data name="System_PasswordComplexityNormal" xml:space="preserve">
     <value>密码长度8-60位，必须包含大小写字母和数字</value>
   </data>
-  <data name="PasswordComplexityStrict" xml:space="preserve">
+  <data name="System_PasswordComplexityStrict" xml:space="preserve">
     <value>密码长度8位以上，必须包含大小写字母、数字和特殊字符</value>
   </data>
-  <data name="PasswordComplexityDefault" xml:space="preserve">
+  <data name="System_PasswordComplexityDefault" xml:space="preserve">
     <value>密码长度6-16位</value>
   </data>
-  <data name="LoginAction" xml:space="preserve">
-    <value>登录</value>
-  </data>
-  <data name="LoginSuccess" xml:space="preserve">
-    <value>登录成功</value>
-  </data>
-  <data name="LoginFailed" xml:space="preserve">
+  <data name="System_LoginFailed" xml:space="preserve">
     <value>登录失败</value>
   </data>
   <data name="AlreadyUpdated" xml:space="preserve">
     <value>Data changed, please refresh and retry!</value>
     <comment>数据已发生变化，请刷新后重试</comment>
-  </data>
-  <data name="NoPermission" xml:space="preserve">
-    <value>没有操作权限</value>
   </data>
   <data name="TokenExpired" xml:space="preserve">
     <value>令牌已过期</value>
@@ -224,19 +172,199 @@
   <data name="InvalidToken" xml:space="preserve">
     <value>无效的令牌</value>
   </data>
-  <data name="OrganizationParentCycle" xml:space="preserve">
+  <data name="System_UserNotFound" xml:space="preserve">
+    <value>用户不存在</value>
+  </data>
+  <data name="System_VerifyCodeAlreadySent" xml:space="preserve">
+    <value>VerifyCode already sent</value>
+    <comment>验证码已发送</comment>
+  </data>
+  <data name="System_NotFoundUser" xml:space="preserve">
+    <value>未找到该用户</value>
+  </data>
+  <data name="System_InvalidUserOrPassword" xml:space="preserve">
+    <value>用户名或密码错误</value>
+  </data>
+  <data name="System_NotFoundResource" xml:space="preserve">
+    <value>未找到的资源</value>
+  </data>
+  <data name="System_LockAccountForManyTimes" xml:space="preserve">
+    <value>密码错误次数过多，账号已锁定</value>
+  </data>
+  <data name="System_InvalidVerifyCode" xml:space="preserve">
+    <value>验证码错误</value>
+  </data>
+  <data name="System_VerifyCodeExpired" xml:space="preserve">
+    <value>验证码已过期</value>
+  </data>
+  <data name="System_PasswordExpired" xml:space="preserve">
+    <value>密码已过期，请修改密码</value>
+  </data>
+  <data name="System_PasswordInvalid" xml:space="preserve">
+    <value>密码错误</value>
+  </data>
+  <data name="System_UserNotExists" xml:space="preserve">
+    <value>不存在该用户</value>
+  </data>
+  <data name="System_LoginAction" xml:space="preserve">
+    <value>登录</value>
+  </data>
+  <data name="System_LoginSuccess" xml:space="preserve">
+    <value>登录成功</value>
+  </data>
+  <data name="System_InsufficientPermissions" xml:space="preserve">
+    <value>权限不足</value>
+  </data>
+  <data name="System_PasswordComplexityNotMet" xml:space="preserve">
+    <value>密码复杂度不符合要求</value>
+  </data>
+  <data name="System_RoleNotFound" xml:space="preserve">
+    <value>角色不存在</value>
+  </data>
+  <data name="System_NoPermission" xml:space="preserve">
+    <value>没有操作权限</value>
+  </data>
+  <data name="System_OrganizationParentCycle" xml:space="preserve">
     <value>组织不能移动到自身或其子组织下</value>
   </data>
-  <data name="OrganizationHasChildren" xml:space="preserve">
+  <data name="System_OrganizationHasChildren" xml:space="preserve">
     <value>请先删除子组织，再删除当前组织</value>
   </data>
-  <data name="OrganizationHasUsers" xml:space="preserve">
+  <data name="System_OrganizationHasUsers" xml:space="preserve">
     <value>请先移除当前组织中的用户，再删除组织</value>
   </data>
-  <data name="OrganizationNameExists" xml:space="preserve">
+  <data name="System_OrganizationNameExists" xml:space="preserve">
     <value>当前层级已存在同名组织</value>
   </data>
-  <data name="OrganizationNameRequired" xml:space="preserve">
+  <data name="System_OrganizationNameRequired" xml:space="preserve">
     <value>组织名称不能为空</value>
   </data>
+  <data name="System_InvalidDataScopeType" xml:space="preserve"><value>数据权限范围类型无效。</value></data>
+  <data name="System_DataScopeGroupUsersNotFound" xml:space="preserve"><value>一个或多个用户不存在。</value></data>
+  <data name="System_DataScopeGroupDeleteBlocked" xml:space="preserve"><value>删除数据权限组前，请先移除其中的数据权限范围和用户。</value></data>
+  <data name="Resource_UserResourceAccessDenied" xml:space="preserve"><value>用户资源不存在或无权访问</value></data>
+  <data name="Resource_DefinitionNotFound" xml:space="preserve"><value>资源定义不存在</value></data>
+  <data name="Resource_ApprovedUserResourceCannotUpdate" xml:space="preserve"><value>审核通过的用户资源不能修改</value></data>
+  <data name="Resource_ApprovedUserResourceCannotDelete" xml:space="preserve"><value>审核通过的用户资源不能删除</value></data>
+  <data name="Resource_PublicationRequestNotFound" xml:space="preserve"><value>公开申请不存在</value></data>
+  <data name="Resource_PublicationRequestUnavailable" xml:space="preserve"><value>公开申请不存在或已审核</value></data>
+  <data name="Resource_UserResourceNotFound" xml:space="preserve"><value>用户资源不存在</value></data>
+  <data name="Resource_UserResourceStatusInvalid" xml:space="preserve"><value>用户资源状态无效</value></data>
+  <data name="Resource_UserResourceReviewDenied" xml:space="preserve"><value>无审核用户资源权限</value></data>
+  <data name="Resource_FavoriteNotFound" xml:space="preserve"><value>收藏记录不存在</value></data>
+  <data name="Resource_AccessDenied" xml:space="preserve"><value>资源不存在或无权访问</value></data>
+  <data name="Resource_FavoriteDenied" xml:space="preserve"><value>资源不存在或无权收藏</value></data>
+  <data name="Resource_AlreadyFavorited" xml:space="preserve"><value>资源已收藏</value></data>
+  <data name="Resource_EnvironmentNotFound" xml:space="preserve"><value>环境不存在</value></data>
+  <data name="Resource_CategoryNotFound" xml:space="preserve"><value>分类不存在</value></data>
+  <data name="Resource_NotFound" xml:space="preserve"><value>资源不存在</value></data>
+  <data name="Resource_EnvironmentOrCategoryNotFound" xml:space="preserve"><value>环境或分类不存在</value></data>
+  <data name="Resource_GroupCategoryMismatch" xml:space="preserve"><value>资源分组不属于所选分类</value></data>
+  <data name="Resource_PropertyDuplicateOrUnknown" xml:space="preserve"><value>资源属性包含重复或未知字段</value></data>
+  <data name="Resource_PropertyRequired" xml:space="preserve"><value>属性 {0} 为必填项</value></data>
+  <data name="Resource_PropertyTooLong" xml:space="preserve"><value>属性 {0} 超过最大长度</value></data>
+  <data name="Resource_PropertyValueInvalid" xml:space="preserve"><value>属性 {0} 的值格式无效</value></data>
+  <data name="Resource_ManagementDenied" xml:space="preserve"><value>无管理资源权限</value></data>
+  <data name="Resource_PropertyNotFound" xml:space="preserve"><value>资源属性不存在</value></data>
+  <data name="Resource_PropertyInUse" xml:space="preserve"><value>资源属性正在被使用，不能删除</value></data>
+  <data name="Resource_EnvironmentInUse" xml:space="preserve"><value>环境已被资源引用，不能删除</value></data>
+  <data name="Resource_CategoryCodeExists" xml:space="preserve"><value>分类编码已存在</value></data>
+  <data name="Resource_CategoryInUse" xml:space="preserve"><value>分类已被资源引用，不能删除</value></data>
+  <data name="Resource_GroupNotFound" xml:space="preserve"><value>分组不存在</value></data>
+  <data name="Resource_GroupInUse" xml:space="preserve"><value>分组已被资源引用，不能删除</value></data>
+  <data name="Resource_TagNotFound" xml:space="preserve"><value>标签不存在</value></data>
+  <data name="Resource_DefinitionPropertyInUse" xml:space="preserve"><value>定义属性已被资源值引用，不能移除</value></data>
+  <data name="Resource_DefinitionInUse" xml:space="preserve"><value>资源定义已被资源引用，不能删除</value></data>
+  <data name="Resource_DefinitionPropertyDuplicate" xml:space="preserve"><value>资源定义属性不能重复</value></data>
+  <data name="Resource_PropertyUnavailable" xml:space="preserve"><value>资源属性不存在或不属于当前租户</value></data>
+  <data name="Resource_SharedPropertyCannotUpdate" xml:space="preserve"><value>已复用的资源属性不能在资源定义中修改</value></data>
+  <data name="Resource_PropertyNameConflict" xml:space="preserve"><value>同名资源属性已存在，请选择已有属性或先修改属性定义</value></data>
+  <data name="Resource_PropertyNameExists" xml:space="preserve"><value>资源属性名称已存在</value></data>
+  <data name="Resource_PropertyInvalid" xml:space="preserve"><value>资源属性无效</value></data>
+  <data name="Resource_NameInvalid" xml:space="preserve"><value>资源名称只能包含中文、字母、数字、空格、下划线或连字符</value></data>
+  <data name="CMS_ArticleViewDenied" xml:space="preserve">
+    <value>无权查看文章</value>
+  </data>
+  <data name="CMS_ArticleEditDenied" xml:space="preserve">
+    <value>无权维护文章</value>
+  </data>
+  <data name="CMS_ArticleNotFound" xml:space="preserve">
+    <value>文章不存在</value>
+  </data>
+  <data name="CMS_ArticleCategoryNotFound" xml:space="preserve">
+    <value>文章分类不存在</value>
+  </data>
+  <data name="CMS_NoPermission" xml:space="preserve">
+    <value>没有操作权限</value>
+  </data>
+  <data name="CMS_ArticleCategoryParentNotFound" xml:space="preserve">
+    <value>父目录不存在</value>
+  </data>
+  <data name="CMS_ArticleImageRequired" xml:space="preserve">
+    <value>文章图片不能为空</value>
+  </data>
+  <data name="CMS_ArticleImageTooLarge" xml:space="preserve">
+    <value>文章图片不能超过 10 MB</value>
+  </data>
+  <data name="CMS_ArticleImageFormatUnsupported" xml:space="preserve">
+    <value>文章图片格式不支持</value>
+  </data>
+  <data name="CMS_ArticleImageInvalid" xml:space="preserve">
+    <value>文章图片内容无效</value>
+  </data>
+  <data name="Audit_NotFoundResource" xml:space="preserve">
+    <value>未找到的资源</value>
+  </data>
+  <data name="Audit_Forbidden" xml:space="preserve"><value>无权限。</value></data>
+  <data name="Audit_TaskNotFound" xml:space="preserve"><value>未找到审核任务。</value></data>
+  <data name="Audit_TaskHandled" xml:space="preserve"><value>审核任务已处理。</value></data>
+  <data name="Audit_RecordNotFound" xml:space="preserve"><value>未找到审核记录。</value></data>
+  <data name="Audit_RecordClosed" xml:space="preserve"><value>审核记录已结束。</value></data>
+  <data name="Audit_StepNotFound" xml:space="preserve"><value>未找到审核步骤。</value></data>
+  <data name="Audit_SubmissionFieldsRequired" xml:space="preserve"><value>审核业务参数不完整。</value></data>
+  <data name="Audit_SubmissionFieldsTooLong" xml:space="preserve"><value>审核业务参数长度超出限制。</value></data>
+  <data name="Audit_SubmissionExists" xml:space="preserve"><value>已提交申请。</value></data>
+  <data name="Audit_EnabledFlowNotFound" xml:space="preserve"><value>当前业务场景没有启用的审核流程。</value></data>
+  <data name="Audit_AuditorNotFound" xml:space="preserve"><value>审核人不存在。</value></data>
+  <data name="Audit_StepInvalid" xml:space="preserve"><value>审核步骤配置无效。</value></data>
+  <data name="Audit_FlowKeyExists" xml:space="preserve"><value>流程标识已存在。</value></data>
+  <data name="Audit_FlowNotFound" xml:space="preserve"><value>未找到流程。</value></data>
+  <data name="Audit_SceneFlowConflict" xml:space="preserve"><value>同一场景只能启用一个审核流程。</value></data>
+  <data name="Audit_FlowFieldsRequired" xml:space="preserve"><value>流程标识、场景编码和流程名称不能为空。</value></data>
+  <data name="Audit_FlowFieldsTooLong" xml:space="preserve"><value>流程字段长度超出限制。</value></data>
+  <data name="Audit_FlowStepRequired" xml:space="preserve"><value>流程至少需要一个步骤。</value></data>
+  <data name="Audit_AuditorTenantMismatch" xml:space="preserve"><value>审核人必须属于当前租户。</value></data>
+  <data name="Notification_GitLabEventTypeUnsupported" xml:space="preserve"><value>不支持的GitLab事件类型</value></data>
+  <data name="Notification_GitLabProjectInvalid" xml:space="preserve"><value>GitLab项目字段无效</value></data>
+  <data name="Notification_PipelineInvalid" xml:space="preserve"><value>流水线字段无效</value></data>
+  <data name="Notification_PushReferenceInvalid" xml:space="preserve"><value>推送引用字段无效</value></data>
+  <data name="Notification_MergeRequestInvalid" xml:space="preserve"><value>合并请求字段无效</value></data>
+  <data name="Notification_EventTitleInvalid" xml:space="preserve"><value>事件标题无效</value></data>
+  <data name="Notification_EventContentInvalid" xml:space="preserve"><value>通知内容无效</value></data>
+  <data name="Notification_WebhookRouteInvalid" xml:space="preserve"><value>Webhook路由无效</value></data>
+  <data name="Notification_SourceDisabledOrNotFound" xml:space="preserve"><value>来源不存在或已禁用</value></data>
+  <data name="Notification_WebhookAuthenticationFailed" xml:space="preserve"><value>Webhook鉴权失败</value></data>
+  <data name="Notification_NotFound" xml:space="preserve"><value>通知不存在</value></data>
+  <data name="Notification_PublishedCannotUpdate" xml:space="preserve"><value>已发布的通知不能修改</value></data>
+  <data name="Notification_AlreadyPublishedOrDeleted" xml:space="preserve"><value>通知已发布或已删除</value></data>
+  <data name="Notification_TargetUsersChanged" xml:space="preserve"><value>通知的目标用户已修改，请重试</value></data>
+  <data name="Notification_RecipientNotFound" xml:space="preserve"><value>指定的用户不存在</value></data>
+  <data name="Notification_ExpiredOrNotFound" xml:space="preserve"><value>通知不存在或已过期</value></data>
+  <data name="Notification_NotAssigned" xml:space="preserve"><value>通知不存在或未分配给当前用户</value></data>
+  <data name="Notification_SourceNotFound" xml:space="preserve"><value>来源不存在</value></data>
+  <data name="Notification_SecretRequired" xml:space="preserve"><value>Secret不能为空</value></data>
+  <data name="Notification_SourceReferenced" xml:space="preserve"><value>来源被通知规则引用，请先解除引用</value></data>
+  <data name="Notification_ReceiverNotFound" xml:space="preserve"><value>接收者不存在</value></data>
+  <data name="Notification_ReceiverReferenced" xml:space="preserve"><value>接收者被通知规则引用，请先解除引用</value></data>
+  <data name="Notification_RuleInvalid" xml:space="preserve"><value>通知规则参数无效</value></data>
+  <data name="Notification_EventTypeMismatch" xml:space="preserve"><value>事件类型与来源类型不匹配</value></data>
+  <data name="Notification_ReceiverNotFoundForRule" xml:space="preserve"><value>部分接收者不存在</value></data>
+  <data name="Notification_RuleNotFound" xml:space="preserve"><value>规则不存在</value></data>
+  <data name="Notification_NameInvalid" xml:space="preserve"><value>名称必须为1至100个字符</value></data>
+  <data name="Notification_ContentInvalid" xml:space="preserve"><value>站内通知类型、标题和内容无效</value></data>
+  <data name="Notification_LinkInvalid" xml:space="preserve"><value>链接必须为HTTP(S)绝对地址</value></data>
+  <data name="Notification_ExpiryInvalid" xml:space="preserve"><value>过期时间必须晚于当前时间</value></data>
+  <data name="Notification_SourceInvalid" xml:space="preserve"><value>来源参数无效</value></data>
+  <data name="Notification_ReceiverInvalid" xml:space="preserve"><value>接收者参数无效</value></data>
+  <data name="Notification_BodyTemplateInvalid" xml:space="preserve"><value>请求体模板必须是合法JSON</value></data>
 </root>

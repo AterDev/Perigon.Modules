@@ -24,4 +24,28 @@ public class ResourceValueDetailDto
     /// 属性值。
     /// </summary>
     public required string Value { get; set; }
+
+    /// <summary>从用户资源属性值创建详情。</summary>
+    public static ResourceValueDetailDto FromEntity(UserResValue value)
+    {
+        return new ResourceValueDetailDto
+        {
+            DefinitionPropertyId = value.DefinitionPropertyId,
+            Name = value.PropertyNameSnapshot,
+            ValueType = value.ValueTypeSnapshot,
+            Value = value.Value,
+        };
+    }
+
+    /// <summary>从资源属性值创建详情。</summary>
+    public static ResourceValueDetailDto FromEntity(ResValue value)
+    {
+        return new ResourceValueDetailDto
+        {
+            DefinitionPropertyId = value.DefinitionPropertyId,
+            Name = value.PropertyNameSnapshot,
+            ValueType = value.ValueTypeSnapshot,
+            Value = value.Value,
+        };
+    }
 }

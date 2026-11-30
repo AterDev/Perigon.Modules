@@ -13,7 +13,7 @@
       mat-icon-button
       matSuffix
       type="button"
-      [attr.aria-label]="i18nKeys.common.clear | translate"
+      [attr.aria-label]="i18nKeys.resource.common.clear | translate"
       (click)="query.set('')"
     >
       <mat-icon>close</mat-icon>
@@ -32,7 +32,7 @@
     <code>{{ currentName }}</code>
     } @else {
     <span class="text-body-secondary"
-      >{{ i18nKeys.common.none | translate }}</span
+      >{{ i18nKeys.resource.common.none | translate }}</span
     >
     }
   </div>
@@ -79,7 +79,7 @@
       </button>
       } @empty {
       <span class="text-body-secondary"
-        >{{ i18nKeys.common.noData | translate }}</span
+        >{{ i18nKeys.resource.common.noData | translate }}</span
       >
       }
     </div>
@@ -87,9 +87,9 @@
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button type="button" (click)="clear()">
-    {{ i18nKeys.common.none | translate }}
+    {{ i18nKeys.resource.common.none | translate }}
   </button>
   <button mat-button mat-dialog-close>
-    {{ i18nKeys.common.cancel | translate }}
+    {{ i18nKeys.resource.common.cancel | translate }}
   </button>
 </mat-dialog-actions>

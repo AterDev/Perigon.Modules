@@ -9,7 +9,7 @@
           <input matInput [(ngModel)]="name" (keyup.enter)="load()" />
         </mat-form-field>
         <button mat-stroked-button (click)="load()">
-          <mat-icon>search</mat-icon>{{ i18nKeys.common.search | translate }}
+          <mat-icon>search</mat-icon>{{ i18nKeys.resource.common.search | translate }}
         </button>
         <span class="flex-grow-1"></span>
         <button mat-flat-button (click)="createDefinition()">
@@ -44,7 +44,7 @@
                 mat-icon-button
                 type="button"
                 (click)="editDefinition(item)"
-                [attr.aria-label]="i18nKeys.common.edit | translate"
+                [attr.aria-label]="i18nKeys.resource.common.edit | translate"
               >
                 <mat-icon class="primary">edit</mat-icon>
               </button>
@@ -52,7 +52,7 @@
                 mat-icon-button
                 type="button"
                 (click)="deleteDefinition(item)"
-                [attr.aria-label]="i18nKeys.common.delete | translate"
+                [attr.aria-label]="i18nKeys.resource.common.delete | translate"
               >
                 <mat-icon class="error">delete</mat-icon>
               </button>
@@ -60,7 +60,7 @@
           </mat-card-content>
         </mat-card>
         } @empty {
-        <p class="empty">{{ i18nKeys.common.noData | translate }}</p>
+        <p class="empty">{{ i18nKeys.resource.common.noData | translate }}</p>
         }
       </div>
     </mat-tab>
@@ -74,7 +74,7 @@
           <input matInput [(ngModel)]="propertyName" (keyup.enter)="load()" />
         </mat-form-field>
         <button mat-stroked-button (click)="load()">
-          <mat-icon>search</mat-icon>{{ i18nKeys.common.search | translate }}
+          <mat-icon>search</mat-icon>{{ i18nKeys.resource.common.search | translate }}
         </button>
         <span class="flex-grow-1"></span>
         <button mat-flat-button (click)="createProperty()">
@@ -106,14 +106,14 @@
               <button
                 mat-icon-button
                 (click)="editProperty(property)"
-                [attr.aria-label]="i18nKeys.common.edit | translate"
+                [attr.aria-label]="i18nKeys.resource.common.edit | translate"
               >
                 <mat-icon class="primary">edit</mat-icon>
               </button>
               <button
                 mat-icon-button
                 (click)="deleteProperty(property)"
-                [attr.aria-label]="i18nKeys.common.delete | translate"
+                [attr.aria-label]="i18nKeys.resource.common.delete | translate"
               >
                 <mat-icon class="error">delete</mat-icon>
               </button>
@@ -121,7 +121,7 @@
           </mat-card-content>
         </mat-card>
         } @empty {
-        <p class="empty">{{ i18nKeys.common.noData | translate }}</p>
+        <p class="empty">{{ i18nKeys.resource.common.noData | translate }}</p>
         }
       </div>
     </mat-tab>

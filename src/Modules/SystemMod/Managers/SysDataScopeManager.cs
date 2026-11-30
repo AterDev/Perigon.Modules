@@ -37,14 +37,7 @@ public class SysDataScopeManager(
         await EnsureGroupExistsAsync(dto.GroupId);
         ValidateScopeType(dto.ScopeType);
 
-        SysDataScope entity = new()
-        {
-            Name = dto.Name,
-            ResourceCode = dto.ResourceCode,
-            TargetIds = dto.TargetIds,
-            ScopeType = dto.ScopeType,
-            GroupId = dto.GroupId
-        };
+        SysDataScope entity = dto.ToEntity();
         entity.Name = dto.Name.Trim();
         entity.ResourceCode = dto.ResourceCode.Trim();
         entity.TargetIds = NormalizeTargetIds(dto.TargetIds, dto.ScopeType);
@@ -55,7 +48,7 @@ public class SysDataScopeManager(
     public async Task<SysDataScope> UpdateAsync(Guid id, SysDataScopeUpdateDto dto)
     {
         SysDataScope current = await _dbSet.Where(scope => scope.Id == id).SingleOrDefaultAsync()
-            ?? throw new BusinessException(Localizer.NotFoundResource, StatusCodes.Status404NotFound);
+            ?? throw new BusinessException(Localizer.System_NotFoundResource, StatusCodes.Status404NotFound);
 
         if (dto.GroupId is Guid groupId)
         {
@@ -103,7 +96,7 @@ public class SysDataScopeManager(
     {
         if (!await HasPermissionAsync(id))
         {
-            throw new BusinessException(Localizer.NoPermission, StatusCodes.Status403Forbidden);
+            throw new BusinessException(Localizer.System_NoPermission, StatusCodes.Status403Forbidden);
         }
 
         return await DeleteOrUpdateAsync([id], false);
@@ -121,7 +114,7 @@ public class SysDataScopeManager(
             .AnyAsync();
         if (!groupExists)
         {
-            throw new BusinessException(Localizer.NotFoundResource, StatusCodes.Status404NotFound);
+            throw new BusinessException(Localizer.System_NotFoundResource, StatusCodes.Status404NotFound);
         }
     }
 
@@ -130,14 +123,21 @@ public class SysDataScopeManager(
         return scopeType == DataScopeType.Include ? targetIds.Distinct().ToList() : [];
     }
 
-    private static SysDataScopeItemDto MapItem(SysDataScope x) => new() { Id = x.Id, Name = x.Name, ResourceCode = x.ResourceCode, TargetIds = x.TargetIds, ScopeType = x.ScopeType, GroupId = x.GroupId };
-    private static SysDataScopeDetailDto MapDetail(SysDataScope x) => new() { Id = x.Id, Name = x.Name, ResourceCode = x.ResourceCode, TargetIds = x.TargetIds, ScopeType = x.ScopeType, GroupId = x.GroupId };
+    private static SysDataScopeItemDto MapItem(SysDataScope x)
+    {
+        return SysDataScopeItemDto.FromEntity(x);
+    }
+
+    private static SysDataScopeDetailDto MapDetail(SysDataScope x)
+    {
+        return SysDataScopeDetailDto.FromEntity(x);
+    }
 
     private static void ValidateScopeType(DataScopeType scopeType)
     {
         if (!Enum.IsDefined(scopeType))
         {
-            throw new BusinessException("Invalid data scope type.", StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.System_InvalidDataScopeType, StatusCodes.Status400BadRequest);
         }
     }
 }

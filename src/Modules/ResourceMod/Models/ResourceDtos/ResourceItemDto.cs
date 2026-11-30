@@ -60,4 +60,28 @@ public class ResourceItemDto
     /// 最后更新时间。
     /// </summary>
     public DateTimeOffset UpdatedTime { get; set; }
+
+    /// <summary>从资源实体及其关联名称创建列表项。</summary>
+    public static ResourceItemDto FromEntity(
+        Resource entity,
+        string environmentName,
+        string categoryName,
+        string? groupName,
+        string definitionName)
+    {
+        return new ResourceItemDto
+        {
+            Id = entity.Id,
+            EnvironmentId = entity.EnvironmentId,
+            EnvironmentName = environmentName,
+            CategoryId = entity.CategoryId,
+            CategoryName = categoryName,
+            GroupId = entity.GroupId,
+            GroupName = groupName,
+            DefinitionId = entity.DefinitionId,
+            DefinitionName = definitionName,
+            TagNames = entity.TagNames.ToList(),
+            UpdatedTime = entity.UpdatedTime
+        };
+    }
 }

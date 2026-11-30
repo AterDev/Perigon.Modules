@@ -1,3 +1,5 @@
+using Entity.SystemMod;
+
 namespace SystemMod.Models.SysMenuDtos;
 
 /// <summary>
@@ -49,4 +51,50 @@ public class SysMenuUpdateDto
     /// 是否显示
     /// </summary>
     public bool? Hidden { get; set; }
+
+    /// <summary>
+    /// 将已提交的字段应用到系统菜单实体。
+    /// </summary>
+    public void ApplyTo(SysMenu entity)
+    {
+        if (Name is not null)
+        {
+            entity.Name = Name;
+        }
+
+        if (Path is not null)
+        {
+            entity.Path = Path;
+        }
+
+        if (Icon is not null)
+        {
+            entity.Icon = Icon;
+        }
+
+        if (IsValid is bool isValid)
+        {
+            entity.IsValid = isValid;
+        }
+
+        if (AccessCode is not null)
+        {
+            entity.AccessCode = AccessCode;
+        }
+
+        if (MenuType is MenuType menuType)
+        {
+            entity.MenuType = menuType;
+        }
+
+        if (Sort is int sort)
+        {
+            entity.Sort = sort;
+        }
+
+        if (Hidden is bool hidden)
+        {
+            entity.Hidden = hidden;
+        }
+    }
 }

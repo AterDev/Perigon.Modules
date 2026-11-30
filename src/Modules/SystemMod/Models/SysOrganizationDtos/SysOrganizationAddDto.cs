@@ -1,3 +1,5 @@
+using Entity.SystemMod;
+
 namespace SystemMod.Models.SysOrganizationDtos;
 
 /// <summary>
@@ -21,4 +23,17 @@ public sealed class SysOrganizationAddDto
     /// 父组织。为空时创建根组织。
     /// </summary>
     public Guid? ParentId { get; set; }
+
+    /// <summary>
+    /// 创建组织实体。
+    /// </summary>
+    public SysOrganization ToEntity()
+    {
+        return new SysOrganization
+        {
+            Name = Name,
+            ExternalId = ExternalId,
+            ParentId = ParentId
+        };
+    }
 }

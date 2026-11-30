@@ -13,12 +13,12 @@
 <mat-spinner diameter="32" />
 } @else if (ruleOptionsError()) {
 <p role="alert">
-  {{ i18nKeys.common.loadFail | translate }}
+  {{ i18nKeys.notification.common.loadFail | translate }}
   <button mat-button (click)="loadRuleOptions()">
-    {{ i18nKeys.common.retry | translate }}
+    {{ i18nKeys.notification.common.retry | translate }}
   </button>
   <button mat-button (click)="cancelEdit()">
-    {{ i18nKeys.common.cancel | translate }}
+    {{ i18nKeys.notification.common.cancel | translate }}
   </button>
 </p>
 } @else {
@@ -32,7 +32,7 @@
       <mat-label>{{ notificationKeys.ruleName | translate }}</mat-label>
       <input matInput formControlName="ruleName" />
       @if (form.controls.ruleName.hasError('required')) {
-      <mat-error>{{ i18nKeys.validation.required | translate }}</mat-error>
+      <mat-error>{{ i18nKeys.notification.validation.required | translate }}</mat-error>
       }
     </mat-form-field>
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -46,7 +46,7 @@
         }
       </mat-select>
       @if (form.controls.sourceId.hasError('required')) {
-      <mat-error>{{ i18nKeys.validation.required | translate }}</mat-error>
+      <mat-error>{{ i18nKeys.notification.validation.required | translate }}</mat-error>
       }
     </mat-form-field>
   </div>
@@ -58,7 +58,7 @@
       }
     </mat-select>
     @if (form.controls.receiverIds.hasError('required')) {
-    <mat-error>{{ i18nKeys.validation.required | translate }}</mat-error>
+    <mat-error>{{ i18nKeys.notification.validation.required | translate }}</mat-error>
     }
   </mat-form-field>
   <div class="form-row">
@@ -70,7 +70,7 @@
         }
       </mat-select>
       @if (form.controls.eventTypes.hasError('required')) {
-      <mat-error>{{ i18nKeys.validation.required | translate }}</mat-error>
+      <mat-error>{{ i18nKeys.notification.validation.required | translate }}</mat-error>
       }
     </mat-form-field>
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -92,10 +92,10 @@
       (click)="cancelEdit()"
       [disabled]="saving()"
     >
-      {{ i18nKeys.common.cancel | translate }}
+      {{ i18nKeys.notification.common.cancel | translate }}
     </button>
     <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
-      {{ i18nKeys.common.save | translate }}
+      {{ i18nKeys.notification.common.save | translate }}
     </button>
   </div>
 </form>
@@ -113,7 +113,7 @@
           <th>{{ notificationKeys.eventTypes | translate }}</th>
           <th>{{ notificationKeys.statuses | translate }}</th>
           <th>{{ notificationKeys.enabled | translate }}</th>
-          <th>{{ i18nKeys.common.actions | translate }}</th>
+          <th>{{ i18nKeys.notification.common.actions | translate }}</th>
         </tr>
       </thead>
       <tbody>
@@ -123,7 +123,7 @@
           <td>{{ item.eventTypes.join(", ") }}</td>
           <td>{{ item.statuses.join(", ") }}</td>
           <td>
-            {{ (item.enabled ? i18nKeys.common.yes : i18nKeys.common.no) |
+            {{ (item.enabled ? i18nKeys.notification.common.yes : i18nKeys.notification.common.no) |
             translate }}
           </td>
           <td>
@@ -131,7 +131,7 @@
               mat-icon-button
               (click)="editRule(item)"
               [disabled]="saving()"
-              [attr.aria-label]="i18nKeys.common.edit | translate"
+              [attr.aria-label]="i18nKeys.notification.common.edit | translate"
             >
               <mat-icon>edit</mat-icon>
             </button>
@@ -139,7 +139,7 @@
               mat-icon-button
               (click)="remove(item)"
               [disabled]="saving()"
-              [attr.aria-label]="i18nKeys.common.delete | translate"
+              [attr.aria-label]="i18nKeys.notification.common.delete | translate"
             >
               <mat-icon class="error">delete</mat-icon>
             </button>

@@ -1,3 +1,5 @@
+using Entity.NotificationMod;
+
 namespace NotificationMod.Models.WebhookDtos;
 
 public sealed class NormalizedEventDto
@@ -20,4 +22,32 @@ public sealed class NormalizedEventDto
     public DateTimeOffset? FinishedAt { get; set; }
     public double? Duration { get; set; }
     public string Url { get; set; } = string.Empty;
+
+    /// <summary>从标准化 Webhook 事件创建通知事件实体。</summary>
+    public NotificationEvent ToEntity(Guid sourceId)
+    {
+        return new NotificationEvent
+        {
+            SourceId = sourceId,
+            EventKey = EventKey,
+            EventType = EventType,
+            ProjectId = ProjectId,
+            ObjectId = ObjectId,
+            ProjectName = ProjectName,
+            Namespace = Namespace,
+            ActorName = ActorName,
+            Title = Title,
+            Content = Content,
+            Status = Status,
+            Action = Action,
+            Ref = Ref,
+            Tag = Tag,
+            Sha = Sha,
+            OccurredAt = OccurredAt,
+            FinishedAt = FinishedAt,
+            Duration = Duration,
+            Url = Url,
+            ProcessingStatus = "processing"
+        };
+    }
 }

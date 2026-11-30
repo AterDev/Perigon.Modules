@@ -1,3 +1,5 @@
+using Entity.ResourceMod;
+
 namespace ResourceMod.Models.UserFavoriteResourceDtos;
 
 /// <summary>
@@ -8,10 +10,25 @@ public class UserFavoriteResourceCreatedDto
     /// <summary>
     /// 收藏记录 ID。
     /// </summary>
-    public Guid Id { get; set; }
+    public Guid Id
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 被收藏的常规资源 ID。
     /// </summary>
-    public Guid ResourceId { get; set; }
+    public Guid ResourceId
+    {
+        get; set;
+    }
+
+    public static UserFavoriteResourceCreatedDto FromEntity(UserFavoriteResource entity)
+    {
+        return new UserFavoriteResourceCreatedDto
+        {
+            Id = entity.Id,
+            ResourceId = entity.ResourceId,
+        };
+    }
 }

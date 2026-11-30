@@ -12,4 +12,22 @@ public class AuditTaskItemDto
     public string BizId { get; set; } = string.Empty;
     public string? Comment { get; set; }
     public DateTimeOffset? ActedTime { get; set; }
+
+    public static AuditTaskItemDto FromEntity(AuditTask entity, AuditRecord record, AuditRecordDetail detail)
+    {
+        return new AuditTaskItemDto
+        {
+            Id = entity.Id,
+            AuditRecordId = record.Id,
+            AuditRecordDetailId = detail.Id,
+            AssigneeUserId = entity.AssigneeUserId,
+            AssigneeNameSnapshot = entity.AssigneeNameSnapshot,
+            Status = entity.Status,
+            StepNo = detail.StepNoSnapshot,
+            StepName = detail.StepNameSnapshot,
+            BizId = record.BizId,
+            Comment = entity.Comment,
+            ActedTime = entity.ActedTime
+        };
+    }
 }

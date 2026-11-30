@@ -19,6 +19,7 @@ public sealed class NotificationWebhookEndpoints : RestEndpointBase
             .WithMetadata(new RequestSizeLimitMetadata(1024 * 1024));
     }
 
+    /// <summary>接收并处理业务通知 Webhook。</summary>
     public static async Task<Results<Ok<WebhookResultDto>, JsonHttpResult<WebhookResultDto>, StatusCodeHttpResult>> ReceiveAsync(
         Guid sourceId,
         JsonElement payload,

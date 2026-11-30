@@ -117,21 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="LockAccountForManyTimes" xml:space="preserve">
-    <value>Too many password attempts, account locked</value>
-  </data>
-  <data name="InvalidVerifyCode" xml:space="preserve">
-    <value>Invalid verification code</value>
-  </data>
-  <data name="VerifyCodeExpired" xml:space="preserve">
-    <value>Verification code expired</value>
-  </data>
-  <data name="PasswordExpired" xml:space="preserve">
-    <value>Password expired, please change your password</value>
-  </data>
-  <data name="InvalidUserOrPassword" xml:space="preserve">
-    <value>Invalid username or password</value>
-  </data>
   <data name="AddFailed" xml:space="preserve">
     <value>Add Failed</value>
   </data>
@@ -144,14 +129,8 @@
   <data name="en-US" xml:space="preserve">
     <value>en-US</value>
   </data>
-  <data name="ExistUserName" xml:space="preserve">
+  <data name="System_ExistUserName" xml:space="preserve">
     <value>Exist UserName</value>
-  </data>
-  <data name="NotFoundResource" xml:space="preserve">
-    <value>Not Found Resource</value>
-  </data>
-  <data name="NotFoundUser" xml:space="preserve">
-    <value>Not Found User</value>
   </data>
   <data name="OnlyClient" xml:space="preserve">
     <value>客户端唯一</value>
@@ -159,64 +138,33 @@
   <data name="zh-CN" xml:space="preserve">
     <value>zh-CN</value>
   </data>
-  <data name="UserNotFound" xml:space="preserve">
-    <value>User not found</value>
-  </data>
-  <data name="RoleNotFound" xml:space="preserve">
-    <value>Role not found</value>
-  </data>
-  <data name="InsufficientPermissions" xml:space="preserve">
-    <value>Insufficient permissions</value>
-  </data>
-  <data name="PasswordComplexityNotMet" xml:space="preserve">
-    <value>Password complexity requirements not met</value>
-  </data>
   <data name="EntityNotFound" xml:space="preserve">
     <value>Entity to delete not found</value>
   </data>
-  <data name="MenuUpdateFailed" xml:space="preserve">
+  <data name="System_MenuUpdateFailed" xml:space="preserve">
     <value>Menu update failed</value>
   </data>
-  <data name="PermissionGroupUpdateFailed" xml:space="preserve">
+  <data name="System_PermissionGroupUpdateFailed" xml:space="preserve">
     <value>Permission group update failed</value>
   </data>
-  <data name="VerifyCodeAlreadySent" xml:space="preserve">
-    <value>VerifyCode already sent</value>
-    <comment>验证码已发送</comment>
-  </data>
-  <data name="UserNotExists" xml:space="preserve">
-    <value>User does not exist</value>
-  </data>
-  <data name="PasswordInvalid" xml:space="preserve">
-    <value>Invalid password</value>
-  </data>
-  <data name="PasswordComplexitySimple" xml:space="preserve">
+  <data name="System_PasswordComplexitySimple" xml:space="preserve">
     <value>Password length 6-60 characters</value>
   </data>
-  <data name="PasswordComplexityNormal" xml:space="preserve">
+  <data name="System_PasswordComplexityNormal" xml:space="preserve">
     <value>Password length 8-60 characters, must contain uppercase and lowercase letters and numbers</value>
   </data>
-  <data name="PasswordComplexityStrict" xml:space="preserve">
+  <data name="System_PasswordComplexityStrict" xml:space="preserve">
     <value>Password length 8+ characters, must contain uppercase and lowercase letters, numbers and special characters</value>
   </data>
-  <data name="PasswordComplexityDefault" xml:space="preserve">
+  <data name="System_PasswordComplexityDefault" xml:space="preserve">
     <value>Password length 6-16 characters</value>
   </data>
-  <data name="LoginAction" xml:space="preserve">
-    <value>Login</value>
-  </data>
-  <data name="LoginSuccess" xml:space="preserve">
-    <value>Login successful</value>
-  </data>
-  <data name="LoginFailed" xml:space="preserve">
+  <data name="System_LoginFailed" xml:space="preserve">
     <value>Login failed</value>
   </data>
   <data name="AlreadyUpdated" xml:space="preserve">
     <value>Data changed, please refresh and retry!</value>
     <comment>数据已发生变化，请刷新后重试</comment>
-  </data>
-  <data name="NoPermission" xml:space="preserve">
-    <value>No permission to operate</value>
   </data>
   <data name="TokenExpired" xml:space="preserve">
     <value>Token has expired</value>
@@ -224,19 +172,199 @@
   <data name="InvalidToken" xml:space="preserve">
     <value>Token is Invalid</value>
   </data>
-  <data name="OrganizationParentCycle" xml:space="preserve">
+  <data name="System_UserNotFound" xml:space="preserve">
+    <value>User not found</value>
+  </data>
+  <data name="System_VerifyCodeAlreadySent" xml:space="preserve">
+    <value>VerifyCode already sent</value>
+    <comment>验证码已发送</comment>
+  </data>
+  <data name="System_NotFoundUser" xml:space="preserve">
+    <value>Not Found User</value>
+  </data>
+  <data name="System_InvalidUserOrPassword" xml:space="preserve">
+    <value>Invalid username or password</value>
+  </data>
+  <data name="System_NotFoundResource" xml:space="preserve">
+    <value>Not Found Resource</value>
+  </data>
+  <data name="System_LockAccountForManyTimes" xml:space="preserve">
+    <value>Too many password attempts, account locked</value>
+  </data>
+  <data name="System_InvalidVerifyCode" xml:space="preserve">
+    <value>Invalid verification code</value>
+  </data>
+  <data name="System_VerifyCodeExpired" xml:space="preserve">
+    <value>Verification code expired</value>
+  </data>
+  <data name="System_PasswordExpired" xml:space="preserve">
+    <value>Password expired, please change your password</value>
+  </data>
+  <data name="System_PasswordInvalid" xml:space="preserve">
+    <value>Invalid password</value>
+  </data>
+  <data name="System_UserNotExists" xml:space="preserve">
+    <value>User does not exist</value>
+  </data>
+  <data name="System_LoginAction" xml:space="preserve">
+    <value>Login</value>
+  </data>
+  <data name="System_LoginSuccess" xml:space="preserve">
+    <value>Login successful</value>
+  </data>
+  <data name="System_InsufficientPermissions" xml:space="preserve">
+    <value>Insufficient permissions</value>
+  </data>
+  <data name="System_PasswordComplexityNotMet" xml:space="preserve">
+    <value>Password complexity requirements not met</value>
+  </data>
+  <data name="System_RoleNotFound" xml:space="preserve">
+    <value>Role not found</value>
+  </data>
+  <data name="System_NoPermission" xml:space="preserve">
+    <value>No permission to operate</value>
+  </data>
+  <data name="System_OrganizationParentCycle" xml:space="preserve">
     <value>An organization cannot be moved below itself or its descendants</value>
   </data>
-  <data name="OrganizationHasChildren" xml:space="preserve">
+  <data name="System_OrganizationHasChildren" xml:space="preserve">
     <value>Delete child organizations before deleting this organization</value>
   </data>
-  <data name="OrganizationHasUsers" xml:space="preserve">
+  <data name="System_OrganizationHasUsers" xml:space="preserve">
     <value>Remove assigned users before deleting this organization</value>
   </data>
-  <data name="OrganizationNameExists" xml:space="preserve">
+  <data name="System_OrganizationNameExists" xml:space="preserve">
     <value>An organization with the same name already exists at this level</value>
   </data>
-  <data name="OrganizationNameRequired" xml:space="preserve">
+  <data name="System_OrganizationNameRequired" xml:space="preserve">
     <value>Organization name is required</value>
   </data>
+  <data name="System_InvalidDataScopeType" xml:space="preserve"><value>Invalid data scope type.</value></data>
+  <data name="System_DataScopeGroupUsersNotFound" xml:space="preserve"><value>One or more users do not exist.</value></data>
+  <data name="System_DataScopeGroupDeleteBlocked" xml:space="preserve"><value>Remove the group&apos;s data scopes and users before deleting it.</value></data>
+  <data name="Resource_UserResourceAccessDenied" xml:space="preserve"><value>The user resource does not exist or access is denied.</value></data>
+  <data name="Resource_DefinitionNotFound" xml:space="preserve"><value>Resource definition not found.</value></data>
+  <data name="Resource_ApprovedUserResourceCannotUpdate" xml:space="preserve"><value>An approved user resource cannot be modified.</value></data>
+  <data name="Resource_ApprovedUserResourceCannotDelete" xml:space="preserve"><value>An approved user resource cannot be deleted.</value></data>
+  <data name="Resource_PublicationRequestNotFound" xml:space="preserve"><value>Publication request not found.</value></data>
+  <data name="Resource_PublicationRequestUnavailable" xml:space="preserve"><value>The publication request does not exist or has already been reviewed.</value></data>
+  <data name="Resource_UserResourceNotFound" xml:space="preserve"><value>User resource not found.</value></data>
+  <data name="Resource_UserResourceStatusInvalid" xml:space="preserve"><value>Invalid user resource status.</value></data>
+  <data name="Resource_UserResourceReviewDenied" xml:space="preserve"><value>You cannot review user resources.</value></data>
+  <data name="Resource_FavoriteNotFound" xml:space="preserve"><value>Favorite not found.</value></data>
+  <data name="Resource_AccessDenied" xml:space="preserve"><value>The resource does not exist or access is denied.</value></data>
+  <data name="Resource_FavoriteDenied" xml:space="preserve"><value>The resource does not exist or cannot be favorited.</value></data>
+  <data name="Resource_AlreadyFavorited" xml:space="preserve"><value>The resource is already favorited.</value></data>
+  <data name="Resource_EnvironmentNotFound" xml:space="preserve"><value>Environment not found.</value></data>
+  <data name="Resource_CategoryNotFound" xml:space="preserve"><value>Category not found.</value></data>
+  <data name="Resource_NotFound" xml:space="preserve"><value>Resource not found.</value></data>
+  <data name="Resource_EnvironmentOrCategoryNotFound" xml:space="preserve"><value>Environment or category not found.</value></data>
+  <data name="Resource_GroupCategoryMismatch" xml:space="preserve"><value>The group does not belong to the selected category.</value></data>
+  <data name="Resource_PropertyDuplicateOrUnknown" xml:space="preserve"><value>Resource properties contain duplicate or unknown fields.</value></data>
+  <data name="Resource_PropertyRequired" xml:space="preserve"><value>Property {0} is required.</value></data>
+  <data name="Resource_PropertyTooLong" xml:space="preserve"><value>Property {0} exceeds the maximum length.</value></data>
+  <data name="Resource_PropertyValueInvalid" xml:space="preserve"><value>Property {0} has an invalid value format.</value></data>
+  <data name="Resource_ManagementDenied" xml:space="preserve"><value>You cannot manage resources.</value></data>
+  <data name="Resource_PropertyNotFound" xml:space="preserve"><value>Resource property not found.</value></data>
+  <data name="Resource_PropertyInUse" xml:space="preserve"><value>The resource property is in use and cannot be deleted.</value></data>
+  <data name="Resource_EnvironmentInUse" xml:space="preserve"><value>The environment is referenced by resources and cannot be deleted.</value></data>
+  <data name="Resource_CategoryCodeExists" xml:space="preserve"><value>The category code already exists.</value></data>
+  <data name="Resource_CategoryInUse" xml:space="preserve"><value>The category is referenced by resources and cannot be deleted.</value></data>
+  <data name="Resource_GroupNotFound" xml:space="preserve"><value>Group not found.</value></data>
+  <data name="Resource_GroupInUse" xml:space="preserve"><value>The group is referenced by resources and cannot be deleted.</value></data>
+  <data name="Resource_TagNotFound" xml:space="preserve"><value>Tag not found.</value></data>
+  <data name="Resource_DefinitionPropertyInUse" xml:space="preserve"><value>The definition property is referenced by resource values and cannot be removed.</value></data>
+  <data name="Resource_DefinitionInUse" xml:space="preserve"><value>The resource definition is referenced by resources and cannot be deleted.</value></data>
+  <data name="Resource_DefinitionPropertyDuplicate" xml:space="preserve"><value>Resource definition properties cannot be duplicated.</value></data>
+  <data name="Resource_PropertyUnavailable" xml:space="preserve"><value>The resource property does not exist or is unavailable.</value></data>
+  <data name="Resource_SharedPropertyCannotUpdate" xml:space="preserve"><value>A shared resource property cannot be changed within a resource definition.</value></data>
+  <data name="Resource_PropertyNameConflict" xml:space="preserve"><value>A property with the same name exists; select it or change the property definition first.</value></data>
+  <data name="Resource_PropertyNameExists" xml:space="preserve"><value>The resource property name already exists.</value></data>
+  <data name="Resource_PropertyInvalid" xml:space="preserve"><value>Invalid resource property.</value></data>
+  <data name="Resource_NameInvalid" xml:space="preserve"><value>The resource name may contain Chinese characters, letters, digits, spaces, underscores or hyphens only.</value></data>
+  <data name="CMS_ArticleViewDenied" xml:space="preserve">
+    <value>You do not have permission to view this article</value>
+  </data>
+  <data name="CMS_ArticleEditDenied" xml:space="preserve">
+    <value>You do not have permission to maintain this article</value>
+  </data>
+  <data name="CMS_ArticleNotFound" xml:space="preserve">
+    <value>Article does not exist</value>
+  </data>
+  <data name="CMS_ArticleCategoryNotFound" xml:space="preserve">
+    <value>Article category does not exist</value>
+  </data>
+  <data name="CMS_NoPermission" xml:space="preserve">
+    <value>No permission to operate</value>
+  </data>
+  <data name="CMS_ArticleCategoryParentNotFound" xml:space="preserve">
+    <value>Parent category does not exist</value>
+  </data>
+  <data name="CMS_ArticleImageRequired" xml:space="preserve">
+    <value>Article image is required</value>
+  </data>
+  <data name="CMS_ArticleImageTooLarge" xml:space="preserve">
+    <value>Article image cannot exceed 10 MB</value>
+  </data>
+  <data name="CMS_ArticleImageFormatUnsupported" xml:space="preserve">
+    <value>Article image format is not supported</value>
+  </data>
+  <data name="CMS_ArticleImageInvalid" xml:space="preserve">
+    <value>Article image content is invalid</value>
+  </data>
+  <data name="Audit_NotFoundResource" xml:space="preserve">
+    <value>Not Found Resource</value>
+  </data>
+  <data name="Audit_Forbidden" xml:space="preserve"><value>You do not have permission to perform this operation.</value></data>
+  <data name="Audit_TaskNotFound" xml:space="preserve"><value>The audit task was not found.</value></data>
+  <data name="Audit_TaskHandled" xml:space="preserve"><value>The audit task has already been handled.</value></data>
+  <data name="Audit_RecordNotFound" xml:space="preserve"><value>The audit record was not found.</value></data>
+  <data name="Audit_RecordClosed" xml:space="preserve"><value>The audit record has already ended.</value></data>
+  <data name="Audit_StepNotFound" xml:space="preserve"><value>The audit step was not found.</value></data>
+  <data name="Audit_SubmissionFieldsRequired" xml:space="preserve"><value>The audit submission is incomplete.</value></data>
+  <data name="Audit_SubmissionFieldsTooLong" xml:space="preserve"><value>One or more audit submission fields exceed the length limit.</value></data>
+  <data name="Audit_SubmissionExists" xml:space="preserve"><value>An application has already been submitted.</value></data>
+  <data name="Audit_EnabledFlowNotFound" xml:space="preserve"><value>No enabled audit flow exists for the current scene.</value></data>
+  <data name="Audit_AuditorNotFound" xml:space="preserve"><value>One or more auditors were not found.</value></data>
+  <data name="Audit_StepInvalid" xml:space="preserve"><value>The audit step configuration is invalid.</value></data>
+  <data name="Audit_FlowKeyExists" xml:space="preserve"><value>The flow key already exists.</value></data>
+  <data name="Audit_FlowNotFound" xml:space="preserve"><value>The flow was not found.</value></data>
+  <data name="Audit_SceneFlowConflict" xml:space="preserve"><value>Only one audit flow can be enabled for the same scene.</value></data>
+  <data name="Audit_FlowFieldsRequired" xml:space="preserve"><value>The flow key, scene code, and flow name are required.</value></data>
+  <data name="Audit_FlowFieldsTooLong" xml:space="preserve"><value>One or more flow fields exceed the length limit.</value></data>
+  <data name="Audit_FlowStepRequired" xml:space="preserve"><value>The flow must contain at least one step.</value></data>
+  <data name="Audit_AuditorTenantMismatch" xml:space="preserve"><value>Auditors must belong to the current tenant.</value></data>
+  <data name="Notification_GitLabEventTypeUnsupported" xml:space="preserve"><value>The GitLab event type is not supported.</value></data>
+  <data name="Notification_GitLabProjectInvalid" xml:space="preserve"><value>The GitLab project fields are invalid.</value></data>
+  <data name="Notification_PipelineInvalid" xml:space="preserve"><value>The pipeline fields are invalid.</value></data>
+  <data name="Notification_PushReferenceInvalid" xml:space="preserve"><value>The push reference is invalid.</value></data>
+  <data name="Notification_MergeRequestInvalid" xml:space="preserve"><value>The merge request fields are invalid.</value></data>
+  <data name="Notification_EventTitleInvalid" xml:space="preserve"><value>The event title is invalid.</value></data>
+  <data name="Notification_EventContentInvalid" xml:space="preserve"><value>The notification content is invalid.</value></data>
+  <data name="Notification_WebhookRouteInvalid" xml:space="preserve"><value>The webhook route is invalid.</value></data>
+  <data name="Notification_SourceDisabledOrNotFound" xml:space="preserve"><value>The source does not exist or is disabled.</value></data>
+  <data name="Notification_WebhookAuthenticationFailed" xml:space="preserve"><value>Webhook authentication failed.</value></data>
+  <data name="Notification_NotFound" xml:space="preserve"><value>Notification not found.</value></data>
+  <data name="Notification_PublishedCannotUpdate" xml:space="preserve"><value>A published notification cannot be modified.</value></data>
+  <data name="Notification_AlreadyPublishedOrDeleted" xml:space="preserve"><value>The notification was published or deleted.</value></data>
+  <data name="Notification_TargetUsersChanged" xml:space="preserve"><value>The notification recipients changed; please retry.</value></data>
+  <data name="Notification_RecipientNotFound" xml:space="preserve"><value>One or more specified users do not exist.</value></data>
+  <data name="Notification_ExpiredOrNotFound" xml:space="preserve"><value>The notification does not exist or has expired.</value></data>
+  <data name="Notification_NotAssigned" xml:space="preserve"><value>The notification does not exist or is not assigned to the current user.</value></data>
+  <data name="Notification_SourceNotFound" xml:space="preserve"><value>Notification source not found.</value></data>
+  <data name="Notification_SecretRequired" xml:space="preserve"><value>Secret is required.</value></data>
+  <data name="Notification_SourceReferenced" xml:space="preserve"><value>The source is referenced by notification rules; remove those references first.</value></data>
+  <data name="Notification_ReceiverNotFound" xml:space="preserve"><value>Notification receiver not found.</value></data>
+  <data name="Notification_ReceiverReferenced" xml:space="preserve"><value>The receiver is referenced by notification rules; remove those references first.</value></data>
+  <data name="Notification_RuleInvalid" xml:space="preserve"><value>The notification rule parameters are invalid.</value></data>
+  <data name="Notification_EventTypeMismatch" xml:space="preserve"><value>The event type does not match the source type.</value></data>
+  <data name="Notification_ReceiverNotFoundForRule" xml:space="preserve"><value>Some notification receivers do not exist.</value></data>
+  <data name="Notification_RuleNotFound" xml:space="preserve"><value>Notification rule not found.</value></data>
+  <data name="Notification_NameInvalid" xml:space="preserve"><value>The name must contain 1 to 100 characters.</value></data>
+  <data name="Notification_ContentInvalid" xml:space="preserve"><value>The notification type, title, or content is invalid.</value></data>
+  <data name="Notification_LinkInvalid" xml:space="preserve"><value>The link must be an absolute HTTP(S) URL.</value></data>
+  <data name="Notification_ExpiryInvalid" xml:space="preserve"><value>The expiry time must be in the future.</value></data>
+  <data name="Notification_SourceInvalid" xml:space="preserve"><value>The notification source parameters are invalid.</value></data>
+  <data name="Notification_ReceiverInvalid" xml:space="preserve"><value>The notification receiver parameters are invalid.</value></data>
+  <data name="Notification_BodyTemplateInvalid" xml:space="preserve"><value>The request body template must be valid JSON.</value></data>
 </root>

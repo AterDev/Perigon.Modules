@@ -19,13 +19,21 @@ public sealed class ResourceEndpoints : RestEndpointBase
         group.MapDelete("{id}", DeleteAsync);
     }
 
+    /// <summary>分页查询资源。</summary>
     public static Task<PageList<ResourceItemDto>> ListAsync(
         [AsParameters] ResourceFilterDto filter,
-        ResourceManager manager) => manager.FilterAsync(filter);
+        ResourceManager manager)
+    {
+        return manager.FilterAsync(filter);
+    }
 
-    public static Task<ResourceDetailDto?> DetailAsync(Guid id, ResourceManager manager) =>
-        manager.GetAsync(id);
+    /// <summary>获取资源详情。</summary>
+    public static Task<ResourceDetailDto?> DetailAsync(Guid id, ResourceManager manager)
+    {
+        return manager.GetAsync(id);
+    }
 
+    /// <summary>创建资源。</summary>
     public static async Task<ApiResult<ResourceCreatedDto>> AddAsync(
         ResourceAddDto input,
         ResourceManager manager)
@@ -33,14 +41,21 @@ public sealed class ResourceEndpoints : RestEndpointBase
         Resource resource = await manager.AddAsync(input);
         return TypedResults.Created(
             $"/api/Resource/{resource.Id}",
-            new ResourceCreatedDto { Id = resource.Id });
+            ResourceCreatedDto.FromEntity(resource));
     }
 
+    /// <summary>更新资源。</summary>
     public static Task<bool> UpdateAsync(
         Guid id,
         ResourceUpdateDto input,
-        ResourceManager manager) => manager.UpdateAsync(id, input);
+        ResourceManager manager)
+    {
+        return manager.UpdateAsync(id, input);
+    }
 
-    public static Task<bool> DeleteAsync(Guid id, ResourceManager manager) =>
-        manager.DeleteAsync(id);
+    /// <summary>删除资源。</summary>
+    public static Task<bool> DeleteAsync(Guid id, ResourceManager manager)
+    {
+        return manager.DeleteAsync(id);
+    }
 }

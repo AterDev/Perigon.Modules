@@ -25,11 +25,11 @@ export class SysDataScopeAddComponent {
   readonly i18nKeys = I18N_KEYS;
   readonly scopeTypes = DataScopeType;
   readonly typeOptions = [
-    { value: DataScopeType.None, label: I18N_KEYS.sysDataScope.types.none },
-    { value: DataScopeType.All, label: I18N_KEYS.sysDataScope.types.all },
+    { value: DataScopeType.None, label: I18N_KEYS.system.dataScope.types.none },
+    { value: DataScopeType.All, label: I18N_KEYS.system.dataScope.types.all },
     {
       value: DataScopeType.Include,
-      label: I18N_KEYS.sysDataScope.types.include,
+      label: I18N_KEYS.system.dataScope.types.include,
     },
   ];
   private readonly fb = inject(FormBuilder);
@@ -83,8 +83,8 @@ export class SysDataScopeAddComponent {
       .subscribe({
         next: () => {
           this.snackBar.open(
-            this.translate.instant(this.i18nKeys.sysDataScope.createSuccess),
-            this.translate.instant(this.i18nKeys.common.close),
+            this.translate.instant(this.i18nKeys.system.dataScope.createSuccess),
+            this.translate.instant(this.i18nKeys.system.common.close),
             { duration: 2500 },
           );
           this.dialogRef.close({ saved: true });

@@ -1,3 +1,5 @@
+using Entity.NotificationMod;
+
 namespace NotificationMod.Models.NotificationReceiverDtos;
 
 public class NotificationReceiverItemDto
@@ -17,5 +19,28 @@ public class NotificationReceiverItemDto
     public int RateLimitPerMinute { get; set; }
     public string SuccessField { get; set; } = string.Empty;
     public string SuccessValue { get; set; } = string.Empty;
+
+    /// <summary>从通知接收器实体创建列表项。</summary>
+    public static NotificationReceiverItemDto FromEntity(NotificationReceiver entity)
+    {
+        return new NotificationReceiverItemDto
+        {
+            Id = entity.Id,
+            Name = entity.Name,
+            Type = entity.Type,
+            Enabled = entity.Enabled,
+            HasSecret = !string.IsNullOrWhiteSpace(entity.ProtectedSecret),
+            Endpoint = entity.Endpoint,
+            HttpMethod = entity.HttpMethod,
+            AuthType = entity.AuthType,
+            AuthName = entity.AuthName,
+            AuthScheme = entity.AuthScheme,
+            BodyTemplate = entity.BodyTemplate,
+            TimeoutSeconds = entity.TimeoutSeconds,
+            RateLimitPerMinute = entity.RateLimitPerMinute,
+            SuccessField = entity.SuccessField,
+            SuccessValue = entity.SuccessValue
+        };
+    }
 }
 

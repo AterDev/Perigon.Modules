@@ -55,8 +55,8 @@ export class AuditRecordDialogComponent {
       error: () => {
         this.loading.set(false);
         this.snackBar.open(
-          this.translate.instant(this.i18nKeys.common.loadFail),
-          this.translate.instant(this.i18nKeys.common.close),
+          this.translate.instant(this.i18nKeys.audit.common.loadFail),
+          this.translate.instant(this.i18nKeys.audit.common.close),
           { duration: 3000 },
         );
       },
@@ -90,7 +90,7 @@ export class AuditRecordDialogComponent {
           next: () => {
             this.snackBar.open(
               this.translate.instant(this.i18nKeys.audit.messages.withdrawn),
-              this.translate.instant(this.i18nKeys.common.close),
+              this.translate.instant(this.i18nKeys.audit.common.close),
               { duration: 2500 },
             );
             this.dialogRef.close(true);
@@ -99,7 +99,7 @@ export class AuditRecordDialogComponent {
             this.saving = false;
             this.snackBar.open(
               this.translate.instant(this.i18nKeys.audit.messages.withdrawFail),
-              this.translate.instant(this.i18nKeys.common.close),
+              this.translate.instant(this.i18nKeys.audit.common.close),
               { duration: 3500 },
             );
           },

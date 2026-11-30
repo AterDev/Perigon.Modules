@@ -81,4 +81,4 @@ description: 执行或审计 MiniApi 迭代开发计划，持续核对 PD 需求
 - 没有未解释的 linker/AOT warning 或 `CRITICAL`；
 - PT 实现记录、进度、当前个人月度进度文件 和受影响 PD 与代码一致。
 
-最终只报告状态、`N/M` 进度、完成项、验证、阻塞/风险和下一步。环境不足或 AOT 证据缺失时使用 `INCOMPLETE` 或 `BLOCKED`。
+最终只报告状态、`N/M` 进度、完成项、验证、阻塞/风险和下一步。任务必需的验证因环境不足或证据缺失无法完成时使用 `INCOMPLETE` 或 `BLOCKED`。

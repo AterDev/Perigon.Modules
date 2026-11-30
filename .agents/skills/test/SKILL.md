@@ -11,10 +11,10 @@ description: 为 MiniApi 规划、编写、运行和诊断 TUnit 单元测试、
 
 - 可选的 `tests/UnitTest`：若项目新增纯验证、转换或计算逻辑，可按需创建该项目；当前模板不包含独立单元测试项目。
 - `tests/ApiTest`：Minimal API 路由/绑定、JSON、OpenAPI、鉴权授权、Manager/EF、真实 AppHost 资源和服务集成。
-- Native AOT：AOT-sensitive 变化使用 `native-aot` 执行 Release publish；必要时运行二进制或容器验证健康端点和真实 API 契约。
+- Native AOT：评估变更风险；有必要或用户要求时执行 Release publish 和相关运行验证。
 - 静态结构检查：文档链接、包内容、模板文件或规则不变式；不因为名称是“测试”就启动 Aspire。
 
-每个强制验收场景至少对应一项自动测试或有理由的人工验收。AOT-sensitive 场景不能只在 JIT 测试宿主中证明。
+每个强制验收场景至少对应一项自动测试或有理由的人工验收。JIT 测试不能单独证明 Native AOT 运行行为。
 
 ## 编写测试
 
@@ -40,7 +40,7 @@ dotnet test --project tests/ApiTest/ApiTest.csproj --list-tests
 dotnet test --project tests/ApiTest/ApiTest.csproj
 ```
 
-聚焦选择使用 TUnit/MTP `--treenode-filter`。涉及 endpoint、DTO/JSON、依赖、反射、EF 或发布时，再按 `native-aot` 运行 Release build、Native AOT publish 和必要的运行验证。
+聚焦选择使用 TUnit/MTP `--treenode-filter`。涉及 endpoint、DTO/JSON、依赖、反射、EF 或发布时，按实际风险选择构建、测试及必要的 Native AOT 验证。
 
 ## 失败分类与完成证据
 

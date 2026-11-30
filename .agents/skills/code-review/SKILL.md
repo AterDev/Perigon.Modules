@@ -18,7 +18,7 @@ description: 对 MiniApi 代码或变更执行只读审查，检查需求符合�
 
 1. **Completeness**：需求、场景和任务是否有实现证据；PT、当前个人月度进度文件、PD 是否同步；是否有范围漂移。
 2. **Minimal API contracts**：endpoint group、路由约束、参数绑定来源、授权与 metadata 顺序、OperationId、状态码、ProblemDetails 和 OpenAPI 是否稳定；handler 是否保持静态可分析。
-3. **Native AOT and Trim**：Request Delegate Generator、JSON 元数据、反射/动态代码、DI 注册、EF 模型和第三方依赖是否兼容；是否有未解释 linker/AOT warning；AOT-sensitive 变化是否有 publish 和运行证据。
+3. **Native AOT and Trim**：Request Delegate Generator、JSON 元数据、反射/动态代码、DI 注册、EF 模型和第三方依赖是否兼容；是否有未解释 linker/AOT warning；需要实际 AOT 验证时是否有相应 publish 和运行证据。
 4. **Correctness and security**：正常/边界/失败/并发/幂等行为、输入验证、鉴权授权、敏感信息和数据破坏风险。
 5. **Architecture**：endpoint 只承担 HTTP 边界，业务逻辑进入 Manager/Service，不直接堆积 DbContext 流程；请求/响应模型不泄漏实体。
 6. **Performance and operations**：无 N+1、无界查询/重试、阻塞 I/O、资源泄漏；启动、内存、日志、trace 和健康检查支持目标场景。
@@ -45,4 +45,4 @@ Verification:
 - Native AOT: passed | failed | not-affected | not-run
 ```
 
-只有无 `CRITICAL`/`WARNING`、必需验证通过且证据充足时返回 `PASS`。缺少环境或 AOT 证据时返回 `INCOMPLETE`。
+只有无 `CRITICAL`/`WARNING`、必需验证通过且证据充足时返回 `PASS`。缺少任务所需环境或验证证据时返回 `INCOMPLETE`。

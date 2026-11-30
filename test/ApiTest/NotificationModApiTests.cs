@@ -322,15 +322,19 @@ public sealed class NotificationModApiTests
         }
     }
 
-    private static async Task<InAppNotificationDetailDto> AddAsync(HttpClient client, InAppNotificationAddDto dto) =>
-        await PostAsync<InAppNotificationDetailDto>(client, "/api/Notification", dto, HttpStatusCode.Created);
+    private static async Task<InAppNotificationDetailDto> AddAsync(HttpClient client, InAppNotificationAddDto dto)
+    {
+        return await PostAsync<InAppNotificationDetailDto>(client, "/api/Notification", dto, HttpStatusCode.Created);
+    }
 
-    private static async Task<PageList<InAppNotificationItemDto>> MineAsync(HttpClient client, string title) =>
-        await PostAsync<PageList<InAppNotificationItemDto>>(
+    private static async Task<PageList<InAppNotificationItemDto>> MineAsync(HttpClient client, string title)
+    {
+        return await PostAsync<PageList<InAppNotificationItemDto>>(
             client,
             "/api/Notification/mine",
             new InAppNotificationFilterDto { Title = title, PageIndex = 1, PageSize = 100 },
             HttpStatusCode.OK);
+    }
 
     private static async Task<T> PostAsync<T>(HttpClient client, string path, object body, HttpStatusCode expected)
     {

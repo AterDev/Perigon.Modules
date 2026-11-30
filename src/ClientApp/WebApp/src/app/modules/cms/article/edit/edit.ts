@@ -100,7 +100,7 @@ export class ArticleEditComponent {
         next: () => {
           this.snackBar.open(
             this.translate.instant(this.i18nKeys.cms.article.updateSuccess),
-            this.translate.instant(this.i18nKeys.common.close),
+            this.translate.instant(this.i18nKeys.cms.common.close),
             { duration: 2500 },
           );
           this.router.navigate(['/cms/article', this.id, 'detail']);

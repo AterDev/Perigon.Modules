@@ -5,7 +5,7 @@ import { SysConfigFilterDto } from '../models/system-mod/sys-config-filter-dto.m
 import { PageList } from '../models/perigon/page-list.model';
 import { SysConfigItemDto } from '../models/system-mod/sys-config-item-dto.model';
 import { SysConfigAddDto } from '../models/system-mod/sys-config-add-dto.model';
-import { SysConfig } from '../models/entity/sys-config.model';
+import { SysConfigMutationDto } from '../models/system-mod/sys-config-mutation-dto.model';
 import { SysConfigUpdateDto } from '../models/system-mod/sys-config-update-dto.model';
 import { SysConfigDetailDto } from '../models/system-mod/sys-config-detail-dto.model';
 /**
@@ -25,9 +25,9 @@ export class SysConfigService extends BaseService {
    * 新增 ✅
    * @param data SysConfigAddDto
    */
-  add(data: SysConfigAddDto): Observable<SysConfig> {
+  add(data: SysConfigAddDto): Observable<SysConfigMutationDto> {
     const _url = `/api/SysConfig`;
-    return this.request<SysConfig>('post', _url, data);
+    return this.request<SysConfigMutationDto>('post', _url, data);
   }
   /**
    * 更新 ✅

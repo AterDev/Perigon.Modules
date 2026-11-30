@@ -1,3 +1,4 @@
+using Entity.NotificationMod;
 using Microsoft.Extensions.Validation;
 
 namespace NotificationMod.Models.NotificationRuleDtos;
@@ -14,5 +15,18 @@ public class NotificationRuleAddDto
     public string[] Statuses { get; set; } = [];
     public long[] ProjectIds { get; set; } = [];
     public bool Enabled { get; set; } = true;
+
+    /// <summary>创建通知规则实体。</summary>
+    public NotificationRule ToEntity(NotificationRule? entity = null)
+    {
+        entity ??= new NotificationRule();
+        entity.Name = Name.Trim();
+        entity.SourceId = SourceId;
+        entity.Enabled = Enabled;
+        entity.EventTypes = EventTypes.Distinct().ToArray();
+        entity.Statuses = Statuses.Distinct().ToArray();
+        entity.ProjectIds = ProjectIds.Distinct().ToArray();
+        return entity;
+    }
 }
 

@@ -17,7 +17,7 @@ public class SysRoleManager(
     /// <returns></returns>
     public async Task<SysRole> AddAsync(SysRoleAddDto dto)
     {
-        var entity = new SysRole { Name = dto.Name, NameValue = dto.NameValue, IsSystem = dto.IsSystem };
+        SysRole entity = dto.ToEntity();
         await InsertAsync(entity);
         return entity;
     }
@@ -55,13 +55,13 @@ public class SysRoleManager(
     /// <returns></returns>
     public async Task<SysRole> UpdateAsync(Guid id, SysRoleUpdateDto dto)
     {
-        var current = await FindAsync(id) ?? throw new BusinessException(Localizer.RoleNotFound);
+        var current = await FindAsync(id) ?? throw new BusinessException(Localizer.System_RoleNotFound);
 
         // 权限验证可以在这里进行，利用 _userContext
         if (!CanUserModifyRole(current))
         {
             throw new BusinessException(
-                Localizer.InsufficientPermissions,
+                Localizer.System_InsufficientPermissions,
                 StatusCodes.Status403Forbidden
             );
         }
@@ -71,15 +71,13 @@ public class SysRoleManager(
             return current;
         }
 
-        var name = dto.Name ?? current.Name;
-        var nameValue = dto.NameValue ?? current.NameValue;
-        var isSystem = dto.IsSystem ?? current.IsSystem;
+        dto.ApplyTo(current);
         await _dbSet
             .Where(role => role.Id == id)
             .ExecuteUpdateAsync(update => update
-                .Set(role => role.Name, name)
-                .Set(role => role.NameValue, nameValue)
-                .Set(role => role.IsSystem, isSystem));
+                .Set(role => role.Name, current.Name)
+                .Set(role => role.NameValue, current.NameValue)
+                .Set(role => role.IsSystem, current.IsSystem));
         return current;
     }
 
@@ -103,12 +101,12 @@ public class SysRoleManager(
     {
         return await ExecuteInTransactionAsync(async () =>
         {
-            var current = await FindAsync(dto.Id) ?? throw new BusinessException(Localizer.RoleNotFound);
+            var current = await FindAsync(dto.Id) ?? throw new BusinessException(Localizer.System_RoleNotFound);
 
             if (!CanUserModifyRole(current))
             {
                 throw new BusinessException(
-                    Localizer.InsufficientPermissions,
+                    Localizer.System_InsufficientPermissions,
                     StatusCodes.Status403Forbidden
                 );
             }
@@ -144,8 +142,15 @@ public class SysRoleManager(
         return await _dbContext.SysRoles.Where(whereExp ?? (e => true)).ToListAsync();
     }
 
-    private static SysRoleItemDto MapItem(SysRole x) => new() { Id = x.Id, Name = x.Name, NameValue = x.NameValue, IsSystem = x.IsSystem, CreatedTime = x.CreatedTime };
-    private static SysRoleDetailDto MapDetail(SysRole x) => new() { Id = x.Id, Name = x.Name, NameValue = x.NameValue, IsSystem = x.IsSystem, Icon = x.Icon, CreatedTime = x.CreatedTime, UpdatedTime = x.UpdatedTime };
+    private static SysRoleItemDto MapItem(SysRole x)
+    {
+        return SysRoleItemDto.FromEntity(x);
+    }
+
+    private static SysRoleDetailDto MapDetail(SysRole x)
+    {
+        return SysRoleDetailDto.FromEntity(x);
+    }
 
     public async Task<SysRoleDetailDto?> GetAsync(Guid id)
     {
@@ -159,6 +164,6 @@ public class SysRoleManager(
         {
             return await DeleteOrUpdateAsync([id], false);
         }
-        throw new BusinessException(Localizer.NoPermission, StatusCodes.Status403Forbidden);
+        throw new BusinessException(Localizer.System_NoPermission, StatusCodes.Status403Forbidden);
     }
 }

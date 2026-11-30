@@ -52,7 +52,11 @@ public sealed class NotificationDeliveryTests
 
     private sealed class SingleClientFactory(HttpClient client) : IHttpClientFactory
     {
-        public HttpClient CreateClient(string name) => client;
+        public HttpClient CreateClient(string name)
+        {
+            return client;
+        }
+
     }
 
     private sealed class RecordingHandler : HttpMessageHandler

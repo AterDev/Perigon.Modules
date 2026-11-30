@@ -21,17 +21,29 @@ public sealed class UserResourceEndpoints : RestEndpointBase
         group.MapPost("{id:guid}/reject", RejectAsync).RequireAuthorization(WebConst.AdminUser);
     }
 
+    /// <summary>查询当前用户提交的资源。</summary>
     public static Task<PageList<UserResourceItemDto>> MineAsync(
         [AsParameters] UserResourceFilterDto filter,
-        UserResourceManager manager) => manager.MineAsync(filter);
+        UserResourceManager manager)
+    {
+        return manager.MineAsync(filter);
+    }
 
+    /// <summary>查询待审核的用户资源。</summary>
     public static Task<PageList<UserResourceItemDto>> ReviewAsync(
         [AsParameters] UserResourceFilterDto filter,
-        UserResourceManager manager) => manager.ReviewListAsync(filter);
+        UserResourceManager manager)
+    {
+        return manager.ReviewListAsync(filter);
+    }
 
-    public static Task<UserResourceDetailDto?> DetailAsync(Guid id, UserResourceManager manager) =>
-        manager.GetAsync(id);
+    /// <summary>获取用户资源详情。</summary>
+    public static Task<UserResourceDetailDto?> DetailAsync(Guid id, UserResourceManager manager)
+    {
+        return manager.GetAsync(id);
+    }
 
+    /// <summary>提交用户资源。</summary>
     public static async Task<ApiResult<UserResourceCreatedDto>> AddAsync(
         UserResourceAddDto input,
         UserResourceManager manager)
@@ -39,24 +51,39 @@ public sealed class UserResourceEndpoints : RestEndpointBase
         var resource = await manager.AddAsync(input);
         return TypedResults.Created(
             $"/api/UserResource/{resource.Id}",
-            new UserResourceCreatedDto { Id = resource.Id });
+            UserResourceCreatedDto.FromEntity(resource));
     }
 
+    /// <summary>更新用户资源。</summary>
     public static Task<bool> UpdateAsync(
         Guid id,
         UserResourceUpdateDto input,
-        UserResourceManager manager) => manager.UpdateAsync(id, input);
+        UserResourceManager manager)
+    {
+        return manager.UpdateAsync(id, input);
+    }
 
-    public static Task<bool> DeleteAsync(Guid id, UserResourceManager manager) =>
-        manager.DeleteAsync(id);
+    /// <summary>删除用户资源。</summary>
+    public static Task<bool> DeleteAsync(Guid id, UserResourceManager manager)
+    {
+        return manager.DeleteAsync(id);
+    }
 
+    /// <summary>审核通过用户资源。</summary>
     public static Task<bool> ApproveAsync(
         Guid id,
         UserResourceReviewDto input,
-        UserResourceManager manager) => manager.ApproveAsync(id, input);
+        UserResourceManager manager)
+    {
+        return manager.ApproveAsync(id, input);
+    }
 
+    /// <summary>驳回用户资源。</summary>
     public static Task<bool> RejectAsync(
         Guid id,
         UserResourceRejectDto input,
-        UserResourceManager manager) => manager.RejectAsync(id, input);
+        UserResourceManager manager)
+    {
+        return manager.RejectAsync(id, input);
+    }
 }

@@ -62,7 +62,7 @@ export class NotificationDeliveriesComponent {
           this.actions.notify(this.notificationKeys.recoverSuccess, result);
           this.list.load();
         },
-        error: () => this.actions.notify(I18N_KEYS.common.saveFail),
+        error: () => this.actions.notify(I18N_KEYS.notification.common.saveFail),
       });
   }
 }

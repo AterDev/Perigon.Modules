@@ -90,7 +90,7 @@ export class AuditFlowIndexComponent {
       next: () => {
         this.snackBar.open(
           this.translate.instant(this.i18nKeys.audit.messages.statusUpdated),
-          this.translate.instant(this.i18nKeys.common.close),
+          this.translate.instant(this.i18nKeys.audit.common.close),
           { duration: 2200 },
         );
         this.load();
@@ -98,7 +98,7 @@ export class AuditFlowIndexComponent {
       error: () =>
         this.snackBar.open(
           this.translate.instant(this.i18nKeys.audit.messages.updateFail),
-          this.translate.instant(this.i18nKeys.common.close),
+          this.translate.instant(this.i18nKeys.audit.common.close),
           { duration: 3000 },
         ),
     });
@@ -121,7 +121,7 @@ export class AuditFlowIndexComponent {
           next: () => {
             this.snackBar.open(
               this.translate.instant(this.i18nKeys.audit.messages.deleted),
-              this.translate.instant(this.i18nKeys.common.close),
+              this.translate.instant(this.i18nKeys.audit.common.close),
               { duration: 2200 },
             );
             this.load();
@@ -129,7 +129,7 @@ export class AuditFlowIndexComponent {
           error: () =>
             this.snackBar.open(
               this.translate.instant(this.i18nKeys.audit.messages.deleteFail),
-              this.translate.instant(this.i18nKeys.common.close),
+              this.translate.instant(this.i18nKeys.audit.common.close),
               { duration: 3500 },
             ),
         });

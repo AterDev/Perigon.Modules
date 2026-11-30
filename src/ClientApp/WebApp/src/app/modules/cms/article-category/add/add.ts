@@ -53,7 +53,7 @@ export class ArticleCategoryAddComponent {
         next: () => {
           this.snackBar.open(
             this.translate.instant(this.i18nKeys.cms.category.createSuccess),
-            this.translate.instant(this.i18nKeys.common.close),
+            this.translate.instant(this.i18nKeys.cms.common.close),
             { duration: 2500 },
           );
           this.dialogRef.close({ saved: true });

@@ -89,9 +89,7 @@ public static class FrameworkExtensions
         /// <param name="builder"></param>
         /// <param name="components"></param>
         /// <returns></returns>
-        public IHostApplicationBuilder AddCache(
-            ComponentOption components
-        )
+        public IHostApplicationBuilder AddCache(ComponentOption components)
         {
             // 默认支持内存缓存
             builder.Services.AddMemoryCache();

@@ -5,7 +5,7 @@ import { SysDataScopeFilterDto } from '../models/system-mod/sys-data-scope-filte
 import { PageList } from '../models/perigon/page-list.model';
 import { SysDataScopeItemDto } from '../models/system-mod/sys-data-scope-item-dto.model';
 import { SysDataScopeAddDto } from '../models/system-mod/sys-data-scope-add-dto.model';
-import { SysDataScope } from '../models/entity/sys-data-scope.model';
+import { SysDataScopeMutationDto } from '../models/system-mod/sys-data-scope-mutation-dto.model';
 import { SysDataScopeUpdateDto } from '../models/system-mod/sys-data-scope-update-dto.model';
 import { SysDataScopeDetailDto } from '../models/system-mod/sys-data-scope-detail-dto.model';
 /**
@@ -27,18 +27,18 @@ export class SysDataScopeService extends BaseService {
    * add
    * @param data SysDataScopeAddDto
    */
-  add(data: SysDataScopeAddDto): Observable<SysDataScope> {
+  add(data: SysDataScopeAddDto): Observable<SysDataScopeMutationDto> {
     const _url = `/api/SysDataScope`;
-    return this.request<SysDataScope>('post', _url, data);
+    return this.request<SysDataScopeMutationDto>('post', _url, data);
   }
   /**
    * update
    * @param id string
    * @param data SysDataScopeUpdateDto
    */
-  update(id: string, data: SysDataScopeUpdateDto): Observable<SysDataScope> {
+  update(id: string, data: SysDataScopeUpdateDto): Observable<SysDataScopeMutationDto> {
     const _url = `/api/SysDataScope/${id}`;
-    return this.request<SysDataScope>('patch', _url, data);
+    return this.request<SysDataScopeMutationDto>('patch', _url, data);
   }
   /**
    * getDetail

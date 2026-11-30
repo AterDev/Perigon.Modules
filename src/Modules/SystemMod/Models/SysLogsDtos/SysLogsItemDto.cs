@@ -1,3 +1,5 @@
+using Entity.SystemMod;
+
 namespace SystemMod.Models.SysLogsDtos;
 
 /// <summary>
@@ -36,4 +38,21 @@ public class SysLogsItemDto
     public string? Description { get; set; }
     public Guid Id { get; set; } = Guid.NewGuid();
     public DateTimeOffset CreatedTime { get; set; } = DateTimeOffset.UtcNow;
+
+    /// <summary>
+    /// 从系统日志实体创建列表项。
+    /// </summary>
+    public static SysLogsItemDto FromEntity(SysLogs entity)
+    {
+        return new SysLogsItemDto
+        {
+            Id = entity.Id,
+            ActionUserName = entity.ActionUserName,
+            TargetName = entity.TargetName!,
+            Route = entity.Route,
+            ActionType = entity.ActionType,
+            Description = entity.Description,
+            CreatedTime = entity.CreatedTime
+        };
+    }
 }

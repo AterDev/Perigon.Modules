@@ -18,21 +18,27 @@ public sealed class SysConfigEndpoints : RestEndpointBase
         group.MapDelete("/{id}", DeleteAsync);
     }
 
-    private static Task<PageList<SysConfigItemDto>> FilterAsync(
+    /// <summary>分页查询系统配置。</summary>
+    public static Task<PageList<SysConfigItemDto>> FilterAsync(
         SysConfigFilterDto filter,
         SysConfigManager manager,
-        CancellationToken cancellationToken) => manager.FilterAsync(filter);
+        CancellationToken cancellationToken)
+    {
+        return manager.FilterAsync(filter);
+    }
 
-    private static async Task<Created<SysConfig>> AddAsync(
+    /// <summary>创建系统配置。</summary>
+    public static async Task<Created<SysConfigMutationDto>> AddAsync(
         SysConfigAddDto dto,
         SysConfigManager manager,
         CancellationToken cancellationToken)
     {
         var entity = await manager.AddAsync(dto);
-        return TypedResults.Created($"/api/SysConfig/{entity.Id}", entity);
+        return TypedResults.Created($"/api/SysConfig/{entity.Id}", SysConfigMutationDto.FromEntity(entity));
     }
 
-    private static async Task<Ok<bool>> UpdateAsync(
+    /// <summary>更新系统配置。</summary>
+    public static async Task<Ok<bool>> UpdateAsync(
         Guid id,
         SysConfigUpdateDto dto,
         SysConfigManager manager,
@@ -42,7 +48,8 @@ public sealed class SysConfigEndpoints : RestEndpointBase
         return TypedResults.Ok(true);
     }
 
-    private static async Task<Results<NotFound, Ok<SysConfigDetailDto>>> GetDetailAsync(
+    /// <summary>获取系统配置详情。</summary>
+    public static async Task<Results<NotFound, Ok<SysConfigDetailDto>>> GetDetailAsync(
         Guid id,
         SysConfigManager manager,
         CancellationToken cancellationToken)
@@ -51,7 +58,8 @@ public sealed class SysConfigEndpoints : RestEndpointBase
         return result is null ? TypedResults.NotFound() : TypedResults.Ok(result);
     }
 
-    private static async Task<Results<NotFound, ProblemHttpResult, Ok<bool>>> DeleteAsync(
+    /// <summary>删除系统配置。</summary>
+    public static async Task<Results<NotFound, ProblemHttpResult, Ok<bool>>> DeleteAsync(
         Guid id,
         SysConfigManager manager,
         CancellationToken cancellationToken)

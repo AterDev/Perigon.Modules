@@ -19,12 +19,7 @@ public class SysMenuManager(
     /// <returns></returns>
     public async Task<SysMenu> AddAsync(SysMenuAddDto dto)
     {
-        var entity = new SysMenu { Name = dto.Name, Path = dto.Path, Icon = dto.Icon, ParentId = dto.ParentId, IsValid = dto.IsValid, AccessCode = dto.AccessCode, MenuType = dto.MenuType, Sort = dto.Sort, Hidden = dto.Hidden };
-        // other property set
-        if (dto.ParentId != null)
-        {
-            entity.ParentId = dto.ParentId.Value;
-        }
+        SysMenu entity = dto.ToEntity();
         await InsertAsync(entity);
         return entity;
     }
@@ -34,21 +29,22 @@ public class SysMenuManager(
         if (await HasPermissionAsync(id))
         {
             var current = await _dbSet.Where(menu => menu.Id == id).FirstOrDefaultAsync()
-                ?? throw new BusinessException(Localizer.NotFoundResource, StatusCodes.Status404NotFound);
+                ?? throw new BusinessException(Localizer.System_NotFoundResource, StatusCodes.Status404NotFound);
+            dto.ApplyTo(current);
             await _dbSet
                 .Where(menu => menu.Id == id)
                 .ExecuteUpdateAsync(update => update
-                    .Set(menu => menu.Name, dto.Name ?? current.Name)
-                    .Set(menu => menu.Path, dto.Path ?? current.Path)
-                    .Set(menu => menu.Icon, dto.Icon ?? current.Icon)
-                    .Set(menu => menu.IsValid, dto.IsValid ?? current.IsValid)
-                    .Set(menu => menu.AccessCode, dto.AccessCode ?? current.AccessCode)
-                    .Set(menu => menu.MenuType, dto.MenuType ?? current.MenuType)
-                    .Set(menu => menu.Sort, dto.Sort ?? current.Sort)
-                    .Set(menu => menu.Hidden, dto.Hidden ?? current.Hidden));
+                    .Set(menu => menu.Name, current.Name)
+                    .Set(menu => menu.Path, current.Path)
+                    .Set(menu => menu.Icon, current.Icon)
+                    .Set(menu => menu.IsValid, current.IsValid)
+                    .Set(menu => menu.AccessCode, current.AccessCode)
+                    .Set(menu => menu.MenuType, current.MenuType)
+                    .Set(menu => menu.Sort, current.Sort)
+                    .Set(menu => menu.Hidden, current.Hidden));
             return true;
         }
-        throw new BusinessException(Localizer.NoPermission, StatusCodes.Status403Forbidden);
+        throw new BusinessException(Localizer.System_NoPermission, StatusCodes.Status403Forbidden);
     }
 
     /// <summary>
@@ -116,30 +112,14 @@ public class SysMenuManager(
         {
             if (item.Children.Count != 0)
             {
-                var menu = new SysMenu
-                {
-                    Name = item.Name,
-                    AccessCode = item.AccessCode,
-                    MenuType = (MenuType)item.MenuType,
-                    Parent = parent,
-                    Sort = item.Sort ?? 0,
-                    Icon = item.Icon,
-                };
+                SysMenu menu = item.ToEntity(parent);
                 res.Add(menu);
                 List<SysMenu> children = FlatTree(item.Children, menu);
                 res.AddRange(children);
             }
             else
             {
-                var menu = new SysMenu
-                {
-                    Name = item.Name,
-                    AccessCode = item.AccessCode,
-                    MenuType = (MenuType)item.MenuType,
-                    Parent = parent,
-                    Sort = item.Sort ?? 0,
-                    Icon = item.Icon,
-                };
+                SysMenu menu = item.ToEntity(parent);
                 res.Add(menu);
             }
         }
@@ -192,7 +172,7 @@ public class SysMenuManager(
             {
                 return await DeleteOrUpdateAsync(ids, !isDelete) > 0;
             }
-            throw new BusinessException(Localizer.NoPermission, StatusCodes.Status403Forbidden);
+            throw new BusinessException(Localizer.System_NoPermission, StatusCodes.Status403Forbidden);
         }
         else
         {
@@ -201,7 +181,7 @@ public class SysMenuManager(
             {
                 return await DeleteOrUpdateAsync(ownedIds, !isDelete) > 0;
             }
-            throw new BusinessException(Localizer.NoPermission, StatusCodes.Status403Forbidden);
+            throw new BusinessException(Localizer.System_NoPermission, StatusCodes.Status403Forbidden);
         }
     }
 

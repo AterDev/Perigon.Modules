@@ -1,3 +1,5 @@
+using Entity.SystemMod;
+
 namespace SystemMod.Models.SysDataScopeDtos;
 
 /// <summary>
@@ -16,4 +18,19 @@ public class SysDataScopeAddDto
     public DataScopeType ScopeType { get; set; }
 
     public required Guid GroupId { get; set; }
+
+    /// <summary>
+    /// 创建数据权限范围实体。
+    /// </summary>
+    public SysDataScope ToEntity()
+    {
+        return new SysDataScope
+        {
+            Name = Name,
+            ResourceCode = ResourceCode,
+            TargetIds = [.. TargetIds],
+            ScopeType = ScopeType,
+            GroupId = GroupId
+        };
+    }
 }

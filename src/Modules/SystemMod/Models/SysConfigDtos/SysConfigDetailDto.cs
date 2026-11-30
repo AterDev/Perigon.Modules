@@ -1,3 +1,5 @@
+using Entity.SystemMod;
+
 namespace SystemMod.Models.SysConfigDtos;
 
 /// <summary>
@@ -22,4 +24,19 @@ public class SysConfigDetailDto
     /// 组
     /// </summary>
     public string? GroupName { get; set; }
+
+    /// <summary>
+    /// 从系统配置实体创建详情。
+    /// </summary>
+    public static SysConfigDetailDto FromEntity(SysConfig entity)
+    {
+        return new SysConfigDetailDto
+        {
+            Key = entity.Key,
+            Description = entity.Description,
+            Valid = entity.Valid,
+            IsSystem = entity.IsSystem,
+            GroupName = entity.GroupName
+        };
+    }
 }

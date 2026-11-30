@@ -38,7 +38,7 @@ public class GlobalExceptionMiddleware(RequestDelegate next, Localizer localizer
         {
             ctx.Response.StatusCode = ex.StatusCodes;
             await ctx.Response.WriteAsJsonAsync(
-                new ErrorResult(localizer.Get(ex.LanguageKey), ctx.TraceIdentifier, status: ex.StatusCodes),
+                new ErrorResult(localizer.Get(ex.LanguageKey, ex.Arguments), ctx.TraceIdentifier, status: ex.StatusCodes),
                 MiddlewareJsonContext.Default.ErrorResult
             );
         }

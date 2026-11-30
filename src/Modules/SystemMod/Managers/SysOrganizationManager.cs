@@ -30,37 +30,39 @@ public sealed class SysOrganizationManager(
 
     public Task<SysOrganizationItemDto> AddAsync(
         SysOrganizationAddDto dto,
-        CancellationToken cancellationToken = default) => ExecuteSerializableAsync(async () =>
+        CancellationToken cancellationToken = default)
+    {
+        return ExecuteSerializableAsync(async () =>
         {
             string name = NormalizeName(dto.Name);
             string? externalId = NormalizeExternalId(dto.ExternalId);
             await EnsureParentExistsAsync(dto.ParentId, cancellationToken);
             await EnsureSiblingNameAvailableAsync(dto.ParentId, name, null, cancellationToken);
 
-            SysOrganization entity = new()
-            {
-                Name = name,
-                ExternalId = externalId,
-                ParentId = dto.ParentId
-            };
+            SysOrganization entity = dto.ToEntity();
+            entity.Name = name;
+            entity.ExternalId = externalId;
             await InsertAsync(entity, cancellationToken);
             return Map(entity);
         }, cancellationToken);
+    }
 
     public Task<SysOrganizationItemDto> UpdateAsync(
         Guid id,
         SysOrganizationUpdateDto dto,
-        CancellationToken cancellationToken = default) => ExecuteSerializableAsync(async () =>
+        CancellationToken cancellationToken = default)
+    {
+        return ExecuteSerializableAsync(async () =>
         {
             SysOrganization current = await _dbSet
                 .Where(organization => organization.Id == id)
                 .SingleOrDefaultAsync(cancellationToken)
-                ?? throw new BusinessException(Localizer.NotFoundResource, StatusCodes.Status404NotFound);
+                ?? throw new BusinessException(Localizer.System_NotFoundResource, StatusCodes.Status404NotFound);
 
             Guid? parentId = dto.ParentIdSpecified ? dto.ParentId : current.ParentId;
             if (parentId == id)
             {
-                throw new BusinessException(SysOrganizationLocalizer.ParentCycle, StatusCodes.Status409Conflict);
+                throw new BusinessException(Localizer.System_OrganizationParentCycle, StatusCodes.Status409Conflict);
             }
 
             await EnsureParentExistsAsync(parentId, cancellationToken);
@@ -79,23 +81,26 @@ public sealed class SysOrganizationManager(
                     .Set(organization => organization.ExternalId, externalId)
                     .Set(organization => organization.ParentId, parentId), cancellationToken: cancellationToken);
 
-            return new SysOrganizationItemDto
+            return SysOrganizationItemDto.FromEntity(new SysOrganization
             {
                 Id = id,
                 Name = name,
                 ExternalId = externalId,
                 ParentId = parentId
-            };
+            });
         }, cancellationToken);
+    }
 
-    public Task DeleteAsync(Guid id, CancellationToken cancellationToken = default) => ExecuteSerializableAsync(async () =>
+    public Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return ExecuteSerializableAsync(async () =>
     {
         bool exists = await _dbSet
             .Where(organization => organization.Id == id)
             .AnyAsync(cancellationToken);
         if (!exists)
         {
-            throw new BusinessException(Localizer.NotFoundResource, StatusCodes.Status404NotFound);
+            throw new BusinessException(Localizer.System_NotFoundResource, StatusCodes.Status404NotFound);
         }
 
         bool hasChildren = await _dbContext.SysOrganizations
@@ -103,7 +108,7 @@ public sealed class SysOrganizationManager(
             .AnyAsync(cancellationToken);
         if (hasChildren)
         {
-            throw new BusinessException(SysOrganizationLocalizer.HasChildren, StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.System_OrganizationHasChildren, StatusCodes.Status409Conflict);
         }
 
         bool hasUsers = await _dbContext.SysUserOrganizations
@@ -111,15 +116,19 @@ public sealed class SysOrganizationManager(
             .AnyAsync(cancellationToken);
         if (hasUsers)
         {
-            throw new BusinessException(SysOrganizationLocalizer.HasUsers, StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.System_OrganizationHasUsers, StatusCodes.Status409Conflict);
         }
 
         await DeleteOrUpdateAsync([id], cancellationToken: cancellationToken);
     }, cancellationToken);
+    }
 
-    public override Task<bool> HasPermissionAsync(Guid id) => _dbSet
+    public override Task<bool> HasPermissionAsync(Guid id)
+    {
+        return _dbSet
         .Where(organization => organization.Id == id)
         .AnyAsync();
+    }
 
     private async Task EnsureParentExistsAsync(Guid? parentId, CancellationToken cancellationToken)
     {
@@ -133,7 +142,7 @@ public sealed class SysOrganizationManager(
             .AnyAsync(cancellationToken);
         if (!exists)
         {
-            throw new BusinessException(Localizer.NotFoundResource, StatusCodes.Status404NotFound);
+            throw new BusinessException(Localizer.System_NotFoundResource, StatusCodes.Status404NotFound);
         }
     }
 
@@ -152,7 +161,7 @@ public sealed class SysOrganizationManager(
         bool duplicate = await siblings.AnyAsync(cancellationToken);
         if (duplicate)
         {
-            throw new BusinessException(SysOrganizationLocalizer.NameExists, StatusCodes.Status409Conflict);
+            throw new BusinessException(Localizer.System_OrganizationNameExists, StatusCodes.Status409Conflict);
         }
     }
 
@@ -171,18 +180,22 @@ public sealed class SysOrganizationManager(
         {
             if (!visited.Add(currentId) || currentId == id)
             {
-                throw new BusinessException(SysOrganizationLocalizer.ParentCycle, StatusCodes.Status409Conflict);
+                throw new BusinessException(Localizer.System_OrganizationParentCycle, StatusCodes.Status409Conflict);
             }
 
             current = parents.GetValueOrDefault(currentId);
         }
     }
 
-    private Task<T> ExecuteSerializableAsync<T>(Func<Task<T>> operation, CancellationToken cancellationToken) =>
-        _dbContext.TransactionAsync(_ => operation(), new TransactionOptions { IsolationLevel = IsolationLevel.Serializable }, cancellationToken);
+    private Task<T> ExecuteSerializableAsync<T>(Func<Task<T>> operation, CancellationToken cancellationToken)
+    {
+        return _dbContext.TransactionAsync(_ => operation(), new TransactionOptions { IsolationLevel = IsolationLevel.Serializable }, cancellationToken);
+    }
 
-    private Task ExecuteSerializableAsync(Func<Task> operation, CancellationToken cancellationToken) =>
-        _dbContext.TransactionAsync(_ => operation(), new TransactionOptions { IsolationLevel = IsolationLevel.Serializable }, cancellationToken);
+    private Task ExecuteSerializableAsync(Func<Task> operation, CancellationToken cancellationToken)
+    {
+        return _dbContext.TransactionAsync(_ => operation(), new TransactionOptions { IsolationLevel = IsolationLevel.Serializable }, cancellationToken);
+    }
 
     private static List<SysOrganizationItemDto> BuildTree(IReadOnlyCollection<SysOrganization> organizations)
     {
@@ -205,20 +218,17 @@ public sealed class SysOrganizationManager(
         return roots;
     }
 
-    private static SysOrganizationItemDto Map(SysOrganization organization) => new()
+    private static SysOrganizationItemDto Map(SysOrganization organization)
     {
-        Id = organization.Id,
-        Name = organization.Name,
-        ExternalId = organization.ExternalId,
-        ParentId = organization.ParentId
-    };
+        return SysOrganizationItemDto.FromEntity(organization);
+    }
 
     private static string NormalizeName(string? value)
     {
         string name = value?.Trim() ?? string.Empty;
         if (name.Length == 0)
         {
-            throw new BusinessException(SysOrganizationLocalizer.NameRequired, StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.System_OrganizationNameRequired, StatusCodes.Status400BadRequest);
         }
 
         return name;

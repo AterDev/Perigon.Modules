@@ -25,9 +25,7 @@ public sealed class SysUserEndpoints : RestEndpointBase
         group.MapGet("/refresh_token", RefreshTokenAsync).AllowAnonymous().RequireRateLimiting(WebConst.Limited);
         group.MapPost("/logout/{id}", LogoutAsync);
         group.MapGet("", FilterAsync).RequireAuthorization(WebConst.SuperAdmin);
-        group.MapGet("/options", SearchOptionsAsync)
-            .WithSummary("按姓名、账号、邮箱或 ID 查询审核人与通知收件人")
-            .RequireAuthorization(WebConst.AdminUser);
+        group.MapGet("/options", SearchOptionsAsync).RequireAuthorization(WebConst.AdminUser);
         group.MapPost("", AddAsync).RequireAuthorization(WebConst.SuperAdmin);
         group.MapPatch("/changePassword", ChangePasswordAsync);
         group.MapPatch("/{id}", UpdateAsync).RequireAuthorization(WebConst.SuperAdmin);
@@ -35,7 +33,8 @@ public sealed class SysUserEndpoints : RestEndpointBase
         group.MapDelete("/{id}", DeleteAsync).RequireAuthorization(WebConst.SuperAdmin);
     }
 
-    private static async Task<Results<BadRequest<string>, Conflict<string>, Ok>> SendVerifyCodeAsync(
+    /// <summary>发送用户邮箱验证码。</summary>
+    public static async Task<Results<BadRequest<string>, Conflict<string>, Ok>> SendVerifyCodeAsync(
         string email,
         SysUserManager manager,
         CacheService cache,
@@ -43,20 +42,21 @@ public sealed class SysUserEndpoints : RestEndpointBase
     {
         if (!await manager.IsExistAsync(email))
         {
-            return TypedResults.BadRequest(Localizer.UserNotFound);
+            return TypedResults.BadRequest(Localizer.System_UserNotFound);
         }
 
         var key = WebConst.VerifyCodeCachePrefix + email;
         if (await cache.GetValueAsync<string>(key) is not null)
         {
-            return TypedResults.Conflict(Localizer.VerifyCodeAlreadySent);
+            return TypedResults.Conflict(Localizer.System_VerifyCodeAlreadySent);
         }
 
         await cache.SetValueAsync(key, SysUserManager.GetCaptcha(), 60 * 5);
         return TypedResults.Ok();
     }
 
-    private static async Task<AccessTokenDto> LoginAsync(
+    /// <summary>使用账号凭据登录。</summary>
+    public static async Task<AccessTokenDto> LoginAsync(
         SysLoginDto dto,
         SysUserManager manager,
         HttpRequest request,
@@ -66,7 +66,8 @@ public sealed class SysUserEndpoints : RestEndpointBase
         return await manager.LoginAsync(dto, client);
     }
 
-    private static async Task<Results<NotFound<string>, Ok<SysUserInfoDto>>> GetUserInfoAsync(
+    /// <summary>获取当前用户信息。</summary>
+    public static async Task<Results<NotFound<string>, Ok<SysUserInfoDto>>> GetUserInfoAsync(
         SysUserManager manager,
         SysRoleManager roleManager,
         SysDataScopeGroupManager dataScopeGroupManager,
@@ -76,7 +77,7 @@ public sealed class SysUserEndpoints : RestEndpointBase
         var entity = await manager.GetSysUserAsync(user.UserId);
         if (entity is null)
         {
-            return TypedResults.NotFound(Localizer.NotFoundUser);
+            return TypedResults.NotFound(Localizer.System_NotFoundUser);
         }
 
         var menus = entity.SysUserRoles is null
@@ -94,7 +95,8 @@ public sealed class SysUserEndpoints : RestEndpointBase
         });
     }
 
-    private static async Task<Results<ForbidHttpResult, Ok<AccessTokenDto>>> RefreshTokenAsync(
+    /// <summary>刷新访问令牌。</summary>
+    public static async Task<Results<ForbidHttpResult, Ok<AccessTokenDto>>> RefreshTokenAsync(
         string refreshToken,
         SysUserManager manager,
         SysConfigManager configManager,
@@ -130,7 +132,8 @@ public sealed class SysUserEndpoints : RestEndpointBase
         return TypedResults.Ok(token);
     }
 
-    private static async Task<Results<NotFound, Ok>> LogoutAsync(
+    /// <summary>退出用户登录。</summary>
+    public static async Task<Results<NotFound, Ok>> LogoutAsync(
         Guid id,
         SysUserManager manager,
         CacheService cache,
@@ -145,17 +148,26 @@ public sealed class SysUserEndpoints : RestEndpointBase
         return TypedResults.Ok();
     }
 
-    private static Task<PageList<SysUserItemDto>> FilterAsync(
+    /// <summary>分页查询用户。</summary>
+    public static Task<PageList<SysUserItemDto>> FilterAsync(
         [AsParameters] SysUserFilterDto filter,
         SysUserManager manager,
-        CancellationToken cancellationToken) => manager.ToPageAsync(filter);
+        CancellationToken cancellationToken)
+    {
+        return manager.ToPageAsync(filter);
+    }
 
-    private static Task<SysUserOptionDto[]> SearchOptionsAsync(
+    /// <summary>查询审核人和通知收件人选项。</summary>
+    public static Task<SysUserOptionDto[]> SearchOptionsAsync(
         string? search,
         SysUserManager manager,
-        CancellationToken cancellationToken) => manager.SearchOptionsAsync(search, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        return manager.SearchOptionsAsync(search, cancellationToken);
+    }
 
-    private static async Task<Created<SysUser>> AddAsync(
+    /// <summary>创建用户。</summary>
+    public static async Task<Created<SysUserMutationDto>> AddAsync(
         SysUserAddDto dto,
         SysUserManager manager,
         SysRoleManager roleManager,
@@ -166,10 +178,11 @@ public sealed class SysUserEndpoints : RestEndpointBase
             ? await roleManager.ListAsync(r => roleIds.Contains(r.Id))
             : null;
         var entity = await manager.AddAsync(dto, roles);
-        return TypedResults.Created($"/api/SysUser/{entity.Id}", entity);
+        return TypedResults.Created($"/api/SysUser/{entity.Id}", SysUserMutationDto.FromEntity(entity));
     }
 
-    private static async Task<Ok<SysUser>> UpdateAsync(
+    /// <summary>更新用户。</summary>
+    public static async Task<Ok<SysUserMutationDto>> UpdateAsync(
         Guid id,
         SysUserUpdateDto dto,
         SysUserManager manager,
@@ -183,10 +196,11 @@ public sealed class SysUserEndpoints : RestEndpointBase
             [] => [],
             _ => await roleManager.ListAsync(r => roleIds.Contains(r.Id))
         };
-        return TypedResults.Ok(await manager.UpdateAsync(id, dto, roles));
+        return TypedResults.Ok(SysUserMutationDto.FromEntity(await manager.UpdateAsync(id, dto, roles)));
     }
 
-    private static async Task<Results<NotFound<string>, ProblemHttpResult, Ok<bool>>> ChangePasswordAsync(
+    /// <summary>修改当前用户密码。</summary>
+    public static async Task<Results<NotFound<string>, ProblemHttpResult, Ok<bool>>> ChangePasswordAsync(
         string password,
         string newPassword,
         SysUserManager manager,
@@ -202,13 +216,14 @@ public sealed class SysUserEndpoints : RestEndpointBase
         var entity = await manager.FindAsync(user.UserId);
         if (entity is null || !HashCrypto.Validate(password, entity.PasswordSalt, entity.PasswordHash))
         {
-            return TypedResults.Problem(localizer.Get(Localizer.InvalidUserOrPassword));
+            return TypedResults.Problem(localizer.Get(Localizer.System_InvalidUserOrPassword));
         }
 
         return TypedResults.Ok(await manager.ChangePasswordAsync(entity, newPassword));
     }
 
-    private static async Task<Results<NotFound, Ok<SysUserDetailDto>>> GetDetailAsync(
+    /// <summary>获取用户详情。</summary>
+    public static async Task<Results<NotFound, Ok<SysUserDetailDto>>> GetDetailAsync(
         Guid id,
         SysUserManager manager,
         CancellationToken cancellationToken)
@@ -217,7 +232,8 @@ public sealed class SysUserEndpoints : RestEndpointBase
         return result is null ? TypedResults.NotFound() : TypedResults.Ok(result);
     }
 
-    private static async Task<NoContent> DeleteAsync(
+    /// <summary>删除用户。</summary>
+    public static async Task<NoContent> DeleteAsync(
         Guid id,
         SysUserManager manager,
         CancellationToken cancellationToken)

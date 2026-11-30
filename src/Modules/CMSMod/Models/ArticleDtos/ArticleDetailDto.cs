@@ -1,3 +1,5 @@
+using CMSMod.Models.ArticleCategoryDtos;
+
 namespace CMSMod.Models.ArticleDtos;
 
 /// <summary>
@@ -68,7 +70,7 @@ public class ArticleDetailDto
     /// <summary>
     /// 所属目录。
     /// </summary>
-    public ArticleCategory Catalog { get; set; } = default!;
+    public ArticleCategoryDetailDto? Catalog { get; set; }
 
     /// <summary>
     /// 所属目录 ID。
@@ -85,6 +87,9 @@ public class ArticleDetailDto
     /// </summary>
     public Guid Id { get; set; } = Guid.NewGuid();
 
+    /// <summary>是否已软删除。</summary>
+    public bool IsDeleted { get; set; }
+
     /// <summary>
     /// 创建时间。
     /// </summary>
@@ -94,4 +99,29 @@ public class ArticleDetailDto
     /// 最后更新时间。
     /// </summary>
     public DateTimeOffset UpdatedTime { get; set; } = DateTimeOffset.UtcNow;
+
+    /// <summary>从文章创建详情。</summary>
+    public static ArticleDetailDto FromEntity(Article entity, ArticleCategory? catalog)
+    {
+        return new ArticleDetailDto
+        {
+            Id = entity.Id,
+            Title = entity.Title,
+            Description = entity.Description,
+            Content = entity.Content,
+            Authors = entity.Authors,
+            LanguageType = entity.LanguageType,
+            BlogType = entity.ContentType,
+            IsAudit = entity.IsAudit,
+            IsPublic = entity.IsPublic,
+            IsOriginal = entity.IsOriginal,
+            UserId = entity.UserId,
+            CatalogId = entity.CatalogId,
+            Catalog = catalog is null ? null : ArticleCategoryDetailDto.FromEntity(catalog, null),
+            IsDeleted = entity.IsDeleted,
+            ViewCount = entity.ViewCount,
+            CreatedTime = entity.CreatedTime,
+            UpdatedTime = entity.UpdatedTime,
+        };
+    }
 }

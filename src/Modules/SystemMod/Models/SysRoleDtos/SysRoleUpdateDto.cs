@@ -1,3 +1,5 @@
+using Entity.SystemMod;
+
 namespace SystemMod.Models.SysRoleDtos;
 
 /// <summary>
@@ -22,4 +24,25 @@ public class SysRoleUpdateDto
     /// 是否系统内置
     /// </summary>
     public bool? IsSystem { get; set; }
+
+    /// <summary>
+    /// 将已提交的字段应用到系统角色实体。
+    /// </summary>
+    public void ApplyTo(SysRole entity)
+    {
+        if (Name is not null)
+        {
+            entity.Name = Name;
+        }
+
+        if (NameValue is not null)
+        {
+            entity.NameValue = NameValue;
+        }
+
+        if (IsSystem is bool isSystem)
+        {
+            entity.IsSystem = isSystem;
+        }
+    }
 }

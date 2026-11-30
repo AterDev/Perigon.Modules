@@ -79,9 +79,9 @@ export class SysRoleIndexComponent {
     this.dialog
       .open(ConfirmDialogComponent, {
         data: {
-          title: this.translate.instant(this.i18nKeys.common.confirmDelete),
+          title: this.translate.instant(this.i18nKeys.system.common.confirmDelete),
           content: this.translate.instant(
-            this.i18nKeys.systemRole.deleteConfirm,
+            this.i18nKeys.system.role.deleteConfirm,
             {
               name: role.name,
             },
@@ -93,8 +93,8 @@ export class SysRoleIndexComponent {
         if (!confirmed) return;
         this.client.sysRole.delete(role.id).subscribe(() => {
           this.snackBar.open(
-            this.translate.instant(this.i18nKeys.systemRole.deleteSuccess),
-            this.translate.instant(this.i18nKeys.common.close),
+            this.translate.instant(this.i18nKeys.system.role.deleteSuccess),
+            this.translate.instant(this.i18nKeys.system.common.close),
             { duration: 2500 },
           );
           this.load();

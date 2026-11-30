@@ -20,5 +20,12 @@ public class ResTagUpdateDto
     /// Material Icons 图标名称，可选。
     /// </summary>
     [StringLength(60)] public string? Icon { get; set; }
+
+    public void ApplyTo(ResTag entity)
+    {
+        entity.Name = Name;
+        entity.Color = Color;
+        entity.Icon = Icon;
+    }
 }
 

@@ -1,6 +1,6 @@
 import { LanguageType } from '../entity/language-type.model';
 import { ContentType } from '../entity/content-type.model';
-import { ArticleCategory } from '../entity/article-category.model';
+import { ArticleCategoryDetailDto } from './article-category-detail-dto.model';
 
 /**
  * 文章详情。
@@ -29,7 +29,7 @@ export interface ArticleDetailDto {
   /** 作者用户 ID。 */
   userId: string;
   /** 目录 */
-  catalog: ArticleCategory;
+  catalog: ArticleCategoryDetailDto | null;
   /** 所属目录 ID。 */
   catalogId: string;
   /** 浏览量。 */
@@ -40,4 +40,6 @@ export interface ArticleDetailDto {
   createdTime: Date;
   /** 最后更新时间。 */
   updatedTime: Date;
+  /** 是否已软删除。 */
+  isDeleted: boolean;
 }

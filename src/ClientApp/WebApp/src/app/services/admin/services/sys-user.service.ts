@@ -7,7 +7,7 @@ import { SysUserInfoDto } from '../models/system-mod/sys-user-info-dto.model';
 import { PageList } from '../models/perigon/page-list.model';
 import { SysUserItemDto } from '../models/system-mod/sys-user-item-dto.model';
 import { SysUserAddDto } from '../models/system-mod/sys-user-add-dto.model';
-import { SysUser } from '../models/entity/sys-user.model';
+import { SysUserMutationDto } from '../models/system-mod/sys-user-mutation-dto.model';
 import { SysUserUpdateDto } from '../models/system-mod/sys-user-update-dto.model';
 import { SysUserDetailDto } from '../models/system-mod/sys-user-detail-dto.model';
 /**
@@ -76,18 +76,18 @@ export class SysUserService extends BaseService {
    * 新增 ✅
    * @param data SysUserAddDto
    */
-  add(data: SysUserAddDto): Observable<SysUser> {
+  add(data: SysUserAddDto): Observable<SysUserMutationDto> {
     const _url = `/api/SysUser`;
-    return this.request<SysUser>('post', _url, data);
+    return this.request<SysUserMutationDto>('post', _url, data);
   }
   /**
    * 更新 ✅
    * @param id
    * @param data SysUserUpdateDto
    */
-  update(id: string, data: SysUserUpdateDto): Observable<SysUser> {
+  update(id: string, data: SysUserUpdateDto): Observable<SysUserMutationDto> {
     const _url = `/api/SysUser/${id}`;
-    return this.request<SysUser>('patch', _url, data);
+    return this.request<SysUserMutationDto>('patch', _url, data);
   }
   /**
    * 详情 ✅

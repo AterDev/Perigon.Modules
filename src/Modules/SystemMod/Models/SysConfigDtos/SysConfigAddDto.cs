@@ -1,3 +1,5 @@
+using Entity.SystemMod;
+
 namespace SystemMod.Models.SysConfigDtos;
 
 /// <summary>
@@ -7,7 +9,10 @@ namespace SystemMod.Models.SysConfigDtos;
 public class SysConfigAddDto
 {
     [StringLength(100)]
-    public required string Key { get; set; }
+    public required string Key
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 以json字符串形式存储
@@ -16,16 +21,41 @@ public class SysConfigAddDto
     public string Value { get; set; } = string.Empty;
 
     [StringLength(500)]
-    public string? Description { get; set; }
+    public string? Description
+    {
+        get; set;
+    }
     public bool Valid { get; set; } = true;
 
     /// <summary>
     /// 是否属于系统配置
     /// </summary>
-    public bool IsSystem { get; set; }
+    public bool IsSystem
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 组
     /// </summary>
-    public string? GroupName { get; set; }
+    public string? GroupName
+    {
+        get; set;
+    }
+
+    /// <summary>
+    /// 创建系统配置实体。
+    /// </summary>
+    public SysConfig ToEntity()
+    {
+        return new SysConfig
+        {
+            Key = Key,
+            Value = Value,
+            Description = Description,
+            Valid = Valid,
+            IsSystem = IsSystem,
+            GroupName = GroupName ?? string.Empty
+        };
+    }
 }

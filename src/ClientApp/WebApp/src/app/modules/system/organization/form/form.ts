@@ -85,10 +85,10 @@ export class SysOrganizationFormComponent {
         this.snackBar.open(
           this.translate.instant(
             this.editing
-              ? this.i18nKeys.systemOrganization.updateSuccess
-              : this.i18nKeys.systemOrganization.createSuccess,
+              ? this.i18nKeys.system.organization.updateSuccess
+              : this.i18nKeys.system.organization.createSuccess,
           ),
-          this.translate.instant(this.i18nKeys.common.close),
+          this.translate.instant(this.i18nKeys.system.common.close),
           { duration: 2500 },
         );
         this.dialogRef.close({ saved: true });

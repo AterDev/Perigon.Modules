@@ -22,19 +22,30 @@ public sealed class SysMenuEndpoints : RestEndpointBase
         group.MapGet("/{id}", GetDetailAsync);
     }
 
-    private static Task<PageList<SysMenu>> FilterAsync(
+    /// <summary>分页查询系统菜单。</summary>
+    public static async Task<PageList<SysMenuMutationDto>> FilterAsync(
         SysMenuFilterDto filter,
         SysMenuManager manager,
-        CancellationToken cancellationToken) => manager.FilterAsync(filter);
+        CancellationToken cancellationToken)
+    {
+        PageList<SysMenu> result = await manager.FilterAsync(filter);
+        return new PageList<SysMenuMutationDto>
+        {
+            Count = result.Count,
+            PageIndex = result.PageIndex,
+            Data = result.Data.Select(SysMenuMutationDto.FromEntity).ToList()
+        };
+    }
 
-    private static async Task<Results<ForbidHttpResult, Ok<bool>>> SyncSysMenusAsync(
+    /// <summary>同步系统菜单。</summary>
+    public static async Task<Results<ForbidHttpResult, Ok<bool>>> SyncSysMenusAsync(
         string token,
         List<SysMenuSyncDto> menus,
         SysMenuManager manager,
         IWebHostEnvironment environment,
         CancellationToken cancellationToken)
     {
-        if (environment.IsProduction() || token != "MyProjectNameDefaultKey")
+        if (environment.IsProduction() || token != "Perigon.ModulesDefaultKey")
         {
             return TypedResults.Forbid();
         }
@@ -44,7 +55,8 @@ public sealed class SysMenuEndpoints : RestEndpointBase
             : TypedResults.Ok(await manager.SyncSysMenusAsync(menus));
     }
 
-    private static async Task<Results<NotFound<string>, Created<SysMenu>>> AddAsync(
+    /// <summary>创建系统菜单。</summary>
+    public static async Task<Results<NotFound<string>, Created<SysMenuMutationDto>>> AddAsync(
         SysMenuAddDto dto,
         SysMenuManager manager,
         Localizer localizer,
@@ -52,14 +64,15 @@ public sealed class SysMenuEndpoints : RestEndpointBase
     {
         if (dto.ParentId is not null && !await manager.ExistAsync(dto.ParentId.Value))
         {
-            return TypedResults.NotFound(localizer.Get(Localizer.NotFoundResource));
+            return TypedResults.NotFound(localizer.Get(Localizer.System_NotFoundResource));
         }
 
         var entity = await manager.AddAsync(dto);
-        return TypedResults.Created($"/api/SysMenu/{entity.Id}", entity);
+        return TypedResults.Created($"/api/SysMenu/{entity.Id}", SysMenuMutationDto.FromEntity(entity));
     }
 
-    private static async Task<Results<NotFound<string>, Ok<bool>>> UpdateAsync(
+    /// <summary>更新系统菜单。</summary>
+    public static async Task<Results<NotFound<string>, Ok<bool>>> UpdateAsync(
         Guid id,
         SysMenuUpdateDto dto,
         SysMenuManager manager,
@@ -68,19 +81,22 @@ public sealed class SysMenuEndpoints : RestEndpointBase
     {
         if (await manager.FindAsync(id) is null)
         {
-            return TypedResults.NotFound(localizer.Get(Localizer.NotFoundResource));
+            return TypedResults.NotFound(localizer.Get(Localizer.System_NotFoundResource));
         }
 
         await manager.EditAsync(id, dto);
         return TypedResults.Ok(true);
     }
 
-    private static async Task<Results<NotFound, Ok<SysMenu>>> GetDetailAsync(
+    /// <summary>获取系统菜单详情。</summary>
+    public static async Task<Results<NotFound, Ok<SysMenuMutationDto>>> GetDetailAsync(
         Guid id,
         SysMenuManager manager,
         CancellationToken cancellationToken)
     {
         var entity = await manager.FindAsync(id);
-        return entity is null ? TypedResults.NotFound() : TypedResults.Ok(entity);
+        return entity is null
+            ? TypedResults.NotFound()
+            : TypedResults.Ok(SysMenuMutationDto.FromEntity(entity));
     }
 }

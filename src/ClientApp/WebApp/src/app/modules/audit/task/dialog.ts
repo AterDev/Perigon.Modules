@@ -45,7 +45,7 @@ export class AuditTaskDialogComponent {
         this.loading.set(false);
         this.snackBar.open(
           this.translate.instant(this.i18nKeys.audit.messages.loadTaskFail),
-          this.translate.instant(this.i18nKeys.common.close),
+          this.translate.instant(this.i18nKeys.audit.common.close),
           { duration: 3000 },
         );
       },
@@ -69,7 +69,7 @@ export class AuditTaskDialogComponent {
               ? this.i18nKeys.audit.messages.approved
               : this.i18nKeys.audit.messages.rejected,
           ),
-          this.translate.instant(this.i18nKeys.common.close),
+          this.translate.instant(this.i18nKeys.audit.common.close),
           {
             duration: 2500,
           },
@@ -80,7 +80,7 @@ export class AuditTaskDialogComponent {
         this.saving = false;
         this.snackBar.open(
           this.translate.instant(this.i18nKeys.audit.messages.taskFail),
-          this.translate.instant(this.i18nKeys.common.close),
+          this.translate.instant(this.i18nKeys.audit.common.close),
           {
             duration: 3500,
           },

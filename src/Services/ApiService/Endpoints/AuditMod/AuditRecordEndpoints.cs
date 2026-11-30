@@ -7,6 +7,7 @@ using Share.Implement;
 
 namespace ApiService.Endpoints;
 
+/// <summary>审核记录业务端点。</summary>
 public sealed class AuditRecordEndpoints : RestEndpointBase
 {
     public static void MapEndpoints(IEndpointRouteBuilder endpoints)
@@ -18,6 +19,7 @@ public sealed class AuditRecordEndpoints : RestEndpointBase
         group.MapPost("/{id:guid}/withdraw", WithdrawAsync);
     }
 
+    /// <summary>提交审核记录。</summary>
     public static async Task<RestEndpointBase.ApiResult<AuditRecordDetailDto>> SubmitAsync(
         AuditRecordSubmitDto dto,
         AuditSubmissionManager submission,
@@ -38,28 +40,37 @@ public sealed class AuditRecordEndpoints : RestEndpointBase
             cancellationToken);
         var detail = await manager.GetAsync(record.Id, cancellationToken);
         return detail is null
-            ? NotFound(Localizer.NotFoundResource)
+            ? NotFound(Localizer.Audit_NotFoundResource)
             : TypedResults.Created($"/api/audit-records/{record.Id}", detail);
     }
 
+    /// <summary>查询当前用户的审核记录。</summary>
     public static Task<PageList<AuditRecordItemDto>> MineAsync(
         [AsParameters] AuditRecordFilterDto filter,
         AuditRecordManager manager,
-        CancellationToken cancellationToken) => manager.FilterMineAsync(filter, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        return manager.FilterMineAsync(filter, cancellationToken);
+    }
 
+    /// <summary>获取审核记录详情。</summary>
     public static async Task<RestEndpointBase.ApiResult<AuditRecordDetailDto>> GetAsync(
         Guid id,
         AuditRecordManager manager,
         CancellationToken cancellationToken)
     {
         var result = await manager.GetAsync(id, cancellationToken);
-        return result is null ? NotFound(Localizer.NotFoundResource) : result;
+        return result is null ? NotFound(Localizer.Audit_NotFoundResource) : result;
     }
 
+    /// <summary>撤回审核记录。</summary>
     public static Task<AuditRecordDetailDto> WithdrawAsync(
         Guid id,
         AuditRecordWithdrawDto dto,
         IUserContext user,
         AuditRecordManager manager,
-        CancellationToken cancellationToken) => manager.WithdrawAsync(id, user.UserId, dto, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        return manager.WithdrawAsync(id, user.UserId, dto, cancellationToken);
+    }
 }

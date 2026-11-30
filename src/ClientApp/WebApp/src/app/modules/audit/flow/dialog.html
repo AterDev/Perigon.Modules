@@ -32,7 +32,7 @@
     <div class="steps-header d-flex align-items-center justify-content-between">
       <h3>{{ i18nKeys.audit.steps | translate }}</h3>
       <button mat-stroked-button type="button" (click)="addStep()">
-        <mat-icon>add</mat-icon>{{ i18nKeys.common.add | translate }}
+        <mat-icon>add</mat-icon>{{ i18nKeys.audit.common.add | translate }}
       </button>
     </div>
     <p class="step-hint">{{ i18nKeys.audit.stepHint | translate }}</p>
@@ -47,7 +47,7 @@
           type="button"
           (click)="removeStep(index)"
           [disabled]="steps.length === 1"
-          [attr.aria-label]="i18nKeys.common.delete | translate"
+          [attr.aria-label]="i18nKeys.audit.common.delete | translate"
         >
           <mat-icon class="error">delete</mat-icon>
         </button>
@@ -78,7 +78,7 @@
 </mat-dialog-content>
 <mat-dialog-actions align="end"
   ><button mat-button mat-dialog-close [disabled]="saving">
-    {{ i18nKeys.common.cancel | translate }}</button
+    {{ i18nKeys.audit.common.cancel | translate }}</button
   ><button
     mat-flat-button
     color="primary"

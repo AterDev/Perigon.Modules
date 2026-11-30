@@ -6,7 +6,8 @@
     "start": "pnpm i18n:keys && ng serve",
     "build": "pnpm i18n:keys && ng build",
     "watch": "ng build --watch --configuration development",
-    "i18n:keys": "node scripts/i18n-keys.js"
+    "i18n:keys": "node scripts/i18n-keys.js",
+    "i18n:check": "node scripts/check-module-i18n.js"
   },
   "private": true,
   "engines": {

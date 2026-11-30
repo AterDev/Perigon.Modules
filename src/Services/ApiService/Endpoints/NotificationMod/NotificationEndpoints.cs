@@ -52,14 +52,23 @@ public sealed class NotificationEndpoints : RestEndpointBase
         admin.MapPost("/recovery", RecoverAsync);
     }
 
+    /// <summary>分页查询通知。</summary>
     public static Task<PageList<InAppNotificationItemDto>> FilterAsync(
         InAppNotificationFilterDto filter,
-        NotificationManager manager) => manager.FilterAsync(filter);
+        NotificationManager manager)
+    {
+        return manager.FilterAsync(filter);
+    }
 
+    /// <summary>获取通知详情。</summary>
     public static Task<InAppNotificationDetailDto?> DetailAsync(
         Guid id,
-        NotificationManager manager) => manager.GetAsync(id);
+        NotificationManager manager)
+    {
+        return manager.GetAsync(id);
+    }
 
+    /// <summary>创建通知。</summary>
     public static async Task<RestEndpointBase.ApiResult<InAppNotificationDetailDto>> AddAsync(
         InAppNotificationAddDto dto,
         NotificationManager manager,
@@ -73,9 +82,13 @@ public sealed class NotificationEndpoints : RestEndpointBase
         return TypedResults.Created($"/api/Notification/{result.Id}", result);
     }
 
-    public static Task<bool> UpdateAsync(Guid id, InAppNotificationUpdateDto dto, NotificationManager manager) =>
-        manager.UpdateAsync(id, dto);
+    /// <summary>更新通知。</summary>
+    public static Task<bool> UpdateAsync(Guid id, InAppNotificationUpdateDto dto, NotificationManager manager)
+    {
+        return manager.UpdateAsync(id, dto);
+    }
 
+    /// <summary>发布通知。</summary>
     public static async Task<RestEndpointBase.ApiResult<bool>> PublishAsync(
         Guid id,
         NotificationManager manager,
@@ -92,73 +105,148 @@ public sealed class NotificationEndpoints : RestEndpointBase
         return TypedResults.NoContent();
     }
 
-    public static Task<bool> DeleteAsync(Guid id, NotificationManager manager) => manager.DeleteAsync(id);
+    /// <summary>删除通知。</summary>
+    public static Task<bool> DeleteAsync(Guid id, NotificationManager manager)
+    {
+        return manager.DeleteAsync(id);
+    }
 
+    /// <summary>查询当前用户的通知。</summary>
     public static Task<PageList<InAppNotificationItemDto>> MineAsync(
         InAppNotificationFilterDto filter,
-        NotificationManager manager) => manager.MineAsync(filter);
+        NotificationManager manager)
+    {
+        return manager.MineAsync(filter);
+    }
 
-    public static Task<InAppNotificationDetailDto> MineDetailAsync(Guid id, NotificationManager manager) =>
-        manager.MineDetailAsync(id);
+    /// <summary>获取当前用户的通知详情。</summary>
+    public static Task<InAppNotificationDetailDto> MineDetailAsync(Guid id, NotificationManager manager)
+    {
+        return manager.MineDetailAsync(id);
+    }
 
-    public static Task<int> UnreadCountAsync(NotificationManager manager) => manager.UnreadCountAsync();
+    /// <summary>获取当前用户的未读通知数量。</summary>
+    public static Task<int> UnreadCountAsync(NotificationManager manager)
+    {
+        return manager.UnreadCountAsync();
+    }
 
-    public static Task<InAppNotificationReadDto> ReadAsync(Guid id, NotificationManager manager) =>
-        manager.ReadAsync(id);
+    /// <summary>标记通知为已读。</summary>
+    public static Task<InAppNotificationReadDto> ReadAsync(Guid id, NotificationManager manager)
+    {
+        return manager.ReadAsync(id);
+    }
 
+    /// <summary>查询通知来源。</summary>
     public static Task<PageList<NotificationSourceItemDto>> SourcesAsync(
         FilterBase filter,
-        NotificationManager manager) => manager.SourcesAsync(filter);
+        NotificationManager manager)
+    {
+        return manager.SourcesAsync(filter);
+    }
 
+    /// <summary>创建通知来源。</summary>
     public static Task<NotificationSourceItemDto> AddSourceAsync(
         NotificationSourceAddDto dto,
-        NotificationManager manager) => manager.SaveSourceAsync(null, dto);
+        NotificationManager manager)
+    {
+        return manager.SaveSourceAsync(null, dto);
+    }
 
+    /// <summary>更新通知来源。</summary>
     public static Task<NotificationSourceItemDto> UpdateSourceAsync(
         Guid id,
         NotificationSourceUpdateDto dto,
-        NotificationManager manager) => manager.SaveSourceAsync(id, dto);
+        NotificationManager manager)
+    {
+        return manager.SaveSourceAsync(id, dto);
+    }
 
-    public static Task<bool> DeleteSourceAsync(Guid id, NotificationManager manager) => manager.DeleteSourceAsync(id);
+    /// <summary>删除通知来源。</summary>
+    public static Task<bool> DeleteSourceAsync(Guid id, NotificationManager manager)
+    {
+        return manager.DeleteSourceAsync(id);
+    }
 
+    /// <summary>查询通知接收器。</summary>
     public static Task<PageList<NotificationReceiverItemDto>> ReceiversAsync(
         FilterBase filter,
-        NotificationManager manager) => manager.ReceiversAsync(filter);
+        NotificationManager manager)
+    {
+        return manager.ReceiversAsync(filter);
+    }
 
+    /// <summary>创建通知接收器。</summary>
     public static Task<NotificationReceiverItemDto> AddReceiverAsync(
         NotificationReceiverAddDto dto,
-        NotificationManager manager) => manager.SaveReceiverAsync(null, dto);
+        NotificationManager manager)
+    {
+        return manager.SaveReceiverAsync(null, dto);
+    }
 
+    /// <summary>更新通知接收器。</summary>
     public static Task<NotificationReceiverItemDto> UpdateReceiverAsync(
         Guid id,
         NotificationReceiverUpdateDto dto,
-        NotificationManager manager) => manager.SaveReceiverAsync(id, dto);
+        NotificationManager manager)
+    {
+        return manager.SaveReceiverAsync(id, dto);
+    }
 
-    public static Task<bool> DeleteReceiverAsync(Guid id, NotificationManager manager) => manager.DeleteReceiverAsync(id);
+    /// <summary>删除通知接收器。</summary>
+    public static Task<bool> DeleteReceiverAsync(Guid id, NotificationManager manager)
+    {
+        return manager.DeleteReceiverAsync(id);
+    }
 
+    /// <summary>查询通知规则。</summary>
     public static Task<PageList<NotificationRuleItemDto>> RulesAsync(
         FilterBase filter,
-        NotificationManager manager) => manager.RulesAsync(filter);
+        NotificationManager manager)
+    {
+        return manager.RulesAsync(filter);
+    }
 
+    /// <summary>创建通知规则。</summary>
     public static Task<NotificationRuleItemDto> AddRuleAsync(
         NotificationRuleAddDto dto,
-        NotificationManager manager) => manager.SaveRuleAsync(null, dto);
+        NotificationManager manager)
+    {
+        return manager.SaveRuleAsync(null, dto);
+    }
 
+    /// <summary>更新通知规则。</summary>
     public static Task<NotificationRuleItemDto> UpdateRuleAsync(
         Guid id,
         NotificationRuleUpdateDto dto,
-        NotificationManager manager) => manager.SaveRuleAsync(id, dto);
+        NotificationManager manager)
+    {
+        return manager.SaveRuleAsync(id, dto);
+    }
 
-    public static Task<bool> DeleteRuleAsync(Guid id, NotificationManager manager) => manager.DeleteRuleAsync(id);
+    /// <summary>删除通知规则。</summary>
+    public static Task<bool> DeleteRuleAsync(Guid id, NotificationManager manager)
+    {
+        return manager.DeleteRuleAsync(id);
+    }
 
+    /// <summary>查询通知事件。</summary>
     public static Task<PageList<NotificationEventItemDto>> EventsAsync(
         FilterBase filter,
-        NotificationManager manager) => manager.EventsAsync(filter);
+        NotificationManager manager)
+    {
+        return manager.EventsAsync(filter);
+    }
 
+    /// <summary>查询通知投递记录。</summary>
     public static Task<PageList<NotificationDeliveryItemDto>> DeliveriesAsync(
         FilterBase filter,
-        NotificationManager manager) => manager.DeliveriesAsync(filter);
+        NotificationManager manager)
+    {
+        return manager.DeliveriesAsync(filter);
+    }
 
+    /// <summary>恢复待处理的通知投递。</summary>
     public static async Task<NotificationRecoveryResultDto> RecoverAsync(
         NotificationRecoveryDto dto,
         NotificationRecoveryService recovery,

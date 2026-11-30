@@ -84,7 +84,7 @@ export class AuditFlowDialogComponent {
           this.loading.set(false);
           this.snackBar.open(
             this.translate.instant(this.i18nKeys.audit.messages.loadFlowFail),
-            this.translate.instant(this.i18nKeys.common.close),
+            this.translate.instant(this.i18nKeys.audit.common.close),
             { duration: 3000 },
           );
         },
@@ -124,7 +124,7 @@ export class AuditFlowDialogComponent {
     if (steps.some((step) => !step.name || step.auditorUserIds.length === 0)) {
       this.snackBar.open(
         this.translate.instant(this.i18nKeys.audit.messages.invalidSteps),
-        this.translate.instant(this.i18nKeys.common.close),
+        this.translate.instant(this.i18nKeys.audit.common.close),
         {
           duration: 3000,
         },
@@ -146,7 +146,7 @@ export class AuditFlowDialogComponent {
       next: () => {
         this.snackBar.open(
           this.translate.instant(this.i18nKeys.audit.messages.saved),
-          this.translate.instant(this.i18nKeys.common.close),
+          this.translate.instant(this.i18nKeys.audit.common.close),
           { duration: 2200 },
         );
         this.dialogRef.close(true);
@@ -155,7 +155,7 @@ export class AuditFlowDialogComponent {
         this.saving = false;
         this.snackBar.open(
           this.translate.instant(this.i18nKeys.audit.messages.saveFail),
-          this.translate.instant(this.i18nKeys.common.close),
+          this.translate.instant(this.i18nKeys.audit.common.close),
           { duration: 3500 },
         );
       },

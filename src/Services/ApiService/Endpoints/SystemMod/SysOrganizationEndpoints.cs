@@ -19,11 +19,16 @@ public sealed class SysOrganizationEndpoints : RestEndpointBase
         group.MapDelete("/{id:guid}", DeleteAsync);
     }
 
-    private static Task<List<SysOrganizationItemDto>> ListTreeAsync(
+    /// <summary>获取组织树。</summary>
+    public static Task<List<SysOrganizationItemDto>> ListTreeAsync(
         SysOrganizationManager manager,
-        CancellationToken cancellationToken) => manager.ListTreeAsync(cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        return manager.ListTreeAsync(cancellationToken);
+    }
 
-    private static async Task<Created<SysOrganizationItemDto>> AddAsync(
+    /// <summary>创建组织。</summary>
+    public static async Task<Created<SysOrganizationItemDto>> AddAsync(
         SysOrganizationAddDto dto,
         SysOrganizationManager manager,
         CancellationToken cancellationToken)
@@ -32,7 +37,8 @@ public sealed class SysOrganizationEndpoints : RestEndpointBase
         return TypedResults.Created($"/api/SysOrganization/{organization.Id}", organization);
     }
 
-    private static async Task<Ok<SysOrganizationItemDto>> UpdateAsync(
+    /// <summary>更新组织。</summary>
+    public static async Task<Ok<SysOrganizationItemDto>> UpdateAsync(
         Guid id,
         SysOrganizationUpdateDto dto,
         SysOrganizationManager manager,
@@ -42,7 +48,8 @@ public sealed class SysOrganizationEndpoints : RestEndpointBase
         return TypedResults.Ok(organization);
     }
 
-    private static async Task<NoContent> DeleteAsync(
+    /// <summary>删除组织。</summary>
+    public static async Task<NoContent> DeleteAsync(
         Guid id,
         SysOrganizationManager manager,
         CancellationToken cancellationToken)

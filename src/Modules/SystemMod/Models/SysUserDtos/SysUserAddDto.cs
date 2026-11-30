@@ -1,3 +1,5 @@
+using Entity.SystemMod;
+
 namespace SystemMod.Models.SysUserDtos;
 
 /// <summary>
@@ -53,4 +55,20 @@ public class SysUserAddDto
     /// 性别
     /// </summary>
     public GenderType Sex { get; set; } = GenderType.Male;
+
+    /// <summary>
+    /// 创建系统用户实体。
+    /// </summary>
+    public SysUser ToEntity()
+    {
+        return new SysUser
+        {
+            UserName = UserName,
+            RealName = RealName,
+            Email = Email!,
+            PhoneNumber = PhoneNumber,
+            Avatar = Avatar,
+            Sex = (Entity.SystemMod.Sex)Sex
+        };
+    }
 }

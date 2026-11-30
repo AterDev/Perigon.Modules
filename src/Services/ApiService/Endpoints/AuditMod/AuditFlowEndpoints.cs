@@ -7,6 +7,7 @@ using Share.Implement;
 
 namespace ApiService.Endpoints;
 
+/// <summary>审核流程管理端点。</summary>
 public sealed class AuditFlowEndpoints : RestEndpointBase
 {
     public static void MapEndpoints(IEndpointRouteBuilder endpoints)
@@ -21,20 +22,26 @@ public sealed class AuditFlowEndpoints : RestEndpointBase
         group.MapDelete("/{id:guid}", DeleteAsync);
     }
 
+    /// <summary>分页查询审核流程。</summary>
     public static Task<PageList<AuditFlowItemDto>> FilterAsync(
         [AsParameters] AuditFlowFilterDto filter,
         AuditFlowManager manager,
-        CancellationToken cancellationToken) => manager.FilterAsync(filter, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        return manager.FilterAsync(filter, cancellationToken);
+    }
 
+    /// <summary>获取审核流程详情。</summary>
     public static async Task<RestEndpointBase.ApiResult<AuditFlowDetailDto>> GetAsync(
         Guid id,
         AuditFlowManager manager,
         CancellationToken cancellationToken)
     {
         var result = await manager.GetAsync(id, cancellationToken);
-        return result is null ? NotFound(Localizer.NotFoundResource) : result;
+        return result is null ? NotFound(Localizer.Audit_NotFoundResource) : result;
     }
 
+    /// <summary>创建审核流程。</summary>
     public static async Task<RestEndpointBase.ApiResult<AuditFlowDetailDto>> AddAsync(
         AuditFlowAddDto dto,
         AuditFlowManager manager,
@@ -46,6 +53,7 @@ public sealed class AuditFlowEndpoints : RestEndpointBase
         return TypedResults.Created($"/api/admin/audit-flows/{result.Id}", result);
     }
 
+    /// <summary>更新审核流程。</summary>
     public static async Task<AuditFlowDetailDto> UpdateAsync(
         Guid id,
         AuditFlowUpdateDto dto,
@@ -63,11 +71,15 @@ public sealed class AuditFlowEndpoints : RestEndpointBase
         CancellationToken cancellationToken)
     {
         var requestedIds = steps.SelectMany(step => step.AuditorUserIds).Distinct().ToArray();
-        return requestedIds.Length == 0
-            ? []
-            : (await users.GetExistingUserIdsAsync(requestedIds, cancellationToken)).ToHashSet();
+        if (requestedIds.Length == 0)
+        {
+            return [];
+        }
+
+        return (await users.GetExistingUserIdsAsync(requestedIds, cancellationToken)).ToHashSet();
     }
 
+    /// <summary>启用或停用审核流程。</summary>
     public static async Task<RestEndpointBase.ApiResult<bool>> SetEnabledAsync(
         Guid id,
         AuditFlowEnabledUpdateDto dto,
@@ -78,6 +90,7 @@ public sealed class AuditFlowEndpoints : RestEndpointBase
         return TypedResults.NoContent();
     }
 
+    /// <summary>删除审核流程。</summary>
     public static async Task<RestEndpointBase.ApiResult<bool>> DeleteAsync(
         Guid id,
         AuditFlowManager manager,

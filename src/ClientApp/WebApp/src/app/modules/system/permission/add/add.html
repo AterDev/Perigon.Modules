@@ -1,26 +1,26 @@
-<h2 mat-dialog-title>{{ i18nKeys.common.add | translate }}</h2>
+<h2 mat-dialog-title>{{ i18nKeys.system.common.add | translate }}</h2>
 <mat-dialog-content>
   <form [formGroup]="form" (ngSubmit)="save()" class="dialog-form">
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>{{ i18nKeys.sysDataScope.name | translate }}</mat-label>
+      <mat-label>{{ i18nKeys.system.dataScope.name | translate }}</mat-label>
       <input matInput formControlName="name" />
       @if (form.controls.name.hasError('required')) {
-      <mat-error>{{ i18nKeys.validation.required | translate }}</mat-error>
+      <mat-error>{{ i18nKeys.system.validation.required | translate }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label
-        >{{ i18nKeys.sysDataScope.resourceCode | translate }}</mat-label
+        >{{ i18nKeys.system.dataScope.resourceCode | translate }}</mat-label
       >
       <input matInput formControlName="resourceCode" />
       @if (form.controls.resourceCode.hasError('required')) {
-      <mat-error>{{ i18nKeys.validation.required | translate }}</mat-error>
+      <mat-error>{{ i18nKeys.system.validation.required | translate }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>{{ i18nKeys.sysDataScope.scopeType | translate }}</mat-label>
+      <mat-label>{{ i18nKeys.system.dataScope.scopeType | translate }}</mat-label>
       <mat-select formControlName="scopeType">
         @for (type of typeOptions; track type.value) {
         <mat-option [value]="type.value"
@@ -32,36 +32,36 @@
 
     @if (isIncludeScope) {
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>{{ i18nKeys.sysDataScope.targetIds | translate }}</mat-label>
+      <mat-label>{{ i18nKeys.system.dataScope.targetIds | translate }}</mat-label>
       <textarea matInput formControlName="targetIdsText" rows="4"></textarea>
-      <mat-hint>{{ i18nKeys.sysDataScope.targetIdsHint | translate }}</mat-hint>
+      <mat-hint>{{ i18nKeys.system.dataScope.targetIdsHint | translate }}</mat-hint>
       @if (hasInvalidTargetIds) {
       <mat-error
-        >{{ i18nKeys.sysDataScope.invalidTargetIds | translate }}</mat-error
+        >{{ i18nKeys.system.dataScope.invalidTargetIds | translate }}</mat-error
       >
       }
     </mat-form-field>
     }
 
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>{{ i18nKeys.sysDataScope.group | translate }}</mat-label>
+      <mat-label>{{ i18nKeys.system.dataScope.group | translate }}</mat-label>
       <mat-select formControlName="groupId">
         @for (group of groups(); track group.id) {
         <mat-option [value]="group.id">{{ group.name }}</mat-option>
         }
       </mat-select>
       @if (form.controls.groupId.hasError('required')) {
-      <mat-error>{{ i18nKeys.validation.required | translate }}</mat-error>
+      <mat-error>{{ i18nKeys.system.validation.required | translate }}</mat-error>
       }
     </mat-form-field>
     @if (groups().length === 0) {
-    <p class="empty-hint">{{ i18nKeys.sysDataScope.noGroups | translate }}</p>
+    <p class="empty-hint">{{ i18nKeys.system.dataScope.noGroups | translate }}</p>
     }
   </form>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button type="button" mat-dialog-close>
-    {{ i18nKeys.common.cancel | translate }}
+    {{ i18nKeys.system.common.cancel | translate }}
   </button>
   <button
     mat-flat-button
@@ -69,6 +69,6 @@
     [disabled]="saving || groups().length === 0"
     (click)="save()"
   >
-    {{ i18nKeys.common.save | translate }}
+    {{ i18nKeys.system.common.save | translate }}
   </button>
 </mat-dialog-actions>
