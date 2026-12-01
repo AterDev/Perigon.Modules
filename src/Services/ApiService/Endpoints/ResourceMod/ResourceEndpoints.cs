@@ -12,7 +12,7 @@ public sealed class ResourceEndpoints : RestEndpointBase
     public static void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
         var group = MapGroup(endpoints, "/api/Resource", "Resource", WebConst.User);
-        group.MapGet("list", ListAsync);
+        group.MapPost("list", ListAsync);
         group.MapGet("{id}", DetailAsync);
         group.MapPost("", AddAsync);
         group.MapPatch("{id}", UpdateAsync);
@@ -21,7 +21,7 @@ public sealed class ResourceEndpoints : RestEndpointBase
 
     /// <summary>分页查询资源。</summary>
     public static Task<PageList<ResourceItemDto>> ListAsync(
-        [AsParameters] ResourceFilterDto filter,
+        ResourceFilterDto filter,
         ResourceManager manager)
     {
         return manager.FilterAsync(filter);

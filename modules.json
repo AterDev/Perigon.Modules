@@ -7,7 +7,7 @@
     "PackageType": 0,
     "Version": "1.2.0",
     "Frontend": "Angular",
-    "CreatedTime": "2026-11-30T09:22:19.1493604Z"
+    "CreatedTime": "2026-12-01T06:55:18.7094515Z"
   },
   {
     "ModuleName": "CMSMod",
@@ -17,7 +17,7 @@
     "PackageType": 0,
     "Version": "1.3.0",
     "Frontend": "Angular",
-    "CreatedTime": "2026-11-30T09:22:20.0663689Z"
+    "CreatedTime": "2026-12-01T06:55:19.4935374Z"
   },
   {
     "ModuleName": "NotificationMod",
@@ -27,7 +27,7 @@
     "PackageType": 0,
     "Version": "1.2.0",
     "Frontend": "Angular",
-    "CreatedTime": "2026-11-30T09:22:20.5861103Z"
+    "CreatedTime": "2026-12-01T06:55:20.0417198Z"
   },
   {
     "ModuleName": "ResourceMod",
@@ -37,7 +37,7 @@
     "PackageType": 0,
     "Version": "1.4.0",
     "Frontend": "Angular",
-    "CreatedTime": "2026-11-30T09:22:21.4911857Z"
+    "CreatedTime": "2026-12-01T06:55:20.7635668Z"
   },
   {
     "ModuleName": "SystemMod",
@@ -47,6 +47,6 @@
     "PackageType": 0,
     "Version": "1.3.0",
     "Frontend": "Angular",
-    "CreatedTime": "2026-11-30T09:22:22.4902365Z"
+    "CreatedTime": "2026-12-01T06:55:21.4114341Z"
   }
 ]

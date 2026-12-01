@@ -13,7 +13,7 @@ public sealed class AuditTaskEndpoints : RestEndpointBase
     public static void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
         var group = MapGroup(endpoints, "/api/audit-tasks", "AuditTask", WebConst.User);
-        group.MapGet("/mine", MineAsync);
+        group.MapPost("/mine/filter", MineAsync);
         group.MapGet("/{id:guid}", GetAsync);
         group.MapPost("/{id:guid}/approve", ApproveAsync);
         group.MapPost("/{id:guid}/reject", RejectAsync);
@@ -21,7 +21,7 @@ public sealed class AuditTaskEndpoints : RestEndpointBase
 
     /// <summary>查询当前用户的审核任务。</summary>
     public static Task<PageList<AuditTaskItemDto>> MineAsync(
-        [AsParameters] AuditTaskFilterDto filter,
+        AuditTaskFilterDto filter,
         IUserContext user,
         AuditTaskManager manager,
         CancellationToken cancellationToken)

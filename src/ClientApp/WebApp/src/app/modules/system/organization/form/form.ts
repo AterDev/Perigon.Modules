@@ -5,16 +5,16 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateService } from '@ngx-translate/core';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import { CommonFormModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { SysOrganization } from 'src/app/services/admin/models/entity/sys-organization.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { SysOrganizationItemDto } from 'src/app/services/api/models/system-mod/sys-organization-item-dto.model';
 
 export interface SysOrganizationOption {
-  organization: SysOrganization;
+  organization: SysOrganizationItemDto;
   level: number;
 }
 
 export interface SysOrganizationFormData {
-  organization?: SysOrganization;
+  organization?: SysOrganizationItemDto;
   parentId?: string | null;
   options: SysOrganizationOption[];
 }
@@ -28,7 +28,7 @@ export interface SysOrganizationFormData {
 export class SysOrganizationFormComponent {
   readonly i18nKeys = I18N_KEYS;
   private readonly fb = inject(FormBuilder);
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly dialogRef = inject(
     MatDialogRef<SysOrganizationFormComponent>,
   );

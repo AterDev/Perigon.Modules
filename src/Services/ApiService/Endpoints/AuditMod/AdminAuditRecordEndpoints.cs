@@ -12,12 +12,12 @@ public sealed class AdminAuditRecordEndpoints : RestEndpointBase
     {
         var group = MapGroup(endpoints, "/api/admin/audit-records", "AuditRecord", WebConst.AdminUser)
             .RequireAuthorization(WebConst.User);
-        group.MapGet("", AllAsync);
+        group.MapPost("/filter", AllAsync);
     }
 
     /// <summary>查询全部审核记录。</summary>
     public static Task<PageList<AuditRecordItemDto>> AllAsync(
-        [AsParameters] AuditRecordFilterDto filter,
+        AuditRecordFilterDto filter,
         AuditRecordManager manager,
         CancellationToken cancellationToken)
     {

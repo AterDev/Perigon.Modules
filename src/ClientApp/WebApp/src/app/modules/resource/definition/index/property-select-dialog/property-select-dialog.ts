@@ -6,9 +6,9 @@ import {
 } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatCheckboxChange } from '@angular/material/checkbox';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { ResDefinitionProperty } from 'src/app/services/admin/models/entity/res-definition-property.model';
-import { ResValueType } from 'src/app/services/admin/models/entity/res-value-type.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { ResDefinitionPropertyItemDto } from 'src/app/services/api/models/resource-mod/res-definition-property-item-dto.model';
+import { ResValueType } from 'src/app/services/api/models/entity/res-value-type.model';
 import { CommonFormModules } from 'src/app/modules/share/shared-modules';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import { sortResourceProperties } from 'src/app/modules/resource/shared/resource-property-order';
@@ -26,7 +26,7 @@ export interface ResourcePropertySelectDialogData {
 })
 export class ResourcePropertySelectDialogComponent {
   readonly i18nKeys = I18N_KEYS;
-  readonly properties = signal<ResDefinitionProperty[]>([]);
+  readonly properties = signal<ResDefinitionPropertyItemDto[]>([]);
   readonly selectedIds = new Set<string>();
   readonly valueTypeLabels = {
     [ResValueType.String]: I18N_KEYS.resource.propertyTypes.string,
@@ -39,7 +39,7 @@ export class ResourcePropertySelectDialogComponent {
   readonly data = inject<ResourcePropertySelectDialogData>(MAT_DIALOG_DATA, {
     optional: true,
   });
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly dialogRef = inject(
     MatDialogRef<ResourcePropertySelectDialogComponent>,
   );

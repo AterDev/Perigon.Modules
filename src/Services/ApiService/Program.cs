@@ -16,6 +16,8 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.Services.AddOpenApi(options =>
 {
     options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_1;
+    options.CreateSchemaReferenceId = ApiService.OpenApi.OpenApiSchemaNames.CreateReferenceId;
+    options.AddOperationTransformer<ApiService.OpenApi.OperationIdTransformer>();
     options.AddSchemaTransformer<ApiService.OpenApi.EnumSchemaTransformer>();
 });
 builder.Services.AddAuthorizationBuilder()

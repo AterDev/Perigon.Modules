@@ -10,8 +10,9 @@ import { TranslateService } from '@ngx-translate/core';
 import { ConfirmDialogComponent } from 'src/app/modules/share/components/confirm-dialog/confirm-dialog.component';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { SysRoleItemDto } from 'src/app/services/admin/models/system-mod/sys-role-item-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { SysRoleItemDto } from 'src/app/services/api/models/system-mod/sys-role-item-dto.model';
+import { SysRoleFilterDto } from 'src/app/services/api/models/system-mod/sys-role-filter-dto.model';
 import { SysRoleAddComponent } from 'src/app/modules/system/role/add/add';
 import { SysRoleEditComponent } from 'src/app/modules/system/role/edit/edit';
 
@@ -24,7 +25,7 @@ import { SysRoleEditComponent } from 'src/app/modules/system/role/edit/edit';
 })
 export class SysRoleIndexComponent {
   readonly i18nKeys = I18N_KEYS;
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly snackBar = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
   private readonly translate = inject(TranslateService);
@@ -38,7 +39,13 @@ export class SysRoleIndexComponent {
 
   load(): void {
     this.loading.set(true);
-    this.client.sysRole.list(this.name || null, null, 1, 50, null).subscribe({
+    const filter: SysRoleFilterDto = {
+      name: this.name || null,
+      nameValue: null,
+      pageIndex: 1,
+      pageSize: 50,
+    };
+    this.client.sysRole.list(filter).subscribe({
       next: (page) => {
         this.roles.set(page.data);
         this.loading.set(false);

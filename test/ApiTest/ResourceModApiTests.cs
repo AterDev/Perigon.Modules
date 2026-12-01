@@ -13,6 +13,7 @@ using ResourceMod.Models.UserResourceDtos;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using SystemMod.Models.SysRoleDtos;
 
 namespace ApiTest;
 
@@ -579,41 +580,41 @@ public class ResourceModApiTests
         await Assert.That(detail.Values.Select(value => value.Value))
             .IsEquivalentTo(["192.168.0.1", "2026-07-15", "true", "80", "https://example.com/", "server"]);
 
-        HttpResponseMessage listResponse = await client.GetAsync(
-            "/api/Resource/list?tagName=Other");
-        await Assert.That(listResponse.StatusCode).IsEqualTo(HttpStatusCode.OK);
-        JsonDocument list = await listResponse.Content.ReadFromJsonAsync<JsonDocument>()
-            ?? throw new InvalidOperationException("Resource list response was empty.");
+        JsonDocument list = await PostAsync<JsonDocument>(
+            client,
+            "/api/Resource/list",
+            new ResourceFilterDto { TagName = "Other" },
+            HttpStatusCode.OK);
         await Assert.That(list.RootElement.GetProperty("count").GetInt32()).IsEqualTo(1);
         await Assert.That(list.RootElement.GetProperty("data").EnumerateArray().Single()
             .GetProperty("id").GetGuid()).IsEqualTo(resourceId);
 
         foreach (string searchKey in new[] { fixture.Definition.Name, fixture.Tag.Name })
         {
-            HttpResponseMessage searchResponse = await client.GetAsync(
-                $"/api/Resource/list?searchKey={Uri.EscapeDataString(searchKey)}");
-            await Assert.That(searchResponse.StatusCode).IsEqualTo(HttpStatusCode.OK);
-            JsonDocument searchResult = await searchResponse.Content.ReadFromJsonAsync<JsonDocument>()
-                ?? throw new InvalidOperationException("Resource search response was empty.");
+            JsonDocument searchResult = await PostAsync<JsonDocument>(
+                client,
+                "/api/Resource/list",
+                new ResourceFilterDto { SearchKey = searchKey },
+                HttpStatusCode.OK);
             await Assert.That(searchResult.RootElement.GetProperty("count").GetInt32()).IsEqualTo(1);
             await Assert.That(searchResult.RootElement.GetProperty("data").EnumerateArray().Single()
                 .GetProperty("id").GetGuid()).IsEqualTo(resourceId);
         }
 
-        HttpResponseMessage valueSearchResponse = await client.GetAsync(
-            $"/api/Resource/list?environmentId={fixture.Environment.Id}&searchKey=server");
-        await Assert.That(valueSearchResponse.StatusCode).IsEqualTo(HttpStatusCode.OK);
-        JsonDocument valueSearchResult = await valueSearchResponse.Content.ReadFromJsonAsync<JsonDocument>()
-            ?? throw new InvalidOperationException("Resource value search response was empty.");
+        JsonDocument valueSearchResult = await PostAsync<JsonDocument>(
+            client,
+            "/api/Resource/list",
+            new ResourceFilterDto { EnvironmentId = fixture.Environment.Id, SearchKey = "server" },
+            HttpStatusCode.OK);
         await Assert.That(valueSearchResult.RootElement.GetProperty("count").GetInt32()).IsEqualTo(1);
         await Assert.That(valueSearchResult.RootElement.GetProperty("data").EnumerateArray().Single()
             .GetProperty("id").GetGuid()).IsEqualTo(resourceId);
 
-        HttpResponseMessage noMatchResponse = await client.GetAsync(
-            "/api/Resource/list?searchKey=resource-search-no-match");
-        await Assert.That(noMatchResponse.StatusCode).IsEqualTo(HttpStatusCode.OK);
-        JsonDocument noMatchResult = await noMatchResponse.Content.ReadFromJsonAsync<JsonDocument>()
-            ?? throw new InvalidOperationException("Resource no-match search response was empty.");
+        JsonDocument noMatchResult = await PostAsync<JsonDocument>(
+            client,
+            "/api/Resource/list",
+            new ResourceFilterDto { SearchKey = "resource-search-no-match" },
+            HttpStatusCode.OK);
         await Assert.That(noMatchResult.RootElement.GetProperty("count").GetInt32()).IsEqualTo(0);
 
         HttpResponseMessage updateResponse = await PatchAsync(
@@ -678,16 +679,18 @@ public class ResourceModApiTests
                 resourceIds.Add(resource.Id);
             }
 
-            JsonDocument firstResourcePage = await GetAsync<JsonDocument>(
+            JsonDocument firstResourcePage = await PostAsync<JsonDocument>(
                 adminClient,
-                $"/api/Resource/list?searchKey={Uri.EscapeDataString(searchKey)}&pageIndex=1&pageSize=2",
+                "/api/Resource/list",
+                new ResourceFilterDto { SearchKey = searchKey, PageIndex = 1, PageSize = 2 },
                 HttpStatusCode.OK);
             await Assert.That(firstResourcePage.RootElement.GetProperty("count").GetInt32()).IsEqualTo(3);
             await Assert.That(firstResourcePage.RootElement.GetProperty("data").GetArrayLength()).IsEqualTo(2);
 
-            JsonDocument secondResourcePage = await GetAsync<JsonDocument>(
+            JsonDocument secondResourcePage = await PostAsync<JsonDocument>(
                 adminClient,
-                $"/api/Resource/list?searchKey={Uri.EscapeDataString(searchKey)}&pageIndex=2&pageSize=2",
+                "/api/Resource/list",
+                new ResourceFilterDto { SearchKey = searchKey, PageIndex = 2, PageSize = 2 },
                 HttpStatusCode.OK);
             await Assert.That(secondResourcePage.RootElement.GetProperty("count").GetInt32()).IsEqualTo(3);
             await Assert.That(secondResourcePage.RootElement.GetProperty("data").GetArrayLength()).IsEqualTo(1);
@@ -697,9 +700,10 @@ public class ResourceModApiTests
                 .ToArray();
             await Assert.That(listedIds.OrderBy(id => id)).IsEquivalentTo(resourceIds.OrderBy(id => id));
 
-            JsonDocument roleList = await GetAsync<JsonDocument>(
+            JsonDocument roleList = await PostAsync<JsonDocument>(
                 adminClient,
-                "/api/SysRole?nameValue=User&pageSize=100",
+                "/api/SysRole/filter",
+                new SysRoleFilterDto { NameValue = "User", PageSize = 100 },
                 HttpStatusCode.OK);
             Guid userRoleId = roleList.RootElement.GetProperty("data").EnumerateArray()
                 .Single(item => item.GetProperty("nameValue").GetString() == "User")
@@ -725,16 +729,18 @@ public class ResourceModApiTests
                     HttpStatusCode.Created);
             }
 
-            JsonDocument firstFavoritePage = await GetAsync<JsonDocument>(
+            JsonDocument firstFavoritePage = await PostAsync<JsonDocument>(
                 ownerClient,
-                "/api/UserFavoriteResource/mine?pageIndex=1&pageSize=2",
+                "/api/UserFavoriteResource/mine",
+                new UserFavoriteResourceFilterDto { PageIndex = 1, PageSize = 2 },
                 HttpStatusCode.OK);
             await Assert.That(firstFavoritePage.RootElement.GetProperty("count").GetInt32()).IsEqualTo(3);
             await Assert.That(firstFavoritePage.RootElement.GetProperty("data").GetArrayLength()).IsEqualTo(2);
 
-            JsonDocument secondFavoritePage = await GetAsync<JsonDocument>(
+            JsonDocument secondFavoritePage = await PostAsync<JsonDocument>(
                 ownerClient,
-                "/api/UserFavoriteResource/mine?pageIndex=2&pageSize=2",
+                "/api/UserFavoriteResource/mine",
+                new UserFavoriteResourceFilterDto { PageIndex = 2, PageSize = 2 },
                 HttpStatusCode.OK);
             await Assert.That(secondFavoritePage.RootElement.GetProperty("count").GetInt32()).IsEqualTo(3);
             await Assert.That(secondFavoritePage.RootElement.GetProperty("data").GetArrayLength()).IsEqualTo(1);
@@ -797,9 +803,10 @@ public class ResourceModApiTests
         await Assert.That(privateDetail.Values.Select(value => value.Value))
             .IsEquivalentTo(["192.168.0.1", "2026-07-15", "true", "80", "https://example.com/", "server"]);
 
-        JsonDocument ownerMine = await GetAsync<JsonDocument>(
+        JsonDocument ownerMine = await PostAsync<JsonDocument>(
             ownerClient,
             "/api/UserResource/mine",
+            new UserResourceFilterDto(),
             HttpStatusCode.OK);
         await Assert.That(ownerMine.RootElement.GetProperty("data").EnumerateArray()
             .Any(item => item.GetProperty("id").GetGuid() == privateCreated.Id)).IsTrue();
@@ -811,7 +818,9 @@ public class ResourceModApiTests
             $"/api/UserResource/{privateCreated.Id}");
         await Assert.That(adminPrivateDetail.StatusCode).IsEqualTo(HttpStatusCode.Forbidden);
 
-        using HttpResponseMessage ownerReview = await ownerClient.GetAsync("/api/UserResource/review");
+        using HttpResponseMessage ownerReview = await ownerClient.PostAsJsonAsync(
+            "/api/UserResource/review",
+            new UserResourceFilterDto());
         await Assert.That(ownerReview.StatusCode).IsEqualTo(HttpStatusCode.Forbidden);
 
         HttpResponseMessage privateUpdate = await ownerClient.PatchAsJsonAsync(
@@ -835,9 +844,10 @@ public class ResourceModApiTests
             },
             HttpStatusCode.Created);
 
-        JsonDocument reviewList = await GetAsync<JsonDocument>(
+        JsonDocument reviewList = await PostAsync<JsonDocument>(
             adminClient,
             "/api/UserResource/review",
+            new UserResourceFilterDto(),
             HttpStatusCode.OK);
         await Assert.That(reviewList.RootElement.GetProperty("data").EnumerateArray()
             .Any(item => item.GetProperty("id").GetGuid() == publicCreated.Id)).IsTrue();
@@ -882,9 +892,10 @@ public class ResourceModApiTests
         await Assert.That(createdResource.CategoryId).IsEqualTo(fixture.Category.Id);
         await Assert.That(createdResource.GroupId).IsEqualTo(fixture.Group.Id);
 
-        JsonDocument reviewAfterApproval = await GetAsync<JsonDocument>(
+        JsonDocument reviewAfterApproval = await PostAsync<JsonDocument>(
             adminClient,
             "/api/UserResource/review",
+            new UserResourceFilterDto(),
             HttpStatusCode.OK);
         await Assert.That(reviewAfterApproval.RootElement.GetProperty("data").EnumerateArray()
             .Any(item => item.GetProperty("id").GetGuid() == publicCreated.Id)).IsFalse();
@@ -921,9 +932,10 @@ public class ResourceModApiTests
             new UserFavoriteResourceAddDto { ResourceId = resource.Id });
         await Assert.That(denied.StatusCode).IsEqualTo(HttpStatusCode.Forbidden);
 
-        JsonDocument roleList = await GetAsync<JsonDocument>(
+        JsonDocument roleList = await PostAsync<JsonDocument>(
             adminClient,
-            "/api/SysRole?nameValue=User&pageSize=100",
+            "/api/SysRole/filter",
+            new SysRoleFilterDto { NameValue = "User", PageSize = 100 },
             HttpStatusCode.OK);
         Guid userRoleId = roleList.RootElement.GetProperty("data").EnumerateArray()
             .Single(item => item.GetProperty("nameValue").GetString() == "User")
@@ -952,9 +964,10 @@ public class ResourceModApiTests
             new UserFavoriteResourceAddDto { ResourceId = resource.Id });
         await Assert.That(duplicate.StatusCode).IsEqualTo(HttpStatusCode.Conflict);
 
-        JsonDocument ownerMine = await GetAsync<JsonDocument>(
+        JsonDocument ownerMine = await PostAsync<JsonDocument>(
             ownerClient,
-            "/api/UserFavoriteResource/mine?pageSize=20",
+            "/api/UserFavoriteResource/mine",
+            new UserFavoriteResourceFilterDto { PageSize = 20 },
             HttpStatusCode.OK);
         JsonElement ownerItem = ownerMine.RootElement.GetProperty("data")
             .EnumerateArray()
@@ -972,9 +985,10 @@ public class ResourceModApiTests
         await Assert.That(detail.Resource.Values.Select(value => value.Value))
             .IsEquivalentTo(["192.168.0.1", "2026-07-15", "true", "80", "https://example.com/", "server"]);
 
-        JsonDocument otherMineBefore = await GetAsync<JsonDocument>(
+        JsonDocument otherMineBefore = await PostAsync<JsonDocument>(
             otherClient,
-            "/api/UserFavoriteResource/mine?pageSize=20",
+            "/api/UserFavoriteResource/mine",
+            new UserFavoriteResourceFilterDto { PageSize = 20 },
             HttpStatusCode.OK);
         await Assert.That(otherMineBefore.RootElement.GetProperty("data").EnumerateArray()
             .Any(item => item.GetProperty("resourceId").GetGuid() == resource.Id)).IsFalse();
@@ -990,9 +1004,10 @@ public class ResourceModApiTests
         await Assert.That(otherFavorite.ResourceId).IsEqualTo(resource.Id);
 
         await DeleteAsync(ownerClient, $"/api/UserFavoriteResource/{resource.Id}", HttpStatusCode.OK);
-        JsonDocument ownerMineAfterRemove = await GetAsync<JsonDocument>(
+        JsonDocument ownerMineAfterRemove = await PostAsync<JsonDocument>(
             ownerClient,
-            "/api/UserFavoriteResource/mine?pageSize=20",
+            "/api/UserFavoriteResource/mine",
+            new UserFavoriteResourceFilterDto { PageSize = 20 },
             HttpStatusCode.OK);
         await Assert.That(ownerMineAfterRemove.RootElement.GetProperty("data").EnumerateArray()
             .Any(item => item.GetProperty("resourceId").GetGuid() == resource.Id)).IsFalse();
@@ -1120,7 +1135,11 @@ public class ResourceModApiTests
     {
         HttpClient client = data.HttpClient;
         ResourceFixture fixture = await CreateFixtureAsync(client);
-        JsonDocument roleList = await GetAsync<JsonDocument>(client, "/api/SysRole?pageSize=20", HttpStatusCode.OK);
+        JsonDocument roleList = await PostAsync<JsonDocument>(
+            client,
+            "/api/SysRole/filter",
+            new SysRoleFilterDto { PageSize = 20 },
+            HttpStatusCode.OK);
         Guid roleId = roleList.RootElement.GetProperty("data").EnumerateArray().First()
             .GetProperty("id").GetGuid();
 

@@ -10,8 +10,9 @@ import { TranslateService } from '@ngx-translate/core';
 import { ConfirmDialogComponent } from 'src/app/modules/share/components/confirm-dialog/confirm-dialog.component';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { SysUserItemDto } from 'src/app/services/admin/models/system-mod/sys-user-item-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { SysUserItemDto } from 'src/app/services/api/models/system-mod/sys-user-item-dto.model';
+import { SysUserFilterDto } from 'src/app/services/api/models/system-mod/sys-user-filter-dto.model';
 import { SysUserAddComponent } from 'src/app/modules/system/user/add/add';
 import { SysUserEditComponent } from 'src/app/modules/system/user/edit/edit';
 
@@ -24,7 +25,7 @@ import { SysUserEditComponent } from 'src/app/modules/system/user/edit/edit';
 })
 export class SysUserIndexComponent {
   readonly i18nKeys = I18N_KEYS;
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly snackBar = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
   private readonly translate = inject(TranslateService);
@@ -38,8 +39,14 @@ export class SysUserIndexComponent {
 
   load(): void {
     this.loading.set(true);
+    const filter: SysUserFilterDto = {
+      userName: this.userName || null,
+      roleId: null,
+      pageIndex: 1,
+      pageSize: 50,
+    };
     this.client.sysUser
-      .filter(this.userName || null, null, 1, 50, null)
+      .filter(filter)
       .subscribe({
         next: (page) => {
           this.users.set(page.data);

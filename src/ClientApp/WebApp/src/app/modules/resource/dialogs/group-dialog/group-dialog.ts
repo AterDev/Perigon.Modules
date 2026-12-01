@@ -7,9 +7,9 @@ import {
 } from '@angular/material/dialog';
 import { CommonFormModules } from 'src/app/modules/share/shared-modules';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
-import { ResCategory } from 'src/app/services/admin/models/entity/res-category.model';
-import { ResGroup } from 'src/app/services/admin/models/entity/res-group.model';
-import { ResGroupAddDto } from 'src/app/services/admin/models/resource-mod/res-group-add-dto.model';
+import { ResCategoryItemDto } from 'src/app/services/api/models/resource-mod/res-category-item-dto.model';
+import { ResGroupItemDto } from 'src/app/services/api/models/resource-mod/res-group-item-dto.model';
+import { ResGroupAddDto } from 'src/app/services/api/models/resource-mod/res-group-add-dto.model';
 import { RESOURCE_DEFAULT_COLOR } from 'src/app/modules/resource/shared/resource-appearance';
 import { ResourceColorPickerComponent } from 'src/app/modules/resource/shared/color-picker/color-picker';
 import { ResourceIconPickerComponent } from 'src/app/modules/resource/shared/icon-picker/icon-picker';
@@ -19,9 +19,9 @@ import {
 } from 'src/app/modules/resource/shared/resource-appearance';
 
 export interface ResourceGroupDialogData {
-  group?: ResGroup;
+  group?: ResGroupItemDto;
   categoryId?: string;
-  categories?: ResCategory[];
+  categories?: ResCategoryItemDto[];
 }
 
 @Component({

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Entity.ResourceMod;
 
 /// <summary>资源定义与资源属性的关联。</summary>

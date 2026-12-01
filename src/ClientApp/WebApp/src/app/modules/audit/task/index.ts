@@ -6,9 +6,9 @@ import {
 } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
-import { AuditTaskItemDto } from 'src/app/services/admin/models/audit-mod/audit-task.model';
-import { AuditTaskStatus } from 'src/app/services/admin/models/audit-mod/audit-enums.model';
-import { AuditService } from 'src/app/services/admin/services/audit.service';
+import { AuditTaskItemDto } from 'src/app/services/api/models/audit-mod/audit-task-item-dto.model';
+import { AuditTaskStatus } from 'src/app/services/api/models/entity/audit-task-status.model';
+import { AuditService } from 'src/app/modules/audit/audit.service';
 import { AuditTaskDialogComponent } from './dialog';
 
 @Component({

@@ -45,8 +45,8 @@ public sealed class EndpointMetadataTests
         AuditRecordEndpoints.MapEndpoints(app);
         AuditTaskEndpoints.MapEndpoints(app);
 
-        RouteEndpoint flowAdmin = Find(app, "/api/admin/audit-flows", "GET");
-        RouteEndpoint allRecordsAdmin = Find(app, "/api/admin/audit-records", "GET");
+        RouteEndpoint flowAdmin = Find(app, "/api/admin/audit-flows/filter", "POST");
+        RouteEndpoint allRecordsAdmin = Find(app, "/api/admin/audit-records/filter", "POST");
         RouteEndpoint submit = Find(app, "/api/audit-records", "POST");
         RouteEndpoint approve = Find(app, "/api/audit-tasks/{id:guid}/approve", "POST");
 

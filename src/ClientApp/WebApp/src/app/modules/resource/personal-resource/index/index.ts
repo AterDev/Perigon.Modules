@@ -9,10 +9,11 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateService } from '@ngx-translate/core';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { UserResourceAuditStatus } from 'src/app/services/admin/models/entity/user-resource-audit-status.model';
-import { UserResourceItemDto } from 'src/app/services/admin/models/resource-mod/user-resource-item-dto.model';
-import { UserResourceStatus } from 'src/app/services/admin/models/entity/user-resource-status.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { UserResourceAuditStatus } from 'src/app/services/api/models/entity/user-resource-audit-status.model';
+import { UserResourceItemDto } from 'src/app/services/api/models/resource-mod/user-resource-item-dto.model';
+import { UserResourceFilterDto } from 'src/app/services/api/models/resource-mod/user-resource-filter-dto.model';
+import { UserResourceStatus } from 'src/app/services/api/models/entity/user-resource-status.model';
 import { ConfirmDialogComponent } from 'src/app/modules/share/components/confirm-dialog/confirm-dialog.component';
 import { UserResourceAddComponent } from 'src/app/modules/resource/personal-resource/add/add';
 import { UserResourceDetailComponent } from 'src/app/modules/resource/personal-resource/detail/detail';
@@ -31,7 +32,7 @@ export class UserResourceIndexComponent {
   readonly resources = signal<UserResourceItemDto[]>([]);
   readonly loading = signal(false);
   readonly loadError = signal(false);
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
   private readonly translate = inject(TranslateService);
@@ -43,7 +44,13 @@ export class UserResourceIndexComponent {
   load(): void {
     this.loading.set(true);
     this.loadError.set(false);
-    this.client.userResource.mine(null, null, 1, 100, null).subscribe({
+    const filter: UserResourceFilterDto = {
+      status: null,
+      auditStatus: null,
+      pageIndex: 1,
+      pageSize: 100,
+    };
+    this.client.userResource.mine(filter).subscribe({
       next: (page) => {
         this.resources.set(page.data);
         this.loading.set(false);

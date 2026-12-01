@@ -11,14 +11,14 @@ import { TranslateService } from '@ngx-translate/core';
 import { finalize, forkJoin } from 'rxjs';
 import { CommonFormModules } from 'src/app/modules/share/shared-modules';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { ResCategory } from 'src/app/services/admin/models/entity/res-category.model';
-import { ResEnvironment } from 'src/app/services/admin/models/entity/res-environment.model';
-import { ResGroup } from 'src/app/services/admin/models/entity/res-group.model';
-import { ResTag } from 'src/app/services/admin/models/entity/res-tag.model';
-import { UserResourceDetailDto } from 'src/app/services/admin/models/resource-mod/user-resource-detail-dto.model';
-import { UserResourceRejectDto } from 'src/app/services/admin/models/resource-mod/user-resource-reject-dto.model';
-import { UserResourceReviewDto } from 'src/app/services/admin/models/resource-mod/user-resource-review-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { ResCategoryItemDto } from 'src/app/services/api/models/resource-mod/res-category-item-dto.model';
+import { ResEnvironmentItemDto } from 'src/app/services/api/models/resource-mod/res-environment-item-dto.model';
+import { ResGroupItemDto } from 'src/app/services/api/models/resource-mod/res-group-item-dto.model';
+import { ResTagItemDto } from 'src/app/services/api/models/resource-mod/res-tag-item-dto.model';
+import { UserResourceDetailDto } from 'src/app/services/api/models/resource-mod/user-resource-detail-dto.model';
+import { UserResourceRejectDto } from 'src/app/services/api/models/resource-mod/user-resource-reject-dto.model';
+import { UserResourceReviewDto } from 'src/app/services/api/models/resource-mod/user-resource-review-dto.model';
 
 @Component({
   selector: 'app-user-resource-review-dialog',
@@ -30,10 +30,10 @@ import { UserResourceReviewDto } from 'src/app/services/admin/models/resource-mo
 export class UserResourceReviewDialogComponent {
   readonly i18nKeys = I18N_KEYS;
   readonly detail = signal<UserResourceDetailDto | null>(null);
-  readonly environments = signal<ResEnvironment[]>([]);
-  readonly categories = signal<ResCategory[]>([]);
-  readonly groups = signal<ResGroup[]>([]);
-  readonly tags = signal<ResTag[]>([]);
+  readonly environments = signal<ResEnvironmentItemDto[]>([]);
+  readonly categories = signal<ResCategoryItemDto[]>([]);
+  readonly groups = signal<ResGroupItemDto[]>([]);
+  readonly tags = signal<ResTagItemDto[]>([]);
   readonly loading = signal(true);
   readonly groupsLoading = signal(false);
   readonly loadError = signal(false);
@@ -44,7 +44,7 @@ export class UserResourceReviewDialogComponent {
     tagNames: [[] as string[]],
     reviewComment: [''],
   });
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly snackBar = inject(MatSnackBar);
   private readonly translate = inject(TranslateService);
   private readonly dialogRef = inject(

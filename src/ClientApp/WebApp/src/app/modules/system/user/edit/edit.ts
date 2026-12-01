@@ -10,9 +10,10 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateService } from '@ngx-translate/core';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import { CommonFormModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { GenderType } from 'src/app/services/admin/models/perigon/gender-type.model';
-import { SysRoleItemDto } from 'src/app/services/admin/models/system-mod/sys-role-item-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { GenderType } from 'src/app/services/api/models/perigon/gender-type.model';
+import { SysRoleItemDto } from 'src/app/services/api/models/system-mod/sys-role-item-dto.model';
+import { SysRoleFilterDto } from 'src/app/services/api/models/system-mod/sys-role-filter-dto.model';
 
 @Component({
   selector: 'app-sys-user-edit',
@@ -24,7 +25,7 @@ import { SysRoleItemDto } from 'src/app/services/admin/models/system-mod/sys-rol
 export class SysUserEditComponent {
   readonly i18nKeys = I18N_KEYS;
   private readonly fb = inject(FormBuilder);
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly dialogRef = inject(MatDialogRef<SysUserEditComponent>);
   private readonly data = inject<{ id: string }>(MAT_DIALOG_DATA);
   private readonly snackBar = inject(MatSnackBar);
@@ -52,8 +53,12 @@ export class SysUserEditComponent {
   });
 
   constructor() {
+    const filter: SysRoleFilterDto = {
+      pageIndex: 1,
+      pageSize: 100,
+    };
     this.client.sysRole
-      .list(null, null, 1, 100, null)
+      .list(filter)
       .subscribe((page) => this.roles.set(page.data));
     this.client.sysUser.getDetail(this.id).subscribe((value) =>
       this.form.patchValue({

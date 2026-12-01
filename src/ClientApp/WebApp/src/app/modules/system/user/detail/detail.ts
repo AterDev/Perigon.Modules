@@ -7,8 +7,8 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { SysUserDetailDto } from 'src/app/services/admin/models/system-mod/sys-user-detail-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { SysUserDetailDto } from 'src/app/services/api/models/system-mod/sys-user-detail-dto.model';
 import { MatDialog } from '@angular/material/dialog';
 import { SysUserEditComponent } from 'src/app/modules/system/user/edit/edit';
 
@@ -21,7 +21,7 @@ import { SysUserEditComponent } from 'src/app/modules/system/user/edit/edit';
 })
 export class SysUserDetailComponent {
   readonly i18nKeys = I18N_KEYS;
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly dialog = inject(MatDialog);
   private readonly route = inject(ActivatedRoute);
   readonly id = this.route.snapshot.paramMap.get('id')!;

@@ -10,10 +10,10 @@ import { TranslateService } from '@ngx-translate/core';
 import { ConfirmDialogComponent } from 'src/app/modules/share/components/confirm-dialog/confirm-dialog.component';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { SysDataScopeItemDto } from 'src/app/services/admin/models/system-mod/sys-data-scope-item-dto.model';
-import { SysDataScopeGroupItemDto } from 'src/app/services/admin/models/system-mod/sys-data-scope-group-item-dto.model';
-import { DataScopeType } from 'src/app/services/admin/models/entity/data-scope-type.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { SysDataScopeItemDto } from 'src/app/services/api/models/system-mod/sys-data-scope-item-dto.model';
+import { SysDataScopeGroupItemDto } from 'src/app/services/api/models/system-mod/sys-data-scope-group-item-dto.model';
+import { DataScopeType } from 'src/app/services/api/models/entity/data-scope-type.model';
 import { SysDataScopeAddComponent } from 'src/app/modules/system/permission/add/add';
 import { SysDataScopeEditComponent } from 'src/app/modules/system/permission/edit/edit';
 
@@ -26,7 +26,7 @@ import { SysDataScopeEditComponent } from 'src/app/modules/system/permission/edi
 })
 export class SysDataScopeIndexComponent {
   readonly i18nKeys = I18N_KEYS;
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly snackBar = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
   private readonly translate = inject(TranslateService);

@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
-import { NotificationService } from 'src/app/services/admin/services/notification.service';
+import { NotificationService } from 'src/app/services/api/services/notification.service';
 import { NotificationListComponent } from '../shared/notification-list';
 import { createNotificationPage } from '../shared/notification-page';
 

@@ -7,8 +7,8 @@ import {
 } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { ArticleCategoryItemDto } from 'src/app/services/admin/models/cmsmod/article-category-item-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { ArticleCategoryItemDto } from 'src/app/services/api/models/cmsmod/article-category-item-dto.model';
 import { TranslateService } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from 'src/app/modules/share/components/confirm-dialog/confirm-dialog.component';
@@ -24,7 +24,7 @@ import { ArticleCategoryEditComponent } from 'src/app/modules/cms/article-catego
 })
 export class ArticleCategoryIndexComponent {
   readonly i18nKeys = I18N_KEYS;
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly snackBar = inject(MatSnackBar);
   private readonly translate = inject(TranslateService);
   private readonly dialog = inject(MatDialog);
@@ -35,7 +35,11 @@ export class ArticleCategoryIndexComponent {
   }
   load(): void {
     this.client.articleCategory
-      .list(this.name || null, 1, 100, null)
+      .list({
+        name: this.name || null,
+        pageIndex: 1,
+        pageSize: 100,
+      })
       .subscribe((page) => this.categories.set(page.data));
   }
 

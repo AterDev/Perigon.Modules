@@ -1,5 +1,5 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
-import { ResValueType } from 'src/app/services/admin/models/entity/res-value-type.model';
+import { ResValueType } from 'src/app/services/api/models/entity/res-value-type.model';
 
 const resourceValueFormatError = 'resourceValueFormat';
 const numberPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;

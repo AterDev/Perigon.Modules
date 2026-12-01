@@ -11,7 +11,7 @@ public sealed class UserFavoriteResourceEndpoints : RestEndpointBase
     public static void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
         var group = MapGroup(endpoints, "/api/UserFavoriteResource", "UserFavoriteResource", WebConst.User);
-        group.MapGet("mine", MineAsync);
+        group.MapPost("mine", MineAsync);
         group.MapGet("{resourceId:guid}", DetailAsync);
         group.MapPost("", AddAsync);
         group.MapDelete("{resourceId:guid}", RemoveAsync);
@@ -19,7 +19,7 @@ public sealed class UserFavoriteResourceEndpoints : RestEndpointBase
 
     /// <summary>查询当前用户收藏的资源。</summary>
     public static Task<PageList<UserFavoriteResourceItemDto>> MineAsync(
-        [AsParameters] UserFavoriteResourceFilterDto filter,
+        UserFavoriteResourceFilterDto filter,
         UserFavoriteResourceManager manager)
     {
         return manager.MineAsync(filter);

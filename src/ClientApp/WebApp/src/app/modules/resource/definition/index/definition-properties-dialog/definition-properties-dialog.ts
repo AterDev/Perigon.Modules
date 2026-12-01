@@ -2,12 +2,12 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { CommonFormModules } from 'src/app/modules/share/shared-modules';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
-import { ResDefinition } from 'src/app/services/admin/models/entity/res-definition.model';
-import { ResValueType } from 'src/app/services/admin/models/entity/res-value-type.model';
+import { ResDefinitionItemDto } from 'src/app/services/api/models/resource-mod/res-definition-item-dto.model';
+import { ResValueType } from 'src/app/services/api/models/entity/res-value-type.model';
 import { sortResourceProperties } from 'src/app/modules/resource/shared/resource-property-order';
 
 export interface ResourceDefinitionPropertiesDialogData {
-  definition: ResDefinition;
+  definition: ResDefinitionItemDto;
 }
 
 @Component({

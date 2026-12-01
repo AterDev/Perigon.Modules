@@ -22,12 +22,12 @@ import { EMPTY, Observable, Subscription, forkJoin } from 'rxjs';
 import { expand, finalize, reduce, switchMap } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { NotificationReceiverItemDto } from 'src/app/services/admin/models/notification-mod/notification-receiver-item-dto.model';
-import { NotificationRuleAddDto } from 'src/app/services/admin/models/notification-mod/notification-rule-add-dto.model';
-import { NotificationRuleItemDto } from 'src/app/services/admin/models/notification-mod/notification-rule-item-dto.model';
-import { NotificationSourceItemDto } from 'src/app/services/admin/models/notification-mod/notification-source-item-dto.model';
-import { PageList } from 'src/app/services/admin/models/perigon/page-list.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { NotificationReceiverItemDto } from 'src/app/services/api/models/notification-mod/notification-receiver-item-dto.model';
+import { NotificationRuleAddDto } from 'src/app/services/api/models/notification-mod/notification-rule-add-dto.model';
+import { NotificationRuleItemDto } from 'src/app/services/api/models/notification-mod/notification-rule-item-dto.model';
+import { NotificationSourceItemDto } from 'src/app/services/api/models/notification-mod/notification-source-item-dto.model';
+import { PageList } from 'src/app/services/api/models/perigon/page-list.model';
 import { NotificationActions } from '../shared/notification-actions';
 import { NotificationListComponent } from '../shared/notification-list';
 import { createNotificationPage } from '../shared/notification-page';
@@ -74,7 +74,7 @@ export class NotificationRulesComponent {
     enabled: [true],
   });
 
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly actions = inject(NotificationActions);
   private readonly destroyRef = inject(DestroyRef);
   private ruleOptionsRequest?: Subscription;

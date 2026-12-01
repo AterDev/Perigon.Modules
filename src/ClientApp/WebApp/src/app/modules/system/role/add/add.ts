@@ -5,7 +5,7 @@ import { MatDialogRef } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import { CommonFormModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
+import { ApiClient } from 'src/app/services/api/api-client';
 
 @Component({
   selector: 'app-sys-role-add',
@@ -16,7 +16,7 @@ import { AdminClient } from 'src/app/services/admin/admin-client';
 export class SysRoleAddComponent {
   readonly i18nKeys = I18N_KEYS;
   private readonly fb = inject(FormBuilder);
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly dialogRef = inject(MatDialogRef<SysRoleAddComponent>);
   private readonly snackBar = inject(MatSnackBar);
   private readonly translate = inject(TranslateService);

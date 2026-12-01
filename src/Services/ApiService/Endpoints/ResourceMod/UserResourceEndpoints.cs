@@ -11,8 +11,8 @@ public sealed class UserResourceEndpoints : RestEndpointBase
     public static void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
         var group = MapGroup(endpoints, "/api/UserResource", "UserResource", WebConst.User);
-        group.MapGet("mine", MineAsync);
-        group.MapGet("review", ReviewAsync).RequireAuthorization(WebConst.AdminUser);
+        group.MapPost("mine", MineAsync);
+        group.MapPost("review", ReviewAsync).RequireAuthorization(WebConst.AdminUser);
         group.MapGet("{id:guid}", DetailAsync);
         group.MapPost("", AddAsync);
         group.MapPatch("{id:guid}", UpdateAsync);
@@ -23,7 +23,7 @@ public sealed class UserResourceEndpoints : RestEndpointBase
 
     /// <summary>查询当前用户提交的资源。</summary>
     public static Task<PageList<UserResourceItemDto>> MineAsync(
-        [AsParameters] UserResourceFilterDto filter,
+        UserResourceFilterDto filter,
         UserResourceManager manager)
     {
         return manager.MineAsync(filter);
@@ -31,7 +31,7 @@ public sealed class UserResourceEndpoints : RestEndpointBase
 
     /// <summary>查询待审核的用户资源。</summary>
     public static Task<PageList<UserResourceItemDto>> ReviewAsync(
-        [AsParameters] UserResourceFilterDto filter,
+        UserResourceFilterDto filter,
         UserResourceManager manager)
     {
         return manager.ReviewListAsync(filter);

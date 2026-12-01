@@ -331,3 +331,13 @@
 - Implementation: 资源配置、CMS 和 System 原实体响应改用对应 DTO，保持路由与状态码；系统和 CMS Angular 服务类型已同步。导航类型及部分可空性会改变 OpenAPI schema，资源配置当前未加载的导航保持空/null。客户端重新生成和真实接口回归仍需核对。
 - Verification: 合并后 Aspire ApiService rebuild 成功（本次新增的 CS1573/CS0108 警告随后已修正；构建后另将用户选择项和通知已读结果的映射移入 DTO，未重复构建）；`pnpm exec tsc --noEmit -p tsconfig.app.json` 通过；IDE0011 检查通过，whitespace 检查发现的 middleware 换行已修正。
 - AOT: 涉及 DTO、序列化和本地化；按用户要求暂不执行 AOT 发布和运行验证。此前发布早于本次修改，不作为本次证据。
+
+### 2026-12-01 — OpenAPI operationId 与客户端同步
+
+- Status: in-progress
+- Implementation: `OperationIdTransformer` 对无显式命名的 Minimal API 操作使用第一个 Tag 和 handler 方法名生成 operationId，移除 `Async` 后缀；保留显式名称。MiniApi 模板采用相同配置。使用本地 Perigon CLI 11.0.0-beta1 根据正在运行的 Modules OpenAPI 生成 `services/api`，移除旧 `admin` 客户端，迁移前端引用。CLI 缺少 operationId 时使用全小写 HTTP 谓词生成回退方法名。
+- Paging: 修复 .NET 11 Request Delegate Generator 忽略继承参数的问题；审核与 CMS 六个筛选接口改为 POST JSON，CLI 更新 JSON context，保留继承的分页字段。
+- Verification: Aspire ApiService rebuild 成功；实际 OpenAPI 142 个 operationId 非空且唯一，六个筛选请求体存在；OperationIdTransformer 三项测试通过，端点 HTTP/元数据相关五项测试通过；10 种筛选 DTO 用生成的 JSON context 验证页码与页大小保留；CLI 客户端兼容测试 14 项通过。MiniApi 模板 ApiTest 项目构建通过。
+- Remaining: 真实业务分页及消费方客户端契约待验证。运行时使用现有 endpoint metadata 中的 MethodInfo 获取 handler 名称；根据用户要求未执行 Native AOT 发布，原生运行未验证。
+- Final verification: Modules `pnpm build` passed after removing `services/admin` and `pipe/admin`; all application client imports now use `services/api`. Audit facade lives inside the module and is included in AuditMod.zip. Five unpublished module packages were rebuilt with Perigon CLI 11.0.0-beta1; zip/catalog versions match and no package TypeScript/HTML contains old `services/admin` references. CLI fallback smoke produced `postApiNotificationFilter` and `getApiNotificationDetail`.
+- Packaging note: existing Notifier still uses its separately generated `services/admin` client; consuming the newly repacked frontend modules there requires regenerating/migrating that host to the `services/api` contract. This was not performed in the Modules-only client generation task.

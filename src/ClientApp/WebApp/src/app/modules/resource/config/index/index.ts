@@ -6,10 +6,10 @@ import {
   signal,
 } from '@angular/core';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { ResEnvironment } from 'src/app/services/admin/models/entity/res-environment.model';
-import { ResCategory } from 'src/app/services/admin/models/entity/res-category.model';
-import { SysRole } from 'src/app/services/admin/models/entity/sys-role.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { ResEnvironmentItemDto } from 'src/app/services/api/models/resource-mod/res-environment-item-dto.model';
+import { ResCategoryItemDto } from 'src/app/services/api/models/resource-mod/res-category-item-dto.model';
+import { SysRole } from 'src/app/services/api/models/entity/sys-role.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateService } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
@@ -18,7 +18,8 @@ import {
   ResourceInputDialogComponent,
   ResourceInputDialogData,
 } from 'src/app/modules/resource/dialogs/input-dialog/input-dialog';
-import { SysRoleItemDto } from 'src/app/services/admin/models/system-mod/sys-role-item-dto.model';
+import { SysRoleItemDto } from 'src/app/services/api/models/system-mod/sys-role-item-dto.model';
+import { SysRoleFilterDto } from 'src/app/services/api/models/system-mod/sys-role-filter-dto.model';
 import {
   resourceIconName,
   resourceIconStyle,
@@ -36,12 +37,12 @@ export class ResourceConfigIndexComponent {
   readonly i18nKeys = I18N_KEYS;
   readonly iconName = resourceIconName;
   readonly iconStyle = resourceIconStyle;
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly snackBar = inject(MatSnackBar);
   private readonly translate = inject(TranslateService);
   private readonly dialog = inject(MatDialog);
-  readonly environments = signal<ResEnvironment[]>([]);
-  readonly categories = signal<ResCategory[]>([]);
+  readonly environments = signal<ResEnvironmentItemDto[]>([]);
+  readonly categories = signal<ResCategoryItemDto[]>([]);
   readonly roles = signal<SysRoleItemDto[]>([]);
   permissionEnvironmentId = '';
   permissionCategoryId = '';
@@ -54,7 +55,10 @@ export class ResourceConfigIndexComponent {
     forkJoin({
       environments: this.client.resourceConfiguration.environments(),
       categories: this.client.resourceConfiguration.categories(),
-      roles: this.client.sysRole.list(null, null, 1, 100, null),
+      roles: this.client.sysRole.list({
+        pageIndex: 1,
+        pageSize: 100,
+      } satisfies SysRoleFilterDto),
     }).subscribe((result) => {
       this.environments.set(result.environments);
       this.categories.set(result.categories);
@@ -92,7 +96,7 @@ export class ResourceConfigIndexComponent {
           .subscribe(() => this.load()),
     );
   }
-  editEnvironment(item: ResEnvironment): void {
+  editEnvironment(item: ResEnvironmentItemDto): void {
     this.openInputDialog(
       {
         title: this.translate.instant('resource.environmentNamePrompt'),
@@ -124,7 +128,7 @@ export class ResourceConfigIndexComponent {
           .subscribe(() => this.load()),
     );
   }
-  deleteEnvironment(item: ResEnvironment): void {
+  deleteEnvironment(item: ResEnvironmentItemDto): void {
     this.confirmDelete(
       this.translate.instant('resource.deleteEnvironmentConfirm', {
         name: item.name,
@@ -171,7 +175,7 @@ export class ResourceConfigIndexComponent {
           .subscribe(() => this.load()),
     );
   }
-  editCategory(item: ResCategory): void {
+  editCategory(item: ResCategoryItemDto): void {
     this.openInputDialog(
       {
         title: this.translate.instant('resource.categoryNamePrompt'),
@@ -214,7 +218,7 @@ export class ResourceConfigIndexComponent {
           .subscribe(() => this.load()),
     );
   }
-  deleteCategory(item: ResCategory): void {
+  deleteCategory(item: ResCategoryItemDto): void {
     this.confirmDelete(
       this.translate.instant('resource.deleteCategoryConfirm', {
         name: item.name,

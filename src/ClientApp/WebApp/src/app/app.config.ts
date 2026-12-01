@@ -55,6 +55,6 @@ export const appConfig: ApplicationConfig = {
       multi: true,
     },
     { provide: 'BASE_URL', useFactory: getBaseUrl, deps: [] },
-    { provide: 'ADMIN_BASE_URL', useValue: environment.admin_daemon, deps: [] },
+    { provide: 'API_BASE_URL', useValue: environment.api_daemon, deps: [] },
   ],
 };

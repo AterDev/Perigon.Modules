@@ -3,11 +3,11 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { CommonFormModules } from 'src/app/modules/share/shared-modules';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
-import { ResDefinitionProperty } from 'src/app/services/admin/models/entity/res-definition-property.model';
-import { ResValueType } from 'src/app/services/admin/models/entity/res-value-type.model';
+import { ResDefinitionPropertyItemDto } from 'src/app/services/api/models/resource-mod/res-definition-property-item-dto.model';
+import { ResValueType } from 'src/app/services/api/models/entity/res-value-type.model';
 
 export interface ResourcePropertyDialogData {
-  property?: ResDefinitionProperty;
+  property?: ResDefinitionPropertyItemDto;
 }
 
 @Component({

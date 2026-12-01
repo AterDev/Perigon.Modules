@@ -8,9 +8,9 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { ResDefinition } from 'src/app/services/admin/models/entity/res-definition.model';
-import { ResValueType } from 'src/app/services/admin/models/entity/res-value-type.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { ResDefinitionItemDto } from 'src/app/services/api/models/resource-mod/res-definition-item-dto.model';
+import { ResValueType } from 'src/app/services/api/models/entity/res-value-type.model';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
 import { ConfirmDialogComponent } from 'src/app/modules/share/components/confirm-dialog/confirm-dialog.component';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
@@ -20,9 +20,9 @@ import {
   ResourcePropertyDialogComponent,
   ResourcePropertyDialogData,
 } from 'src/app/modules/resource/definition/index/property-dialog/property-dialog';
-import { ResDefinitionProperty } from 'src/app/services/admin/models/entity/res-definition-property.model';
-import { ResDefinitionPropertyAddDto } from 'src/app/services/admin/models/resource-mod/res-definition-property-add-dto.model';
-import { ResDefinitionPropertyUpdateDto } from 'src/app/services/admin/models/resource-mod/res-definition-property-update-dto.model';
+import { ResDefinitionPropertyItemDto } from 'src/app/services/api/models/resource-mod/res-definition-property-item-dto.model';
+import { ResDefinitionPropertyAddDto } from 'src/app/services/api/models/resource-mod/res-definition-property-add-dto.model';
+import { ResDefinitionPropertyUpdateDto } from 'src/app/services/api/models/resource-mod/res-definition-property-update-dto.model';
 import {
   resourceIconName,
   resourceIconStyle,
@@ -40,8 +40,8 @@ export class ResourceDefinitionIndexComponent {
   readonly i18nKeys = I18N_KEYS;
   readonly iconName = resourceIconName;
   readonly iconStyle = resourceIconStyle;
-  readonly definitions = signal<ResDefinition[]>([]);
-  readonly properties = signal<ResDefinitionProperty[]>([]);
+  readonly definitions = signal<ResDefinitionItemDto[]>([]);
+  readonly properties = signal<ResDefinitionPropertyItemDto[]>([]);
   readonly valueTypeLabels = {
     [ResValueType.String]: I18N_KEYS.resource.propertyTypes.string,
     [ResValueType.Number]: I18N_KEYS.resource.propertyTypes.number,
@@ -52,7 +52,7 @@ export class ResourceDefinitionIndexComponent {
   };
   name = '';
   propertyName = '';
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
   private readonly translate = inject(TranslateService);
@@ -87,7 +87,7 @@ export class ResourceDefinitionIndexComponent {
       });
   }
 
-  editDefinition(item: ResDefinition): void {
+  editDefinition(item: ResDefinitionItemDto): void {
     this.dialog
       .open(ResourceDefinitionDialogComponent, {
         width: '900px',
@@ -107,7 +107,7 @@ export class ResourceDefinitionIndexComponent {
       });
   }
 
-  viewDefinitionProperties(item: ResDefinition): void {
+  viewDefinitionProperties(item: ResDefinitionItemDto): void {
     this.dialog.open(ResourceDefinitionPropertiesDialogComponent, {
       width: '700px',
       maxWidth: '96vw',
@@ -116,7 +116,7 @@ export class ResourceDefinitionIndexComponent {
     });
   }
 
-  deleteDefinition(item: ResDefinition): void {
+  deleteDefinition(item: ResDefinitionItemDto): void {
     this.dialog
       .open(ConfirmDialogComponent, {
         data: {
@@ -162,7 +162,7 @@ export class ResourceDefinitionIndexComponent {
       });
   }
 
-  editProperty(item: ResDefinitionProperty): void {
+  editProperty(item: ResDefinitionPropertyItemDto): void {
     this.dialog
       .open(ResourcePropertyDialogComponent, {
         width: '520px',
@@ -184,7 +184,7 @@ export class ResourceDefinitionIndexComponent {
       });
   }
 
-  deleteProperty(item: ResDefinitionProperty): void {
+  deleteProperty(item: ResDefinitionPropertyItemDto): void {
     this.dialog
       .open(ConfirmDialogComponent, {
         data: {

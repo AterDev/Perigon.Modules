@@ -21,3 +21,5 @@ Modules 使用单个 PostgreSQL 业务库，不再解析租户或按租户分库
 - 资源配置、CMS 和 System 的接口响应逐步使用模块 DTO，映射保留原有路由与状态码；导航属性以 DTO 表达，OpenAPI schema 与客户端类型需同步核对。业务异常以资源键和可选格式参数交给全局处理中间件本地化。
 
 - 可独立打包的模块在自身程序集中声明需要宿主实现的接口。随包提供的宿主骨架位于 `ModuleDemand/<模块名>`，安装时保留目标服务中的同名文件。支持该约定的源码生成器在 `AddModules` 静态注册 scoped 实现。
+
+- ApiService 为未显式命名的 Minimal API 操作通过 OpenAPI operation transformer 按首个 Tag 和 handler 方法名生成 `Tag_Method`，方法名去掉末尾 `Async`；显式 operationId 保持不变。OpenAPI 契约测试检查名称非空及全局唯一。多字段分页筛选使用 POST JSON，以避开 .NET 11 Request Delegate Generator 对继承参数的绑定缺陷。

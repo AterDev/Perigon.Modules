@@ -14,7 +14,7 @@ public sealed class AuditRecordEndpoints : RestEndpointBase
     {
         var group = MapGroup(endpoints, "/api/audit-records", "AuditRecord", WebConst.User);
         group.MapPost("", SubmitAsync);
-        group.MapGet("/mine", MineAsync);
+        group.MapPost("/mine/filter", MineAsync);
         group.MapGet("/{id:guid}", GetAsync);
         group.MapPost("/{id:guid}/withdraw", WithdrawAsync);
     }
@@ -46,7 +46,7 @@ public sealed class AuditRecordEndpoints : RestEndpointBase
 
     /// <summary>查询当前用户的审核记录。</summary>
     public static Task<PageList<AuditRecordItemDto>> MineAsync(
-        [AsParameters] AuditRecordFilterDto filter,
+        AuditRecordFilterDto filter,
         AuditRecordManager manager,
         CancellationToken cancellationToken)
     {

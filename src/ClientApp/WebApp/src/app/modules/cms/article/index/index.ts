@@ -7,9 +7,9 @@ import {
 } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { ArticleItemDto } from 'src/app/services/admin/models/cmsmod/article-item-dto.model';
-import { ArticleCategoryItemDto } from 'src/app/services/admin/models/cmsmod/article-category-item-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { ArticleItemDto } from 'src/app/services/api/models/cmsmod/article-item-dto.model';
+import { ArticleCategoryItemDto } from 'src/app/services/api/models/cmsmod/article-category-item-dto.model';
 import { TranslateService } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from 'src/app/modules/share/components/confirm-dialog/confirm-dialog.component';
@@ -23,7 +23,7 @@ import { ConfirmDialogComponent } from 'src/app/modules/share/components/confirm
 })
 export class ArticleIndexComponent {
   readonly i18nKeys = I18N_KEYS;
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly snackBar = inject(MatSnackBar);
   private readonly translate = inject(TranslateService);
   private readonly dialog = inject(MatDialog);
@@ -34,30 +34,19 @@ export class ArticleIndexComponent {
   catalogId = '';
   constructor() {
     this.client.articleCategory
-      .list(null, 1, 100, null)
+      .list({ pageIndex: 1, pageSize: 100 })
       .subscribe((page) => this.categories.set(page.data));
     this.load();
   }
   load(): void {
     this.loading.set(true);
     this.client.article
-      .list(
-        this.title || null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        this.catalogId || null,
-        null,
-        1,
-        50,
-        null,
-      )
+      .list({
+        title: this.title || null,
+        catalogId: this.catalogId || null,
+        pageIndex: 1,
+        pageSize: 50,
+      })
       .subscribe({
         next: (page) => {
           this.articles.set(page.data);

@@ -11,14 +11,12 @@ import {
 } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CommonFormModules } from 'src/app/modules/share/shared-modules';
-import { AuditRecordDetailDto } from 'src/app/services/admin/models/audit-mod/audit-record.model';
-import {
-  AuditMode,
-  AuditRecordStatus,
-  AuditStepStatus,
-  AuditTaskStatus,
-} from 'src/app/services/admin/models/audit-mod/audit-enums.model';
-import { AuditService } from 'src/app/services/admin/services/audit.service';
+import { AuditRecordDetailDto } from 'src/app/services/api/models/audit-mod/audit-record-detail-dto.model';
+import { AuditMode } from 'src/app/services/api/models/entity/audit-mode.model';
+import { AuditRecordStatus } from 'src/app/services/api/models/entity/audit-record-status.model';
+import { AuditStepStatus } from 'src/app/services/api/models/entity/audit-step-status.model';
+import { AuditTaskStatus } from 'src/app/services/api/models/entity/audit-task-status.model';
+import { AuditService } from 'src/app/modules/audit/audit.service';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import { ConfirmDialogComponent } from 'src/app/modules/share/components/confirm-dialog/confirm-dialog.component';
 import { TranslateService } from '@ngx-translate/core';

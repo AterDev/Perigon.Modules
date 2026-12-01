@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { AccessTokenDto } from 'src/app/services/admin/models/share/access-token-dto.model';
-import { SysUserInfoDto } from 'src/app/services/admin/models/system-mod/sys-user-info-dto.model';
+import { AccessTokenDto } from 'src/app/services/api/models/share/access-token-dto.model';
+import { SysUserInfoDto } from 'src/app/services/api/models/system-mod/sys-user-info-dto.model';
 
 @Injectable({
   providedIn: 'root',

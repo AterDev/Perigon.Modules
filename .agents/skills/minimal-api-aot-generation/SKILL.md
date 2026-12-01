@@ -17,6 +17,7 @@ description: 根据实体模型为 Perigon MiniApi 生成 DTO、Manager 和 Mini
 
 - Manager 负责业务校验、数据访问和事务，依目标项目的 `ManagerBase` 与 Perigon.PostgreSQL API 编写，调用 DTO 的显式映射；不用 MVC、EF Core 或租户模板假设。业务规则和导航关系由实际需求决定。
 - Endpoint 继承 `RestEndpointBase`，提供 `public static void MapEndpoints(IEndpointRouteBuilder endpoints)`，使用项目 `MapGroup`、稳定的路径、tag 和授权。所有映射的路由 handler 必须是具名 `public static` typed 方法，每个 handler 必须有简短准确的标准 XML `<summary>` 注释，以供 OpenAPI 生成操作摘要；辅助方法按需保持私有。handler 只处理 HTTP 边界、绑定和响应；映射创建响应时调用 DTO 的 `FromEntity`，不要在 Endpoint 重复赋值。
+- 多字段筛选或带分页的查询优先使用 POST 与 JSON FilterDto 请求体；简单按 ID 或少量独立参数的读取可使用 GET。当前 Request Delegate Generator 存在 [AsParameters] 忽略父类属性的问题（https://github.com/dotnet/aspnetcore/issues/70852），不要通过重复声明继承属性或辅助方法绕过；验证 OpenAPI requestBody、JSON source context 及实际 HTTP 绑定。协议变更须同步客户端。
 - 所有生成方法使用花括号方法体；需要返回值时使用 `return`。不要生成 expression-bodied 方法 `=>`；查询表达式和 lambda 在需要时仍可使用 `=>`。遵循 `.editorconfig` 和 Allman 风格。
 - `BusinessException` 的首个参数是本地化 LanguageKey，不能直接填写显示文本。先复用已有 key；新增时在实际使用的本地化资源中同步添加所有受支持语言的条目，并引用生成的 `Localizer` 常量。资源键须符合该项目常量生成器的标识符规则。保留状态码和参数化消息语义，检查异常类型与全局异常处理路径；支持参数的项目应把动态值单独传入，不拼接到语言键中。
 

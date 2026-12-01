@@ -14,7 +14,7 @@ public sealed class AuditFlowEndpoints : RestEndpointBase
     {
         var group = MapGroup(endpoints, "/api/admin/audit-flows", "AuditFlow", WebConst.AdminUser)
             .RequireAuthorization(WebConst.User);
-        group.MapGet("", FilterAsync);
+        group.MapPost("/filter", FilterAsync);
         group.MapGet("/{id:guid}", GetAsync);
         group.MapPost("", AddAsync);
         group.MapPut("/{id:guid}", UpdateAsync);
@@ -24,7 +24,7 @@ public sealed class AuditFlowEndpoints : RestEndpointBase
 
     /// <summary>分页查询审核流程。</summary>
     public static Task<PageList<AuditFlowItemDto>> FilterAsync(
-        [AsParameters] AuditFlowFilterDto filter,
+        AuditFlowFilterDto filter,
         AuditFlowManager manager,
         CancellationToken cancellationToken)
     {

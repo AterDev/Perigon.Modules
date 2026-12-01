@@ -12,7 +12,7 @@ public sealed class ArticleCategoryEndpoints : RestEndpointBase
     public static void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
         var group = MapGroup(endpoints, "/api/ArticleCategory", "ArticleCategory", WebConst.User);
-        group.MapGet("list", ListAsync);
+        group.MapPost("list", ListAsync);
         group.MapPost("", AddAsync);
         group.MapPatch("{id}", UpdateAsync);
         group.MapGet("{id}", DetailAsync);
@@ -21,7 +21,7 @@ public sealed class ArticleCategoryEndpoints : RestEndpointBase
 
     /// <summary>分页查询文章分类。</summary>
     public static Task<PageList<ArticleCategoryItemDto>> ListAsync(
-        [AsParameters] ArticleCategoryFilterDto filter,
+        ArticleCategoryFilterDto filter,
         ArticleCategoryManager manager)
     {
         return manager.FilterAsync(filter);

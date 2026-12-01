@@ -11,8 +11,8 @@ import { finalize, Observable, Subscription, switchMap } from 'rxjs';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import { UserPickerComponent } from 'src/app/modules/share/components/user-picker/user-picker';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { InAppNotificationItemDto } from 'src/app/services/admin/models/notification-mod/in-app-notification-item-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { InAppNotificationItemDto } from 'src/app/services/api/models/notification-mod/in-app-notification-item-dto.model';
 import { NotificationActions } from '../shared/notification-actions';
 import { NotificationListComponent } from '../shared/notification-list';
 import { createNotificationPage } from '../shared/notification-page';
@@ -33,7 +33,10 @@ export class NotificationMessagesComponent {
   readonly i18nKeys = I18N_KEYS;
   readonly notificationKeys = I18N_KEYS.notification;
   readonly list = createNotificationPage((page) =>
-    this.client.notification.list(page),
+    this.client.notification.filter({
+      pageIndex: page.pageIndex,
+      pageSize: page.pageSize,
+    }),
   );
   readonly editor = signal(false);
   readonly editingId = signal<string | null>(null);
@@ -49,7 +52,7 @@ export class NotificationMessagesComponent {
     targetUserIds: [[] as string[]],
   });
 
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly actions = inject(NotificationActions);
   private readonly destroyRef = inject(DestroyRef);
   private detailRequest?: Subscription;
@@ -128,7 +131,7 @@ export class NotificationMessagesComponent {
     const payload = {
       ...value,
       expiresTime: value.expiresTime
-        ? new Date(value.expiresTime).toISOString()
+        ? new Date(value.expiresTime)
         : null,
     };
     const id = this.editingId();

@@ -11,15 +11,15 @@ import { TranslateService } from '@ngx-translate/core';
 import { ConfirmDialogComponent } from 'src/app/modules/share/components/confirm-dialog/confirm-dialog.component';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { SysOrganization } from 'src/app/services/admin/models/entity/sys-organization.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { SysOrganizationItemDto } from 'src/app/services/api/models/system-mod/sys-organization-item-dto.model';
 import {
   SysOrganizationFormComponent,
   SysOrganizationOption,
 } from 'src/app/modules/system/organization/form/form';
 
 interface FlattenedOrganization {
-  organization: SysOrganization;
+  organization: SysOrganizationItemDto;
   level: number;
   hasChildren: boolean;
 }
@@ -33,11 +33,11 @@ interface FlattenedOrganization {
 })
 export class SysOrganizationIndexComponent {
   readonly i18nKeys = I18N_KEYS;
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
   private readonly translate = inject(TranslateService);
-  readonly organizations = signal<SysOrganization[]>([]);
+  readonly organizations = signal<SysOrganizationItemDto[]>([]);
   readonly loading = signal(false);
   readonly loadFailed = signal(false);
   private readonly expandedIds = signal<Set<string>>(new Set());
@@ -50,7 +50,7 @@ export class SysOrganizationIndexComponent {
   load(): void {
     this.loading.set(true);
     this.loadFailed.set(false);
-    this.client.sysOrganization.list().subscribe({
+    this.client.sysOrganization.listTree().subscribe({
       next: (organizations) => {
         this.organizations.set(organizations ?? []);
         this.expandedIds.set(new Set(this.collectIds(organizations ?? [])));
@@ -63,7 +63,7 @@ export class SysOrganizationIndexComponent {
     });
   }
 
-  toggle(organization: SysOrganization): void {
+  toggle(organization: SysOrganizationItemDto): void {
     if (!organization.children?.length) {
       return;
     }
@@ -76,7 +76,7 @@ export class SysOrganizationIndexComponent {
     this.expandedIds.set(expanded);
   }
 
-  isExpanded(organization: SysOrganization): boolean {
+  isExpanded(organization: SysOrganizationItemDto): boolean {
     return this.expandedIds().has(organization.id);
   }
 
@@ -96,7 +96,7 @@ export class SysOrganizationIndexComponent {
       });
   }
 
-  edit(organization: SysOrganization): void {
+  edit(organization: SysOrganizationItemDto): void {
     this.dialog
       .open(SysOrganizationFormComponent, {
         width: '520px',
@@ -115,7 +115,7 @@ export class SysOrganizationIndexComponent {
       });
   }
 
-  remove(organization: SysOrganization): void {
+  remove(organization: SysOrganizationItemDto): void {
     this.dialog
       .open(ConfirmDialogComponent, {
         data: {
@@ -160,7 +160,7 @@ export class SysOrganizationIndexComponent {
   }
 
   private flatten(
-    organizations: SysOrganization[],
+    organizations: SysOrganizationItemDto[],
     level = 0,
     rows: FlattenedOrganization[] = [],
   ): FlattenedOrganization[] {
@@ -181,7 +181,7 @@ export class SysOrganizationIndexComponent {
   }
 
   private collectIds(
-    organizations: SysOrganization[],
+    organizations: SysOrganizationItemDto[],
     ids: string[] = [],
   ): string[] {
     for (const organization of organizations) {
@@ -194,7 +194,7 @@ export class SysOrganizationIndexComponent {
   }
 
   private collectOptions(
-    organizations: SysOrganization[],
+    organizations: SysOrganizationItemDto[],
     level: number,
     result: SysOrganizationOption[],
     excludeId?: string,

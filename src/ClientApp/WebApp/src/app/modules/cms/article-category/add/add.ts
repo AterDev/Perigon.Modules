@@ -9,8 +9,8 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CommonFormModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { ArticleCategoryItemDto } from 'src/app/services/admin/models/cmsmod/article-category-item-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { ArticleCategoryItemDto } from 'src/app/services/api/models/cmsmod/article-category-item-dto.model';
 import { TranslateService } from '@ngx-translate/core';
 
 @Component({
@@ -23,7 +23,7 @@ import { TranslateService } from '@ngx-translate/core';
 export class ArticleCategoryAddComponent {
   readonly i18nKeys = I18N_KEYS;
   private readonly fb = inject(FormBuilder);
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly dialogRef = inject(
     MatDialogRef<ArticleCategoryAddComponent>,
   );
@@ -37,7 +37,7 @@ export class ArticleCategoryAddComponent {
   });
   constructor() {
     this.client.articleCategory
-      .list(null, 1, 100, null)
+      .list({ pageIndex: 1, pageSize: 100 })
       .subscribe((page) => this.categories.set(page.data));
   }
   save(): void {

@@ -14,13 +14,11 @@ import {
 } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CommonFormModules } from 'src/app/modules/share/shared-modules';
-import { AuditMode } from 'src/app/services/admin/models/audit-mod/audit-enums.model';
-import {
-  AuditFlowDetailDto,
-  AuditFlowStepDto,
-  AuditFlowWriteDto,
-} from 'src/app/services/admin/models/audit-mod/audit-flow.model';
-import { AuditService } from 'src/app/services/admin/services/audit.service';
+import { AuditMode } from 'src/app/services/api/models/entity/audit-mode.model';
+import { AuditFlowAddDto } from 'src/app/services/api/models/audit-mod/audit-flow-add-dto.model';
+import { AuditFlowDetailDto } from 'src/app/services/api/models/audit-mod/audit-flow-detail-dto.model';
+import { AuditFlowStepDto } from 'src/app/services/api/models/audit-mod/audit-flow-step-dto.model';
+import { AuditService } from 'src/app/modules/audit/audit.service';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import { UserPickerComponent } from 'src/app/modules/share/components/user-picker/user-picker';
 import { TranslateService } from '@ngx-translate/core';
@@ -131,7 +129,7 @@ export class AuditFlowDialogComponent {
       );
       return;
     }
-    const dto: AuditFlowWriteDto = {
+    const dto: AuditFlowAddDto = {
       flowKey: value.flowKey.trim(),
       sceneCode: value.sceneCode.trim(),
       name: value.name.trim(),

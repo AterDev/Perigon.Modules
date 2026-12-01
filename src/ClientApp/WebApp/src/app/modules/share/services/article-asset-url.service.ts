@@ -5,11 +5,11 @@ import { environment } from 'src/environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ArticleAssetUrlService {
-  private readonly adminOrigin = environment.admin_daemon.replace(/\/+$/, '');
+  private readonly apiOrigin = environment.api_daemon.replace(/\/+$/, '');
 
   resolve(path: string): string {
     const storagePath = this.toStoragePath(path);
-    return storagePath ? `${this.adminOrigin}${storagePath}` : path;
+    return storagePath ? `${this.apiOrigin}${storagePath}` : path;
   }
 
   toStoragePath(path: string): string | null {
@@ -18,10 +18,10 @@ export class ArticleAssetUrlService {
     }
 
     try {
-      const url = new URL(path, this.adminOrigin);
-      const adminUrl = new URL(this.adminOrigin);
+      const url = new URL(path, this.apiOrigin);
+      const apiUrl = new URL(this.apiOrigin);
       if (
-        url.origin === adminUrl.origin &&
+        url.origin === apiUrl.origin &&
         url.pathname.startsWith('/article/')
       ) {
         return `${url.pathname}${url.search}${url.hash}`;
@@ -34,7 +34,7 @@ export class ArticleAssetUrlService {
   }
 
   normalizeMarkdown(markdown: string): string {
-    const escapedOrigin = this.adminOrigin.replace(
+    const escapedOrigin = this.apiOrigin.replace(
       /[.*+?^${}()|[\]\\]/g,
       '\\$&',
     );

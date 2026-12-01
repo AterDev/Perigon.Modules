@@ -7,8 +7,8 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { ArticleDetailDto } from 'src/app/services/admin/models/cmsmod/article-detail-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { ArticleDetailDto } from 'src/app/services/api/models/cmsmod/article-detail-dto.model';
 import { MarkdownComponent } from 'ngx-markdown';
 
 @Component({
@@ -20,7 +20,7 @@ import { MarkdownComponent } from 'ngx-markdown';
 })
 export class ArticleDetailComponent {
   readonly i18nKeys = I18N_KEYS;
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly route = inject(ActivatedRoute);
   readonly article = signal<ArticleDetailDto | null>(null);
   constructor() {

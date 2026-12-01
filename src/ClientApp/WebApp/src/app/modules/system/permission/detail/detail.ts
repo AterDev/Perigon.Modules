@@ -7,11 +7,11 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { SysDataScopeDetailDto } from 'src/app/services/admin/models/system-mod/sys-data-scope-detail-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { SysDataScopeDetailDto } from 'src/app/services/api/models/system-mod/sys-data-scope-detail-dto.model';
 import { MatDialog } from '@angular/material/dialog';
 import { SysDataScopeEditComponent } from 'src/app/modules/system/permission/edit/edit';
-import { DataScopeType } from 'src/app/services/admin/models/entity/data-scope-type.model';
+import { DataScopeType } from 'src/app/services/api/models/entity/data-scope-type.model';
 
 @Component({
   selector: 'app-sys-data-scope-detail',
@@ -22,7 +22,7 @@ import { DataScopeType } from 'src/app/services/admin/models/entity/data-scope-t
 })
 export class SysDataScopeDetailComponent {
   readonly i18nKeys = I18N_KEYS;
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly dialog = inject(MatDialog);
   private readonly route = inject(ActivatedRoute);
   readonly id = this.route.snapshot.paramMap.get('id')!;

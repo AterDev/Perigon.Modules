@@ -7,8 +7,8 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { ArticleCategoryDetailDto } from 'src/app/services/admin/models/cmsmod/article-category-detail-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { ArticleCategoryDetailDto } from 'src/app/services/api/models/cmsmod/article-category-detail-dto.model';
 import { MatDialog } from '@angular/material/dialog';
 import { ArticleCategoryEditComponent } from 'src/app/modules/cms/article-category/edit/edit';
 
@@ -21,7 +21,7 @@ import { ArticleCategoryEditComponent } from 'src/app/modules/cms/article-catego
 })
 export class ArticleCategoryDetailComponent {
   readonly i18nKeys = I18N_KEYS;
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly dialog = inject(MatDialog);
   private readonly route = inject(ActivatedRoute);
   readonly id = this.route.snapshot.paramMap.get('id')!;

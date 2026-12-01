@@ -8,9 +8,9 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize, switchMap } from 'rxjs';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { NotificationSourceAddDto } from 'src/app/services/admin/models/notification-mod/notification-source-add-dto.model';
-import { NotificationSourceItemDto } from 'src/app/services/admin/models/notification-mod/notification-source-item-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { NotificationSourceAddDto } from 'src/app/services/api/models/notification-mod/notification-source-add-dto.model';
+import { NotificationSourceItemDto } from 'src/app/services/api/models/notification-mod/notification-source-item-dto.model';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
 import { NotificationActions } from '../shared/notification-actions';
@@ -47,7 +47,7 @@ export class NotificationSourcesComponent {
     enabled: [true],
   });
 
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly actions = inject(NotificationActions);
   private readonly destroyRef = inject(DestroyRef);
 

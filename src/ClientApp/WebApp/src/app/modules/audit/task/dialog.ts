@@ -8,9 +8,9 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { FormBuilder } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CommonFormModules } from 'src/app/modules/share/shared-modules';
-import { AuditTaskDetailDto } from 'src/app/services/admin/models/audit-mod/audit-task.model';
-import { AuditTaskStatus } from 'src/app/services/admin/models/audit-mod/audit-enums.model';
-import { AuditService } from 'src/app/services/admin/services/audit.service';
+import { AuditTaskDetailDto } from 'src/app/services/api/models/audit-mod/audit-task-detail-dto.model';
+import { AuditTaskStatus } from 'src/app/services/api/models/entity/audit-task-status.model';
+import { AuditService } from 'src/app/modules/audit/audit.service';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import { TranslateService } from '@ngx-translate/core';
 

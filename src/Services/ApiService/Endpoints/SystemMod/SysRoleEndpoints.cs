@@ -12,7 +12,7 @@ public sealed class SysRoleEndpoints : RestEndpointBase
     {
         var group = MapGroup(endpoints, "/api/SysRole", "SysRole", WebConst.User)
             .RequireAuthorization(WebConst.SuperAdmin);
-        group.MapGet("", ListAsync);
+        group.MapPost("/filter", ListAsync);
         group.MapPost("", AddAsync);
         group.MapPatch("/{id}", UpdateAsync);
         group.MapPut("/menus", UpdateMenusAsync);
@@ -22,7 +22,7 @@ public sealed class SysRoleEndpoints : RestEndpointBase
 
     /// <summary>分页查询角色。</summary>
     public static Task<PageList<SysRoleItemDto>> ListAsync(
-        [AsParameters] SysRoleFilterDto filter,
+        SysRoleFilterDto filter,
         SysRoleManager manager,
         CancellationToken cancellationToken)
     {

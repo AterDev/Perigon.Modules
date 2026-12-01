@@ -1,6 +1,7 @@
 using ApiService.Endpoints;
 using AuditMod.Managers;
 using AuditMod.Models.AuditRecordDtos;
+using Entity.AuditMod;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -22,7 +23,7 @@ namespace UnitTest;
 public sealed class EndpointHttpTests
 {
     [Test]
-    public async Task ProtectedNotificationAndAuditGetEndpoints_ShouldReturnUnauthorizedBeforeBinding()
+    public async Task ProtectedNotificationAndAuditEndpoints_ShouldReturnUnauthorizedBeforeBinding()
     {
         await using WebApplication app = BuildApplication();
         await app.StartAsync();
@@ -31,19 +32,26 @@ public sealed class EndpointHttpTests
         {
             string address = app.Services.GetRequiredService<IServer>()
                 .Features.Get<IServerAddressesFeature>()!.Addresses.Single();
-            using HttpClient client = new() { BaseAddress = new Uri(address) };
+            using HttpClient client = new()
+            {
+                BaseAddress = new Uri(address)
+            };
 
-            string[] protectedGets =
+            string[] protectedEndpoints =
             [
-                "/api/admin/audit-flows?pageIndex=1&pageSize=10&orderBy[Name]=asc",
+                "/api/admin/audit-flows/filter",
                 "/api/Notification/mine/unread-count",
-                "/api/audit-records/mine?pageIndex=1&pageSize=10&orderBy[CreatedTime]=desc",
-                "/api/audit-tasks/mine?pageIndex=1&pageSize=10&orderBy[CreatedTime]=desc",
+                "/api/audit-records/mine/filter",
+                "/api/audit-tasks/mine/filter",
             ];
 
-            foreach (string path in protectedGets)
+            foreach (string path in protectedEndpoints)
             {
-                using HttpResponseMessage response = await client.GetAsync(path);
+                using HttpResponseMessage response = path.Contains("/filter", StringComparison.Ordinal)
+                    ? await client.PostAsJsonAsync(path, new
+                    {
+                    })
+                    : await client.GetAsync(path);
                 await Assert.That(response.StatusCode).IsEqualTo(System.Net.HttpStatusCode.Unauthorized);
             }
         }
@@ -54,7 +62,7 @@ public sealed class EndpointHttpTests
     }
 
     [Test]
-    public async Task AuditRecordFilterAsParameters_ShouldBindPagingAndBusinessFields()
+    public async Task AuditRecordFilter_ShouldBindPagingAndBusinessFields()
     {
         await using WebApplication app = BuildApplication(includeFilterProbe: true);
         await app.StartAsync();
@@ -63,11 +71,20 @@ public sealed class EndpointHttpTests
         {
             string address = app.Services.GetRequiredService<IServer>()
                 .Features.Get<IServerAddressesFeature>()!.Addresses.Single();
-            using HttpClient client = new() { BaseAddress = new Uri(address) };
+            using HttpClient client = new()
+            {
+                BaseAddress = new Uri(address)
+            };
             client.DefaultRequestHeaders.Add("X-Unit-Authenticated", "true");
 
-            using HttpResponseMessage response = await client.GetAsync(
-                "/unit/audit-filter?sceneCode=invoice.approval&bizId=biz-42&status=Approved");
+            using HttpResponseMessage response = await client.PostAsJsonAsync(
+                "/unit/audit-filter",
+                new AuditRecordFilterDto
+                {
+                    SceneCode = "invoice.approval",
+                    BizId = "biz-42",
+                    Status = AuditRecordStatus.Approved
+                });
 
             await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
             AuditFilterEcho? result = await response.Content.ReadFromJsonAsync<AuditFilterEcho>();
@@ -121,9 +138,9 @@ public sealed class EndpointHttpTests
         AuditTaskEndpoints.MapEndpoints(app);
         if (includeFilterProbe)
         {
-            app.MapGet(
+            app.MapPost(
                     "/unit/audit-filter",
-                    static ([AsParameters] AuditRecordFilterDto filter) =>
+                    static (AuditRecordFilterDto filter) =>
                         Results.Ok(new AuditFilterEcho
                         {
                             PageIndex = filter.PageIndex.GetValueOrDefault(1),
@@ -161,11 +178,26 @@ public sealed class EndpointHttpTests
 
     private sealed class AuditFilterEcho
     {
-        public int PageIndex { get; set; }
-        public int PageSize { get; set; }
-        public string? SceneCode { get; set; }
-        public string? BizId { get; set; }
-        public string? Status { get; set; }
+        public int PageIndex
+        {
+            get; set;
+        }
+        public int PageSize
+        {
+            get; set;
+        }
+        public string? SceneCode
+        {
+            get; set;
+        }
+        public string? BizId
+        {
+            get; set;
+        }
+        public string? Status
+        {
+            get; set;
+        }
     }
 }
 

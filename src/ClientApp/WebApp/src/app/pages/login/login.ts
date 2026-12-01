@@ -17,7 +17,7 @@ import { CommonFormModules } from 'src/app/modules/share/shared-modules';
 import { AuthService } from 'src/app/services/auth.service';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import { initStarfield } from 'src/app/pages/login/starfield';
-import { AdminClient } from 'src/app/services/admin/admin-client';
+import { ApiClient } from 'src/app/services/api/api-client';
 
 @Component({
   selector: 'app-login',
@@ -28,7 +28,7 @@ import { AdminClient } from 'src/app/services/admin/admin-client';
 })
 export class Login implements AfterViewInit {
   i18nKeys = I18N_KEYS;
-  private adminClient = inject(AdminClient);
+  private apiClient = inject(ApiClient);
   private destroyRef = inject(DestroyRef);
   constructor(
     private authService: AuthService,
@@ -73,7 +73,7 @@ export class Login implements AfterViewInit {
   doLogin(): void {
     if (this.loginForm.invalid) return;
     const data = this.loginForm.getRawValue();
-    this.adminClient.sysUser
+    this.apiClient.sysUser
       .login({ email: data.email ?? '', password: data.password ?? '' })
       .subscribe((res) => {
         this.authService.saveToken(res);
@@ -82,7 +82,7 @@ export class Login implements AfterViewInit {
   }
 
   getUserInfo(): void {
-    this.adminClient.sysUser.getUserInfo().subscribe((res) => {
+    this.apiClient.sysUser.getUserInfo().subscribe((res) => {
       this.authService.saveUserInfo(res);
       this.router.navigate(['/system']);
     });

@@ -10,15 +10,15 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatDialog } from '@angular/material/dialog';
 import { CommonFormModules } from 'src/app/modules/share/shared-modules';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
-import { ResDefinition } from 'src/app/services/admin/models/entity/res-definition.model';
-import { ResDefinitionProperty } from 'src/app/services/admin/models/entity/res-definition-property.model';
-import { ResValueType } from 'src/app/services/admin/models/entity/res-value-type.model';
-import { ResDefinitionAddDto } from 'src/app/services/admin/models/resource-mod/res-definition-add-dto.model';
+import { ResDefinitionItemDto } from 'src/app/services/api/models/resource-mod/res-definition-item-dto.model';
+import { ResDefinitionPropertyItemDto } from 'src/app/services/api/models/resource-mod/res-definition-property-item-dto.model';
+import { ResValueType } from 'src/app/services/api/models/entity/res-value-type.model';
+import { ResDefinitionAddDto } from 'src/app/services/api/models/resource-mod/res-definition-add-dto.model';
 import { ResourceIconPickerComponent } from 'src/app/modules/resource/shared/icon-picker/icon-picker';
 import { ResourcePropertySelectDialogComponent } from 'src/app/modules/resource/definition/index/property-select-dialog/property-select-dialog';
 
 export interface ResourceDefinitionDialogData {
-  definition?: ResDefinition;
+  definition?: ResDefinitionItemDto;
 }
 
 type PropertyForm = FormGroup<{
@@ -74,7 +74,7 @@ export class ResourceDefinitionDialogComponent {
   }
 
   addProperty(
-    property?: ResDefinition['properties'][number],
+    property?: ResDefinitionItemDto['properties'][number],
     shared = false,
   ): void {
     this.properties.push(
@@ -94,7 +94,7 @@ export class ResourceDefinitionDialogComponent {
         data: { excludeIds: selectedIds },
       })
       .afterClosed()
-      .subscribe((selected: ResDefinitionProperty[] | undefined) => {
+      .subscribe((selected: ResDefinitionPropertyItemDto[] | undefined) => {
         for (const property of selected ?? []) {
           this.addProperty(property, true);
         }
@@ -134,7 +134,7 @@ export class ResourceDefinitionDialogComponent {
   }
 
   private createPropertyForm(
-    property?: ResDefinition['properties'][number],
+    property?: ResDefinitionItemDto['properties'][number],
     shared = false,
   ): PropertyForm {
     const form = this.formBuilder.group({

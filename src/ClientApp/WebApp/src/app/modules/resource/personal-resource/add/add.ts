@@ -18,12 +18,12 @@ import { forkJoin } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { CommonFormModules } from 'src/app/modules/share/shared-modules';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { ResDefinition } from 'src/app/services/admin/models/entity/res-definition.model';
-import { ResValueType } from 'src/app/services/admin/models/entity/res-value-type.model';
-import { UserResourceStatus } from 'src/app/services/admin/models/entity/user-resource-status.model';
-import { UserResourceAddDto } from 'src/app/services/admin/models/resource-mod/user-resource-add-dto.model';
-import { UserResourceUpdateDto } from 'src/app/services/admin/models/resource-mod/user-resource-update-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { ResDefinitionItemDto } from 'src/app/services/api/models/resource-mod/res-definition-item-dto.model';
+import { ResValueType } from 'src/app/services/api/models/entity/res-value-type.model';
+import { UserResourceStatus } from 'src/app/services/api/models/entity/user-resource-status.model';
+import { UserResourceAddDto } from 'src/app/services/api/models/resource-mod/user-resource-add-dto.model';
+import { UserResourceUpdateDto } from 'src/app/services/api/models/resource-mod/user-resource-update-dto.model';
 import { resourceValueValidator } from 'src/app/modules/resource/shared/resource-value-validation';
 
 interface UserResourceDialogData {
@@ -50,7 +50,7 @@ export class UserResourceAddComponent {
     [ResValueType.IPAddress]: I18N_KEYS.resource.propertyTypes.ipAddress,
   };
   private readonly fb = inject(FormBuilder);
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly snackBar = inject(MatSnackBar);
   private readonly translate = inject(TranslateService);
   private readonly dialogRef = inject(MatDialogRef<UserResourceAddComponent>, {
@@ -60,7 +60,7 @@ export class UserResourceAddComponent {
     optional: true,
   });
   readonly id = this.data?.id ?? null;
-  readonly definitions = signal<ResDefinition[]>([]);
+  readonly definitions = signal<ResDefinitionItemDto[]>([]);
   readonly form = this.fb.nonNullable.group({
     definitionId: ['', Validators.required],
     status: [UserResourceStatus.Private, Validators.required],
@@ -129,7 +129,7 @@ export class UserResourceAddComponent {
     }
   }
 
-  private setDefinitions(items: ResDefinition[]): void {
+  private setDefinitions(items: ResDefinitionItemDto[]): void {
     this.definitions.set(items);
     if (!this.form.controls.definitionId.value && items.length > 0) {
       this.form.controls.definitionId.setValue(items[0].id);

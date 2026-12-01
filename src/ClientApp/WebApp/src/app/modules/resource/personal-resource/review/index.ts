@@ -7,8 +7,9 @@ import {
 import { MatDialog } from '@angular/material/dialog';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { UserResourceItemDto } from 'src/app/services/admin/models/resource-mod/user-resource-item-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { UserResourceItemDto } from 'src/app/services/api/models/resource-mod/user-resource-item-dto.model';
+import { UserResourceFilterDto } from 'src/app/services/api/models/resource-mod/user-resource-filter-dto.model';
 import { UserResourceReviewDialogComponent } from 'src/app/modules/resource/personal-resource/review/review-dialog';
 
 @Component({
@@ -23,7 +24,7 @@ export class UserResourceReviewComponent {
   readonly resources = signal<UserResourceItemDto[]>([]);
   readonly loading = signal(false);
   readonly loadError = signal(false);
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly dialog = inject(MatDialog);
 
   constructor() {
@@ -33,7 +34,13 @@ export class UserResourceReviewComponent {
   load(): void {
     this.loading.set(true);
     this.loadError.set(false);
-    this.client.userResource.review(null, null, 1, 100, null).subscribe({
+    const filter: UserResourceFilterDto = {
+      status: null,
+      auditStatus: null,
+      pageIndex: 1,
+      pageSize: 100,
+    };
+    this.client.userResource.review(filter).subscribe({
       next: (page) => {
         this.resources.set(page.data);
         this.loading.set(false);

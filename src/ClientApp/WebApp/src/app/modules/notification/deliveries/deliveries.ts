@@ -12,7 +12,7 @@ import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize, switchMap } from 'rxjs';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
-import { NotificationService } from 'src/app/services/admin/services/notification.service';
+import { NotificationService } from 'src/app/services/api/services/notification.service';
 import { NotificationActions } from '../shared/notification-actions';
 import { NotificationListComponent } from '../shared/notification-list';
 import { createNotificationPage } from '../shared/notification-page';
@@ -53,7 +53,7 @@ export class NotificationDeliveriesComponent {
         this.notificationKeys.recoverConfirm,
       )
       .pipe(
-        switchMap(() => this.notifications.recover()),
+        switchMap(() => this.notifications.recover({ leaseSeconds: 60 })),
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.recovering.set(false)),
       )

@@ -140,7 +140,7 @@ export class MarkdownEditorComponent
         transform: (html) => this.assetUrl.transformHtml(html),
       },
       upload: {
-        url: `${environment.admin_daemon.replace(/\/+$/, '')}/api/Article/images`,
+        url: `${environment.api_daemon.replace(/\/+$/, '')}/api/Article/images`,
         max: MAX_IMAGE_SIZE,
         accept: 'image/png,image/jpeg,image/gif,image/webp',
         multiple: false,

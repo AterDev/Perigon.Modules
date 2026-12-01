@@ -8,8 +8,8 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { ResourceDetailDto } from 'src/app/services/admin/models/resource-mod/resource-detail-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { ResourceDetailDto } from 'src/app/services/api/models/resource-mod/resource-detail-dto.model';
 import { ResourceEditComponent } from 'src/app/modules/resource/resource/edit/edit';
 
 @Component({
@@ -21,7 +21,7 @@ import { ResourceEditComponent } from 'src/app/modules/resource/resource/edit/ed
 })
 export class ResourceDetailComponent {
   readonly i18nKeys = I18N_KEYS;
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly route = inject(ActivatedRoute, { optional: true });
   private readonly dialog = inject(MatDialog);
   private readonly data = inject<{ id: string }>(MAT_DIALOG_DATA, {

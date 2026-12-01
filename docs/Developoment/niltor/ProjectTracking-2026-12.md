@@ -1,0 +1,11 @@
+# 2026-12 项目进度
+
+## Iter2-NotificationAudit
+
+- [PT0004](../../Development/Iter2-NotificationAudit/PT0004-BackendModuleLocalization.md)：模块本地化已完成；Notifier 安装兼容性验证进行中。
+- 2026-12-01：修复 ResourceMod 实体对宿主全局 using 的依赖并重打 1.4.0；修复 CLI 安装时全局 using 的插入位置。Notifier 后端构建及 24 项无数据库测试通过，ResourceMod 在隔离副本重复安装成功。
+- 待处理：生成的 OpenAPI 客户端与模块前端不兼容；缺少隔离 PostgreSQL，真实登录和初始化尚未验证。未执行 Native AOT 发布。
+- 2026-12-01：Modules 和 MiniApi 模板配置 OpenAPI 完整 CLR 类型名称；CLI 保持短名称模型导入可用。隔离宿主验证完整类型名、8 个枚举和POST 筛选请求体；前端及实库验证继续进行。
+- 2026-12-01：按用户决定将六个筛选端点改为 POST JSON，删除 FilterQuery；最终包已安装 Notifier。Modules 和 Notifier 前端构建、Notifier 后端构建和 24 项无数据库测试通过；数据库验证及 CLI 可空类型兼容仍待完成。
+- 2026-12-01：Modules 和 MiniApi 自动按 Tag + handler 生成 operationId；真实 Modules OpenAPI 的 142 项均唯一。本地 11.0.0-beta1 CLI 重新生成 `api` 客户端；审核/CMS 分页筛选改用 POST，10 种 DTO 的 JSON context 分页测试通过。前端构建与模块包同步进行中。
+- 2026-12-01：Modules 客户端统一迁至 `services/api`，删除旧 admin；Angular 生产构建通过。五个未发布模块包按原候选版本重打并验证，审计 facade 随包携带。现有 Notifier 尚使用 admin 客户端，新包安装前需先迁移宿主客户端。

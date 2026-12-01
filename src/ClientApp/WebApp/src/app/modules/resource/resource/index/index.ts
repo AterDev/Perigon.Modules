@@ -7,13 +7,14 @@ import {
   signal,
 } from '@angular/core';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { ResourceItemDto } from 'src/app/services/admin/models/resource-mod/resource-item-dto.model';
-import { ResEnvironment } from 'src/app/services/admin/models/entity/res-environment.model';
-import { ResCategory } from 'src/app/services/admin/models/entity/res-category.model';
-import { ResDefinition } from 'src/app/services/admin/models/entity/res-definition.model';
-import { ResGroup } from 'src/app/services/admin/models/entity/res-group.model';
-import { ResTag } from 'src/app/services/admin/models/entity/res-tag.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { ResourceItemDto } from 'src/app/services/api/models/resource-mod/resource-item-dto.model';
+import { ResourceFilterDto } from 'src/app/services/api/models/resource-mod/resource-filter-dto.model';
+import { ResEnvironmentItemDto } from 'src/app/services/api/models/resource-mod/res-environment-item-dto.model';
+import { ResCategoryItemDto } from 'src/app/services/api/models/resource-mod/res-category-item-dto.model';
+import { ResDefinitionItemDto } from 'src/app/services/api/models/resource-mod/res-definition-item-dto.model';
+import { ResGroupItemDto } from 'src/app/services/api/models/resource-mod/res-group-item-dto.model';
+import { ResTagItemDto } from 'src/app/services/api/models/resource-mod/res-tag-item-dto.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateService } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
@@ -38,16 +39,16 @@ export class ResourceIndexComponent {
   readonly i18nKeys = I18N_KEYS;
   readonly iconName = resourceIconName;
   readonly iconStyle = resourceIconStyle;
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly snackBar = inject(MatSnackBar);
   private readonly translate = inject(TranslateService);
   private readonly dialog = inject(MatDialog);
   readonly resources = signal<ResourceItemDto[]>([]);
-  readonly environments = signal<ResEnvironment[]>([]);
-  readonly categories = signal<ResCategory[]>([]);
-  readonly definitions = signal<ResDefinition[]>([]);
-  readonly groups = signal<ResGroup[]>([]);
-  readonly tags = signal<ResTag[]>([]);
+  readonly environments = signal<ResEnvironmentItemDto[]>([]);
+  readonly categories = signal<ResCategoryItemDto[]>([]);
+  readonly definitions = signal<ResDefinitionItemDto[]>([]);
+  readonly groups = signal<ResGroupItemDto[]>([]);
+  readonly tags = signal<ResTagItemDto[]>([]);
   readonly environmentsById = computed(
     () => new Map(this.environments().map((item) => [item.id, item])),
   );
@@ -108,17 +109,17 @@ export class ResourceIndexComponent {
   }
 
   private resourceList() {
-    return this.client.resource.list(
-      this.environmentId || null,
-      this.categoryId || null,
-      null,
-      this.definitionId || null,
-      this.tagName || null,
-      this.searchKey.trim() || null,
-      1,
-      50,
-      null,
-    );
+    const filter: ResourceFilterDto = {
+      environmentId: this.environmentId || null,
+      categoryId: this.categoryId || null,
+      groupId: null,
+      definitionId: this.definitionId || null,
+      tagName: this.tagName || null,
+      searchKey: this.searchKey.trim() || null,
+      pageIndex: 1,
+      pageSize: 50,
+    };
+    return this.client.resource.list(filter);
   }
 
   add(): void {

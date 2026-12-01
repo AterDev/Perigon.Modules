@@ -24,7 +24,7 @@ public sealed class SysUserEndpoints : RestEndpointBase
         group.MapGet("/userinfo", GetUserInfoAsync);
         group.MapGet("/refresh_token", RefreshTokenAsync).AllowAnonymous().RequireRateLimiting(WebConst.Limited);
         group.MapPost("/logout/{id}", LogoutAsync);
-        group.MapGet("", FilterAsync).RequireAuthorization(WebConst.SuperAdmin);
+        group.MapPost("/filter", FilterAsync).RequireAuthorization(WebConst.SuperAdmin);
         group.MapGet("/options", SearchOptionsAsync).RequireAuthorization(WebConst.AdminUser);
         group.MapPost("", AddAsync).RequireAuthorization(WebConst.SuperAdmin);
         group.MapPatch("/changePassword", ChangePasswordAsync);
@@ -150,7 +150,7 @@ public sealed class SysUserEndpoints : RestEndpointBase
 
     /// <summary>分页查询用户。</summary>
     public static Task<PageList<SysUserItemDto>> FilterAsync(
-        [AsParameters] SysUserFilterDto filter,
+        SysUserFilterDto filter,
         SysUserManager manager,
         CancellationToken cancellationToken)
     {

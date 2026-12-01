@@ -15,7 +15,7 @@ public sealed class ArticleEndpoints : RestEndpointBase
     public static void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
         var group = MapGroup(endpoints, "/api/Article", "Article", WebConst.User);
-        group.MapGet("list", ListAsync);
+        group.MapPost("list", ListAsync);
         group.MapPost("", AddAsync);
         group.MapPost("images", UploadImageAsync)
             .Accepts<IFormFile>("multipart/form-data")
@@ -27,7 +27,7 @@ public sealed class ArticleEndpoints : RestEndpointBase
 
     /// <summary>分页查询文章。</summary>
     public static Task<PageList<ArticleItemDto>> ListAsync(
-        [AsParameters] ArticleFilterDto filter,
+        ArticleFilterDto filter,
         ArticleManager manager)
     {
         return manager.ToPageAsync(filter);

@@ -7,9 +7,9 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
-import { AuditRecordItemDto } from 'src/app/services/admin/models/audit-mod/audit-record.model';
-import { AuditRecordStatus } from 'src/app/services/admin/models/audit-mod/audit-enums.model';
-import { AuditService } from 'src/app/services/admin/services/audit.service';
+import { AuditRecordItemDto } from 'src/app/services/api/models/audit-mod/audit-record-item-dto.model';
+import { AuditRecordStatus } from 'src/app/services/api/models/entity/audit-record-status.model';
+import { AuditService } from 'src/app/modules/audit/audit.service';
 import { AuditRecordDialogComponent } from './dialog';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 

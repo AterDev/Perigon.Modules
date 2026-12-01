@@ -7,10 +7,10 @@ import {
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { UserResourceDetailDto } from 'src/app/services/admin/models/resource-mod/user-resource-detail-dto.model';
-import { UserResourceStatus } from 'src/app/services/admin/models/entity/user-resource-status.model';
-import { UserResourceAuditStatus } from 'src/app/services/admin/models/entity/user-resource-audit-status.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { UserResourceDetailDto } from 'src/app/services/api/models/resource-mod/user-resource-detail-dto.model';
+import { UserResourceStatus } from 'src/app/services/api/models/entity/user-resource-status.model';
+import { UserResourceAuditStatus } from 'src/app/services/api/models/entity/user-resource-audit-status.model';
 
 @Component({
   selector: 'app-user-resource-detail',
@@ -23,7 +23,7 @@ export class UserResourceDetailComponent {
   readonly i18nKeys = I18N_KEYS;
   readonly resource = signal<UserResourceDetailDto | null>(null);
   readonly loadError = signal(false);
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly data = inject<{ id: string }>(MAT_DIALOG_DATA);
 
   constructor() {

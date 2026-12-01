@@ -7,13 +7,13 @@ import {
 } from '@angular/material/dialog';
 import { CommonFormModules } from 'src/app/modules/share/shared-modules';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
-import { ResTag } from 'src/app/services/admin/models/entity/res-tag.model';
-import { ResTagAddDto } from 'src/app/services/admin/models/resource-mod/res-tag-add-dto.model';
+import { ResTagItemDto } from 'src/app/services/api/models/resource-mod/res-tag-item-dto.model';
+import { ResTagAddDto } from 'src/app/services/api/models/resource-mod/res-tag-add-dto.model';
 import { ResourceColorPickerComponent } from 'src/app/modules/resource/shared/color-picker/color-picker';
 import { ResourceIconPickerComponent } from 'src/app/modules/resource/shared/icon-picker/icon-picker';
 
 export interface ResourceTagDialogData {
-  tag?: ResTag;
+  tag?: ResTagItemDto;
 }
 
 @Component({

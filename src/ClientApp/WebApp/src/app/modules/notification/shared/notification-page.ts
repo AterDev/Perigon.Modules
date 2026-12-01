@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PageEvent } from '@angular/material/paginator';
 import { catchError, EMPTY, Observable, Subject, switchMap } from 'rxjs';
-import { PageList } from 'src/app/services/admin/models/perigon/page-list.model';
+import { PageList } from 'src/app/services/api/models/perigon/page-list.model';
 
 export function createNotificationPage<T>(
   fetchPage: (page: {

@@ -45,3 +45,20 @@
 - Verification: CLI `ModuleLocalizationServiceTests` 与 `ModulePackageServiceTests` 共 23 项通过；隔离目录中的实际 CMS 打包通过。五个 ZIP 的 metadata 与 `modules.json` 一致，各自的中英文前后端资源与源文件一致。
 - AOT evidence: 本次未重新执行发布；本地 CLI 包装与资源提取不改变 ApiService 运行时代码。
 - Remaining: CLI 的本地测试版本尚未发布到 NuGet；旧键不会从历史数据中自动迁移。
+
+### 2026-12-01 — Notifier 安装兼容性
+
+- Status: in-progress
+- Implementation: ResourceMod 实体显式引用 JSON 序列化命名空间，避免依赖目标宿主的全局 using；按原版本 1.4.0 重打候选包。CLI 修正全局 using 插入位置，避免排在程序集特性之后。Notifier 切换 SystemMod 的用户、初始化和授权策略，并适配模块共享契约。
+- Verification: Notifier 解决方案构建成功，不依赖数据库的 24 项测试通过；CLI 相关定向测试 24 项通过。使用本地 CLI `11.0.2-local.2` 在隔离副本重复安装 ResourceMod 成功。实际 PostgreSQL 登录、初始化和前端构建仍待验证。
+- AOT evidence: 未重新发布，按用户要求根据风险决定；JSON 上下文由 CLI 重新生成。
+- Remaining: Notifier 的 OpenAPI 客户端生成结果与模块前端契约不一致，需修复并验证；无可用隔离 PostgreSQL，未运行真实登录。
+
+### 2026-12-01 — OpenAPI 类型名称与模块分页
+
+- Status: in-progress
+- Implementation: Modules 与 MiniApi 模板基于 `JsonTypeInfo.Type.FullName` 输出组件 schema，保留默认内联规则及 CLR 泛型参数；CLI 修正不带命名空间时的模型相对导入。SystemMod、ResourceMod 的多字段分页查询改为 POST JSON，删除临时 FilterQuery；相关上游问题为 dotnet/aspnetcore#70852。
+- Verification: Modules ApiService、MiniApi ApiService 和 MiniApi ApiTest 构建通过；`OpenApiSchemaNamesTests` 通过，覆盖完整名称、闭泛型和基础类型内联。隔离 Notifier 的实际 OpenAPI 显示分页参数，CLI 可解析 132 个 schema 和 8 个枚举；短 schema 导入测试通过。
+- Remaining: 前端适配、真实数据库分页和登录验证、模板 Aspire 集成测试未完成；按用户要求未重复执行 Native AOT 发布。
+- Verification update: .NET 11 在启用 Request Delegate Generator 时复现继承分页字段未绑定；POST JSON 在独立 HTTP 实验中可正确绑定。六个筛选路由已改为 POST，SystemMod 1.3.0 和 ResourceMod 1.4.0 已重新打包并安装到实际 Notifier；安装后的解决方案构建成功。前端与数据库验证继续进行。
+- Final verification update: Modules 和实际 Notifier 的 Angular 生产构建通过；Notifier 最终安装后解决方案构建及 24 项无数据库测试通过，pnpm 10 冻结锁文件校验通过。MiniApi 模板 ApiService 与 ApiTest 项目构建通过。未执行数据库集成或 Native AOT 发布。CLI 的可空响应仍可能生成 any，标准字符串 enum 也需后续兼容验证。

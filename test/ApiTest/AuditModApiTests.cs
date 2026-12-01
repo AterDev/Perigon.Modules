@@ -48,21 +48,32 @@ public sealed class AuditModApiTests
             await Assert.That(record.Steps[0].Tasks.Count).IsEqualTo(2);
 
             Guid firstTask = record.Steps[0].Tasks.Single(task => task.AssigneeUserId == auditorA.UserId).Id;
-            var pendingTasks = await GetAsync<PageList<AuditTaskItemDto>>(
+            var pendingTasks = await PostAsync<PageList<AuditTaskItemDto>>(
                 auditorA.Client,
-                "/api/audit-tasks/mine?status=1&recordStatus=0",
+                "/api/audit-tasks/mine/filter",
+                new AuditTaskFilterDto
+                {
+                    Status = AuditTaskStatus.Pending,
+                    RecordStatus = AuditRecordStatus.InProgress
+                },
                 HttpStatusCode.OK);
             await Assert.That(pendingTasks.Data.Select(task => task.Id)).IsEquivalentTo([firstTask]);
 
-            var allRecords = await GetAsync<PageList<AuditRecordItemDto>>(
+            var allRecords = await PostAsync<PageList<AuditRecordItemDto>>(
                 data.HttpClient,
-                "/api/admin/audit-records",
+                "/api/admin/audit-records/filter",
+                new AuditRecordFilterDto(),
                 HttpStatusCode.OK);
             await Assert.That(allRecords.Data.Any(item => item.Id == record.Id)).IsTrue();
 
-            var selectedRecords = await GetAsync<PageList<AuditRecordItemDto>>(
+            var selectedRecords = await PostAsync<PageList<AuditRecordItemDto>>(
                 data.HttpClient,
-                $"/api/admin/audit-records?sceneCode={scene}&status=0",
+                "/api/admin/audit-records/filter",
+                new AuditRecordFilterDto
+                {
+                    SceneCode = scene,
+                    Status = AuditRecordStatus.InProgress
+                },
                 HttpStatusCode.OK);
             await Assert.That(selectedRecords.Data.Select(item => item.Id)).IsEquivalentTo([record.Id]);
 

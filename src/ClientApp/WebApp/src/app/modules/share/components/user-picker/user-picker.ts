@@ -13,8 +13,8 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { catchError, map, of, switchMap, timer } from 'rxjs';
 import { CommonFormModules } from '../../shared-modules';
 import { I18N_KEYS } from '../../i18n-keys';
-import { SysUserOptionDto } from 'src/app/services/admin/models/system-mod/sys-user-option-dto.model';
-import { SysUserOptionsService } from 'src/app/services/admin/services/sys-user-options.service';
+import { SysUserOptionDto } from 'src/app/services/api/models/system-mod/sys-user-option-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
 
 @Component({
   selector: 'app-user-picker',
@@ -37,7 +37,7 @@ export class UserPickerComponent {
     this.results().filter((user) => !this.userIds().includes(user.id)),
   );
 
-  private readonly users = inject(SysUserOptionsService);
+  private readonly apiClient = inject(ApiClient);
 
   constructor() {
     this.search.valueChanges
@@ -50,7 +50,7 @@ export class UserPickerComponent {
             return of([]);
           }
           return timer(250).pipe(
-            switchMap(() => this.users.search(term)),
+            switchMap(() => this.apiClient.sysUser.searchOptions(term)),
             catchError(() => {
               this.failed.set(true);
               return of([]);

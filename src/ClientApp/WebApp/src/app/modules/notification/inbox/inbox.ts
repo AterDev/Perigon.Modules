@@ -8,9 +8,9 @@ import { PageEvent } from '@angular/material/paginator';
 import { Subscription } from 'rxjs';
 import { CommonListModules } from 'src/app/modules/share/shared-modules';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { InAppNotificationDetailDto } from 'src/app/services/admin/models/notification-mod/in-app-notification-detail-dto.model';
-import { InAppNotificationItemDto } from 'src/app/services/admin/models/notification-mod/in-app-notification-item-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { InAppNotificationDetailDto } from 'src/app/services/api/models/notification-mod/in-app-notification-detail-dto.model';
+import { InAppNotificationItemDto } from 'src/app/services/api/models/notification-mod/in-app-notification-item-dto.model';
 
 @Component({
   selector: 'app-notification-inbox',
@@ -34,7 +34,7 @@ export class NotificationInboxComponent {
   pageIndex = 0;
   pageSize = 20;
   searchTitle = '';
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private listRequest?: Subscription;
   private detailRequest?: Subscription;
 

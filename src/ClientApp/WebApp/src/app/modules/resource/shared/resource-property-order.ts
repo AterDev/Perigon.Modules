@@ -1,8 +1,8 @@
-import { ResDefinitionProperty } from 'src/app/services/admin/models/entity/res-definition-property.model';
+import { ResDefinitionPropertyItemDto } from 'src/app/services/api/models/resource-mod/res-definition-property-item-dto.model';
 
 export function sortResourceProperties(
-  properties: readonly ResDefinitionProperty[],
-): ResDefinitionProperty[] {
+  properties: readonly ResDefinitionPropertyItemDto[],
+): ResDefinitionPropertyItemDto[] {
   return [...properties].sort((left, right) => {
     if (left.isRequired !== right.isRequired) {
       return left.isRequired ? -1 : 1;

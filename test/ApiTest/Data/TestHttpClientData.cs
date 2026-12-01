@@ -92,9 +92,10 @@ public class TestHttpClientData : IAsyncInitializer, IAsyncDisposable
         await UserRoleGate.WaitAsync();
         try
         {
-            using HttpResponseMessage listResponse = await HttpClient.GetAsync(
-                "/api/SysRole?nameValue=User&pageSize=100");
-            await EnsureStatusAsync(listResponse, HttpStatusCode.OK, "/api/SysRole");
+            using HttpResponseMessage listResponse = await HttpClient.PostAsJsonAsync(
+                "/api/SysRole/filter",
+                new SysRoleFilterDto { NameValue = WebConst.User, PageSize = 100 });
+            await EnsureStatusAsync(listResponse, HttpStatusCode.OK, "/api/SysRole/filter");
             using JsonDocument roles = await ReadJsonAsync(listResponse);
             JsonElement existing = roles.RootElement.GetProperty("data").EnumerateArray()
                 .FirstOrDefault(item => item.GetProperty("nameValue").GetString() == WebConst.User);

@@ -16,19 +16,19 @@ import {
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CommonFormModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { ResEnvironment } from 'src/app/services/admin/models/entity/res-environment.model';
-import { ResCategory } from 'src/app/services/admin/models/entity/res-category.model';
-import { ResGroup } from 'src/app/services/admin/models/entity/res-group.model';
-import { ResTag } from 'src/app/services/admin/models/entity/res-tag.model';
-import { ResDefinition } from 'src/app/services/admin/models/entity/res-definition.model';
-import { ResValueType } from 'src/app/services/admin/models/entity/res-value-type.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { ResEnvironmentItemDto } from 'src/app/services/api/models/resource-mod/res-environment-item-dto.model';
+import { ResCategoryItemDto } from 'src/app/services/api/models/resource-mod/res-category-item-dto.model';
+import { ResGroupItemDto } from 'src/app/services/api/models/resource-mod/res-group-item-dto.model';
+import { ResTagItemDto } from 'src/app/services/api/models/resource-mod/res-tag-item-dto.model';
+import { ResDefinitionItemDto } from 'src/app/services/api/models/resource-mod/res-definition-item-dto.model';
+import { ResValueType } from 'src/app/services/api/models/entity/res-value-type.model';
 import { TranslateService } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ResourceGroupDialogComponent } from 'src/app/modules/resource/dialogs/group-dialog/group-dialog';
 import { ResourceTagDialogComponent } from 'src/app/modules/resource/dialogs/tag-dialog/tag-dialog';
-import { ResGroupAddDto } from 'src/app/services/admin/models/resource-mod/res-group-add-dto.model';
-import { ResTagAddDto } from 'src/app/services/admin/models/resource-mod/res-tag-add-dto.model';
+import { ResGroupAddDto } from 'src/app/services/api/models/resource-mod/res-group-add-dto.model';
+import { ResTagAddDto } from 'src/app/services/api/models/resource-mod/res-tag-add-dto.model';
 import {
   resourceIconName,
   resourceIconStyle,
@@ -48,18 +48,18 @@ export class ResourceAddComponent {
   readonly iconName = resourceIconName;
   readonly iconStyle = resourceIconStyle;
   private readonly fb = inject(FormBuilder);
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly snackBar = inject(MatSnackBar);
   private readonly translate = inject(TranslateService);
   private readonly dialog = inject(MatDialog);
   private readonly dialogRef = inject(MatDialogRef<ResourceAddComponent>, {
     optional: true,
   });
-  readonly environments = signal<ResEnvironment[]>([]);
-  readonly categories = signal<ResCategory[]>([]);
-  readonly groups = signal<ResGroup[]>([]);
-  readonly tags = signal<ResTag[]>([]);
-  readonly definitions = signal<ResDefinition[]>([]);
+  readonly environments = signal<ResEnvironmentItemDto[]>([]);
+  readonly categories = signal<ResCategoryItemDto[]>([]);
+  readonly groups = signal<ResGroupItemDto[]>([]);
+  readonly tags = signal<ResTagItemDto[]>([]);
+  readonly definitions = signal<ResDefinitionItemDto[]>([]);
   readonly valueTypes = ResValueType;
   readonly valueTypeLabels = {
     [ResValueType.String]: I18N_KEYS.resource.propertyTypes.string,

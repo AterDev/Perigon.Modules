@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Entity.ResourceMod;
 
 /// <summary>资源定义中的单个属性配置。</summary>

@@ -10,9 +10,9 @@ import { TranslateService } from '@ngx-translate/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import { CommonFormModules } from 'src/app/modules/share/shared-modules';
-import { AdminClient } from 'src/app/services/admin/admin-client';
-import { DataScopeType } from 'src/app/services/admin/models/entity/data-scope-type.model';
-import { SysDataScopeGroupItemDto } from 'src/app/services/admin/models/system-mod/sys-data-scope-group-item-dto.model';
+import { ApiClient } from 'src/app/services/api/api-client';
+import { DataScopeType } from 'src/app/services/api/models/entity/data-scope-type.model';
+import { SysDataScopeGroupItemDto } from 'src/app/services/api/models/system-mod/sys-data-scope-group-item-dto.model';
 
 @Component({
   selector: 'app-sys-data-scope-add',
@@ -33,7 +33,7 @@ export class SysDataScopeAddComponent {
     },
   ];
   private readonly fb = inject(FormBuilder);
-  private readonly client = inject(AdminClient);
+  private readonly client = inject(ApiClient);
   private readonly dialogRef = inject(MatDialogRef<SysDataScopeAddComponent>);
   private readonly snackBar = inject(MatSnackBar);
   private readonly translate = inject(TranslateService);
