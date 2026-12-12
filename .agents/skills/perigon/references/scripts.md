@@ -14,25 +14,21 @@ pwsh ./scripts/CleanBinObj.ps1 -WhatIf
 
 只在确有缓存/锁定问题或明确清理需求时执行，不作为每次构建的默认步骤。
 
-### `PublishDocker.ps1`
+### `PackModules.ps1`
 
-发布单个 Service 并用其 Dockerfile 构建镜像；不编排数据库、缓存、迁移、连接字符串或服务顺序。
+按受影响模块计算版本、调用 Perigon CLI 打包并同步 `modules.json`。仅在用户明确要求打包或发布时执行；不要手工修改 zip。
 
 ```powershell
-pwsh ./scripts/PublishDocker.ps1 -Service ApiService -ImageName perigon.modules-api-service -Tag v1
+pwsh ./scripts/PackModules.ps1 -Modules CMSMod,ResourceMod -Bump minor
 ```
 
-- ApiStandard：framework-dependent，明确关闭 Trim/AOT。
-- MiniApi：`linux-musl-x64` self-contained NativeAOT，开启 Trim/AOT。
-- `-NoRestore` 只在目标 RID 已完成 restore 时使用。
-- 只有验证码、报表、PDF、图片文字等服务端渲染场景才安装字体。
-- 发布前先 Release build；之后检查镜像大小、启动日志、健康端点和运行架构。
+运行前确认 CLI 的 `module pack -h` 支持显式版本，运行后检查 zip metadata、未受影响模块版本和 `modules.json`。
 
 ### `UpdateMenus.ps1`
 
-把 Angular `menus.json` POST 到服务。脚本包含项目占位 key 和本地/生产 URL，执行前必须核对 URL、路由、认证、目标环境和差异；不得把示例 production URL 当真实部署配置。MiniApi 默认没有 AdminService，只有安装了对应后台能力并修正目标后才可使用。
+把 Angular `menus.json` POST 到服务。脚本包含项目占位 key 和本地/生产 URL，执行前必须核对 URL、路由、认证、目标环境和差异；不得把示例 production URL 当真实部署配置。
 
-## 仅 ApiStandard
+## 服务和数据库脚本
 
 ### `EFMigrations.ps1`
 
@@ -56,6 +52,6 @@ pwsh ./scripts/GenSwagger.ps1 -ServiceName ApiService -DocumentName v1
 
 公开端点或契约变化后、生成客户端前执行。审查 OperationId、schema、枚举、状态码和 swagger diff。
 
-## MiniApi 特别说明
+### `SyncPerigon.ps1` / `NgRequestSync.ps1`
 
-MiniApi 没有 `EFMigrations.ps1` 和 `GenSwagger.ps1`；schema 由独立管线/工具负责，OpenAPI 从运行时文档端点获取。当前 `TestAotDockerBuild.ps1` 为空，不能视为验证；使用实际 `dotnet publish` 和 Docker 构建/启动检查。
+基础库同步和 OpenAPI 客户端同步只在任务明确涉及时执行；先检查脚本中的相对源路径、目标服务、URL 和生成差异。脚本不存在的发布或 AOT 命令不要从其他模板复制。

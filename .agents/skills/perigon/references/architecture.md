@@ -9,19 +9,18 @@ Perigon 以结果和实用为导向：
 - 灵活：约定服务于交付，不把设计模式当目标。
 - 避免过度抽象、过度封装第三方包和为了“统一”而隐藏标准 API。
 
-## 先识别模板
+## 模块宿主边界
 
-| 维度 | ApiStandard | MiniApi |
-|---|---|---|
-| API 风格 | MVC Controller | Minimal API |
-| 业务位置 | `src/Modules/{Name}Mod` | `ApiService/Endpoints/Managers/Models/Services` |
-| 服务 | AdminService + ApiService | ApiService |
-| 数据库 | PostgreSQL / SQL Server | PostgreSQL |
-| 迁移 | AppHost `AddEFMigrations` 资源 | 无内置迁移资源 |
-| 发布 | framework-dependent，不默认 Trim/AOT | NativeAOT + Trim |
-| OpenAPI | Swashbuckle，通常 `/swagger/v1/swagger.json` | ASP.NET Core OpenAPI，通常 `/openapi/v1.json` |
+| 维度 | Perigon.Modules |
+|---|---|
+| API 风格 | `AdminService` / `ApiService` 中的 MVC Controller |
+| 业务位置 | `src/Modules/{Name}Mod`，实体位于 `src/Definition/Entity/{Name}Mod` |
+| 前端位置 | `src/ClientApp/WebApp/src/app/modules/{module}` |
+| 数据库 | 由 AppHost 配置选择 PostgreSQL 或 SQL Server |
+| 测试 | `test/ApiTest` 使用 Aspire.Hosting.Testing |
+| 打包 | `scripts/PackModules.ps1`、Perigon CLI 和 `modules.json` |
 
-不要在 MiniApi 中假设存在 AdminService、Modules、EF 迁移脚本或 Standard 生成器；不要为 ApiStandard 直接启用 MiniApi 的 AOT 策略。
+模块代码要遵循当前宿主的 Controller、Manager、租户、迁移和 AOT/Trim 约定；不要把模板仓库中另一种项目的目录或命令直接套用到本仓库。
 
 ## 分层职责
 
@@ -30,10 +29,10 @@ Perigon 以结果和实用为导向：
 - `Definition/EntityFramework`：DbContext、映射、约定和迁移。
 - `Definition/Share`：真正跨模块/服务共享的常量、模型和服务。
 - `Definition/ServiceDefaults`：跨服务默认注册和中间件。
-- `Modules`：ApiStandard 业务逻辑、DTO 与模块专属服务。
+- `Modules`：模块业务逻辑、DTO 与模块专属服务。
 - `Services`：HTTP/gRPC 边界；解析和验证请求、授权、调用业务层、形成响应。
 - `AppHost`：基础设施和服务编排，不承载业务逻辑。
-- `tests`、`scripts`、`templates`：验证、自动化和自定义生成资产。
+- `test`、`scripts`、`package_modules`、`modules.json`：验证、自动化和模块包资产。
 
 依赖应由定义流向实现再流向服务。不要把服务宿主或 HTTP 上下文依赖泄漏到可复用模块。
 
@@ -53,7 +52,7 @@ Perigon 以结果和实用为导向：
 - Service 的 `appsettings*.json` 管理认证、CORS、缓存策略和服务专属组件。
 - 环境变量的 `__` 对应配置路径的 `:`，如 `Authentication__Jwt__Sign`。
 - `Components:Cache` 为 Redis 或 Hybrid 时才需要 Redis 资源；Memory 模式不应无故启动 Redis。
-- ApiStandard 的 `Components:IsMultiTenant=false` 不关闭 Tenant、TenantId、全局过滤和保存校验；它不等于“非租户数据模型”。
+- `Components:IsMultiTenant=false` 不关闭 Tenant、TenantId、全局过滤和保存校验；它不等于“非租户数据模型”。
 - 直接启动单个 Service 时，AppHost 不会代为注入连接字符串和组件配置；调用方必须自己提供。
 - 生产密钥、JWT Sign 和第三方凭据只从环境变量、Secret Store 或密钥服务注入，不提交到配置文件。
 

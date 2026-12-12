@@ -1,6 +1,6 @@
 # Angular Reference
 
-This reference belongs to the Perigon skill and covers Angular 21+ frontend work for this template.
+This reference belongs to the Perigon.Modules skill and covers the repository's Angular 21 frontend modules.
 
 ## When to use
 

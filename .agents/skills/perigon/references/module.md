@@ -1,6 +1,6 @@
 # 模块开发与分发
 
-本 reference 主要适用于 ApiStandard；MiniApi 默认没有 Modules 层，只有用户明确引入模块化结构且当前 CLI/源码支持时才采用。
+本 reference 适用于 Perigon.Modules 官方模块的创建、接线、打包和安装。目录、命令和包内容以当前仓库代码、CLI 帮助与 `scripts/PackModules.ps1` 为准。
 
 ## 创建模块
 

@@ -11,7 +11,7 @@ description: >-
 
 ## 前置检查
 
-- 所有命令从 `C:\codes\Perigon.Modules` 根目录执行。
+- 所有命令从当前 `Perigon.Modules` 仓库根目录执行；不要假设固定盘符或本机绝对路径。
 - 先确认 `perigon module pack -h` 包含 `-v, --version <VERSION>`。不支持时停止并更新 `Perigon.CLI`；不要通过修改 zip 内文件绕过 CLI。
 - `scripts/PackModules.ps1` 是批量打包入口，目标服务为 `AdminService`。它会校验打包结果并在全部成功后同步 `modules.json`。
 - 保留工作树中与本任务无关的改动；提交前只暂存本次发布相关文件。

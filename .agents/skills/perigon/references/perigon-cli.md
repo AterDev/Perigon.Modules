@@ -24,7 +24,7 @@ Perigon 用于创建、安装和生成，不代替 `dotnet build/test`、前端�
 
 ## 内置生成器边界
 
-DTO、Manager、Controller 内置生成器适用于 Standard；`.config/perigon.config.toml` 中 `isAOT = true` 的 MiniApi 不支持这组生成器。MiniApi 应采用现有 Minimal API 结构或经验证的自定义生成任务。
+当前模块宿主使用 Controller/Manager/DTO 生成器时，必须先确认 CLI 实时帮助、实体路径、模块和目标 Service；生成结果仍需按仓库 DTO、授权、租户和包边界审查。不要把其他模板的 AOT 或 Minimal API 命令套用到本仓库。
 
 生成依赖链为 Controller → Manager → DTO；生成 Controller 会补齐依赖。生成前确认实体路径、模块、目标 Service 和现有文件：
 
@@ -54,12 +54,11 @@ DTO、Manager、Controller 内置生成器适用于 Standard；`.config/perigon.
 
 ## 自定义生成任务
 
-需要可重复的项目专用生成时，使用根目录 `templates/*.razor`、`.github/prompts/*.prompt.md` 和 Perigon 自定义任务，而不是复制粘贴代码：
+需要可重复的项目专用生成时，优先使用当前 CLI/MCP 能力和仓库现有生成资产，而不是复制粘贴代码：
 
-- 一个工具由 Prompt 与一个或多个模板步骤组成；工具名使用稳定、清晰的 MCP 名称。
-- 每步明确上下文（Entity、DTO、OpenAPI 或自定义变量）、模板和输出路径。
-- 输出路径可使用当前版本支持的模型名变量；先从实时工具/配置确认变量名。
-- Razor 模板经小样例验证后再批量运行，生成后仍执行常规代码审查和构建。
+- 没有当前 CLI/MCP 支持的生成器时，按仓库现有结构直接实现并记录生成边界，不虚构模板或命令。
+- 每个生成任务明确上下文（Entity、DTO、OpenAPI 或模块元数据）和输出路径；先从实时工具/配置确认参数。
+- 生成后仍执行常规代码审查、构建、测试和包内容检查。
 
 ## 生成后检查
 
@@ -67,4 +66,4 @@ DTO、Manager、Controller 内置生成器适用于 Standard；`.config/perigon.
 2. 检查 DTO、Manager、Controller/Endpoint 的职责边界。
 3. 检查授权、租户、输入验证、分页/查询规模和敏感字段。
 4. 实体变化按模板处理迁移；公开契约变化同步 OpenAPI 与客户端。
-5. 运行受影响项目的构建和测试；MiniApi 额外验证 NativeAOT publish。
+5. 运行受影响项目的构建和测试；涉及发布、反射或序列化时再按实际项目配置执行对应 publish 验证。

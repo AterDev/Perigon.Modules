@@ -19,7 +19,7 @@
 - 工厂创建的上下文不由 DI 跟踪，始终用 `using` / `await using` 及时释放。
 - 跨库事务复杂，优先服务调用或消息队列实现最终一致性。
 
-ApiStandard 始终采用租户感知模型。普通业务请求由 Token Claims → `IUserContext` → 租户解析中间件 → `AppDbFactory` 建立边界。不要手写绕过全局过滤器，也不要通过修改实体 TenantId“切换租户”。
+模块宿主的普通业务请求由 Token Claims → `IUserContext` → 租户解析中间件 → `AppDbFactory` 建立边界。不要手写绕过全局过滤器，也不要通过修改实体 TenantId“切换租户”。
 
 后台任务没有 HTTP 上下文：先通过受控的全局目录上下文取得 Tenant，再为每个租户创建独立短生命周期上下文；使用独立连接前确保租户配置已进入缓存。禁止跨租户复用同一个 DbContext。
 
@@ -44,9 +44,9 @@ ApiStandard 始终采用租户感知模型。普通业务请求由 Token Claims 
 - Manager 过大时：第三方/中间件调用拆到可注入 Service，纯算法拆到可单测类，数据转换留在模型或 Helper。
 - Helper 通常是无 DI 的静态能力；Service 是需要 DI 或外部依赖的实现。不要为每个 Manager 机械创建接口。
 
-## Controller 与 Minimal API
+## Controller
 
-ApiStandard Controller 只负责路由、模型验证、授权、调用 Manager、状态码和响应塑形：
+模块 Controller 只负责路由、模型验证、授权、调用 Manager、状态码和响应塑形：
 
 - 使用标准 HTTP 谓词和状态码；成功直接返回模型或 `ActionResult<T>`。
 - 不使用统一 `ApiResponse<T>` 包装，不让所有错误返回 200。
@@ -54,7 +54,6 @@ ApiStandard Controller 只负责路由、模型验证、授权、调用 Manager�
 - 公开接口保持唯一、稳定的 OperationId/动作名，便于客户端生成。
 - Controller 放在目标 Service，不放在 Module。
 
-MiniApi 使用可被 OpenAPI 和 Request Delegate Generator 静态分析的 typed handler，优先 `public static` 方法；避免反射驱动绑定和无法由 AOT 分析的动态行为。
 
 ## 横切能力
 
