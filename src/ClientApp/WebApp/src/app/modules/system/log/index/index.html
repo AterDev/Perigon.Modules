@@ -1,0 +1,73 @@
+<section class="page">
+  <div class="d-flex align-items-center gap-3">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ i18nKeys.system.logs.operator | translate }}</mat-label>
+        <input matInput [(ngModel)]="actionUserName" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ i18nKeys.system.logs.target | translate }}</mat-label>
+        <input matInput [(ngModel)]="targetName" />
+      </mat-form-field>
+      <button mat-stroked-button (click)="load()">
+        {{ i18nKeys.system.common.search | translate }}
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+  <mat-spinner diameter="36" />
+  } @else if (logs().length === 0) {
+  <p class="empty">{{ i18nKeys.system.logs.empty | translate }}</p>
+  } @else {
+  <div class="table-wrap">
+    <table mat-table [dataSource]="logs()">
+      <ng-container matColumnDef="user">
+        <th mat-header-cell *matHeaderCellDef>
+          {{ i18nKeys.system.logs.operator | translate }}
+        </th>
+        <td mat-cell *matCellDef="let row">{{ row.actionUserName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="target">
+        <th mat-header-cell *matHeaderCellDef>
+          {{ i18nKeys.system.logs.target | translate }}
+        </th>
+        <td mat-cell *matCellDef="let row">{{ row.targetName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="route">
+        <th mat-header-cell *matHeaderCellDef>
+          {{ i18nKeys.system.logs.route | translate }}
+        </th>
+        <td mat-cell *matCellDef="let row"><code>{{ row.route }}</code></td>
+      </ng-container>
+
+      <ng-container matColumnDef="description">
+        <th mat-header-cell *matHeaderCellDef>
+          {{ i18nKeys.system.logs.description | translate }}
+        </th>
+        <td mat-cell *matCellDef="let row">{{ row.description || '-' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="time">
+        <th mat-header-cell *matHeaderCellDef>
+          {{ i18nKeys.system.logs.time | translate }}
+        </th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.createdTime | date: 'yyyy-MM-dd HH:mm:ss' }}
+        </td>
+      </ng-container>
+
+      <tr
+        mat-header-row
+        *matHeaderRowDef="['user', 'target', 'route', 'description', 'time']"
+      ></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: ['user', 'target', 'route', 'description', 'time']"
+      ></tr>
+    </table>
+  </div>
+  }
+</section>
