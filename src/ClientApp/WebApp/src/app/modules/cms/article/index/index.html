@@ -16,7 +16,7 @@
           }
         </mat-select>
       </mat-form-field>
-      <button mat-stroked-button (click)="load()">
+      <button mat-stroked-button (click)="pagination.search()">
         {{ i18nKeys.cms.common.search | translate }}
       </button>
     </div>
@@ -88,4 +88,11 @@
     </table>
   </div>
   }
+  <mat-paginator
+    [length]="pagination.total()"
+    [pageIndex]="pagination.pageIndex"
+    [pageSize]="pagination.pageSize"
+    [pageSizeOptions]="[10, 20, 50, 100]"
+    (page)="pagination.change($event)"
+  ></mat-paginator>
 </section>

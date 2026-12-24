@@ -69,4 +69,11 @@
     </table>
   </div>
   }
+  <mat-paginator
+    [length]="pagination.total()"
+    [pageIndex]="pagination.pageIndex"
+    [pageSize]="pagination.pageSize"
+    [pageSizeOptions]="[10, 20, 50, 100]"
+    (page)="pagination.change($event)"
+  ></mat-paginator>
 </section>

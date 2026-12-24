@@ -10,7 +10,7 @@
             {{ i18nKeys.resource.addEnvironment | translate }}
           </button>
         </div>
-        @for (item of environments(); track item.id) {
+        @for (item of environmentsPage.items(); track item.id) {
         <mat-card>
           <mat-card-content class="d-flex align-items-center gap-2">
             <mat-icon
@@ -42,6 +42,13 @@
         <p class="empty">{{ i18nKeys.resource.common.noData | translate }}</p>
         }
       </div>
+      <mat-paginator
+        [length]="environments().length"
+        [pageIndex]="environmentsPage.pageIndex()"
+        [pageSize]="environmentsPage.pageSize()"
+        [pageSizeOptions]="[10, 20, 50, 100]"
+        (page)="environmentsPage.change($event)"
+      ></mat-paginator>
     </mat-tab>
 
     <mat-tab [label]="i18nKeys.resource.categories | translate">
@@ -54,7 +61,7 @@
             {{ i18nKeys.resource.addCategory | translate }}
           </button>
         </div>
-        @for (item of categories(); track item.id) {
+        @for (item of categoriesPage.items(); track item.id) {
         <mat-card>
           <mat-card-content class="d-flex align-items-center gap-2">
             <mat-icon
@@ -87,6 +94,13 @@
         <p class="empty">{{ i18nKeys.resource.common.noData | translate }}</p>
         }
       </div>
+      <mat-paginator
+        [length]="categories().length"
+        [pageIndex]="categoriesPage.pageIndex()"
+        [pageSize]="categoriesPage.pageSize()"
+        [pageSizeOptions]="[10, 20, 50, 100]"
+        (page)="categoriesPage.change($event)"
+      ></mat-paginator>
     </mat-tab>
 
     <mat-tab [label]="i18nKeys.resource.rolePermissions | translate">

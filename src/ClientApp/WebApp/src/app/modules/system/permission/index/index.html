@@ -3,9 +3,9 @@
     <div class="d-flex flex-wrap align-items-center gap-3 flex-grow-1">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>{{ i18nKeys.system.dataScope.name | translate }}</mat-label>
-        <input matInput [(ngModel)]="name" (keyup.enter)="load()" />
+        <input matInput [(ngModel)]="name" (keyup.enter)="pagination.search()" />
       </mat-form-field>
-      <button mat-stroked-button (click)="load()">
+      <button mat-stroked-button (click)="pagination.search()">
         <mat-icon>search</mat-icon>
         {{ i18nKeys.system.common.search | translate }}
       </button>
@@ -101,4 +101,11 @@
     </table>
   </div>
   }
+  <mat-paginator
+    [length]="pagination.total()"
+    [pageIndex]="pagination.pageIndex"
+    [pageSize]="pagination.pageSize"
+    [pageSizeOptions]="[10, 20, 50, 100]"
+    (page)="pagination.change($event)"
+  ></mat-paginator>
 </section>

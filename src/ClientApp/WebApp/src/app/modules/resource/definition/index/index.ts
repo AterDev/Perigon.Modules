@@ -1,3 +1,4 @@
+import { localPagination } from 'src/app/modules/share/list-pagination';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -41,7 +42,9 @@ export class ResourceDefinitionIndexComponent {
   readonly iconName = resourceIconName;
   readonly iconStyle = resourceIconStyle;
   readonly definitions = signal<ResDefinitionItemDto[]>([]);
+  readonly definitionsPage = localPagination(this.definitions);
   readonly properties = signal<ResDefinitionPropertyItemDto[]>([]);
+  readonly propertiesPage = localPagination(this.properties);
   readonly valueTypeLabels = {
     [ResValueType.String]: I18N_KEYS.resource.propertyTypes.string,
     [ResValueType.Number]: I18N_KEYS.resource.propertyTypes.number,

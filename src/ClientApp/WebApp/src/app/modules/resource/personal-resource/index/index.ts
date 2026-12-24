@@ -1,3 +1,4 @@
+import { ListPagination } from 'src/app/modules/share/list-pagination';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -26,6 +27,7 @@ import { UserResourceDetailComponent } from 'src/app/modules/resource/personal-r
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserResourceIndexComponent {
+  readonly pagination = new ListPagination(() => this.load());
   readonly i18nKeys = I18N_KEYS;
   readonly statuses = UserResourceStatus;
   readonly auditStatuses = UserResourceAuditStatus;
@@ -47,11 +49,11 @@ export class UserResourceIndexComponent {
     const filter: UserResourceFilterDto = {
       status: null,
       auditStatus: null,
-      pageIndex: 1,
-      pageSize: 100,
+      ...this.pagination.params,
     };
     this.client.userResource.mine(filter).subscribe({
       next: (page) => {
+        if (!this.pagination.accept(page.count)) return;
         this.resources.set(page.data);
         this.loading.set(false);
       },

@@ -1,3 +1,4 @@
+import { localPagination } from 'src/app/modules/share/list-pagination';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import {
   ChangeDetectionStrategy,
@@ -42,7 +43,9 @@ export class ResourceConfigIndexComponent {
   private readonly translate = inject(TranslateService);
   private readonly dialog = inject(MatDialog);
   readonly environments = signal<ResEnvironmentItemDto[]>([]);
+  readonly environmentsPage = localPagination(this.environments);
   readonly categories = signal<ResCategoryItemDto[]>([]);
+  readonly categoriesPage = localPagination(this.categories);
   readonly roles = signal<SysRoleItemDto[]>([]);
   permissionEnvironmentId = '';
   permissionCategoryId = '';

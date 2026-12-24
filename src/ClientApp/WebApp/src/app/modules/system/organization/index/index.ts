@@ -1,3 +1,4 @@
+import { localPagination } from 'src/app/modules/share/list-pagination';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -38,10 +39,11 @@ export class SysOrganizationIndexComponent {
   private readonly snackBar = inject(MatSnackBar);
   private readonly translate = inject(TranslateService);
   readonly organizations = signal<SysOrganizationItemDto[]>([]);
+  readonly organizationsPage = localPagination(this.organizations);
   readonly loading = signal(false);
   readonly loadFailed = signal(false);
   private readonly expandedIds = signal<Set<string>>(new Set());
-  readonly rows = computed(() => this.flatten(this.organizations()));
+  readonly rows = computed(() => this.flatten(this.organizationsPage.items()));
 
   constructor() {
     this.load();

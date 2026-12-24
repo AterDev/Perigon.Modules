@@ -4,7 +4,7 @@
   >
     <mat-form-field appearance="outline" subscriptSizing="dynamic"
       ><mat-label>任务状态</mat-label
-      ><mat-select [(ngModel)]="status" (selectionChange)="load()"
+      ><mat-select [(ngModel)]="status" (selectionChange)="pageIndex = 0; load()"
         ><mat-option [value]="null">全部任务</mat-option>
         @for (item of statuses; track item.value) {
         <mat-option [value]="item.value">{{ item.label }}</mat-option>

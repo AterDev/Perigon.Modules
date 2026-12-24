@@ -45,7 +45,7 @@
         <input
           matInput
           [(ngModel)]="searchKey"
-          (keyup.enter)="load()"
+          (keyup.enter)="pagination.search()"
           autocomplete="off"
         />
         <!-- <mat-hint>{{ i18nKeys.resource.searchHint | translate }}</mat-hint> -->
@@ -55,7 +55,7 @@
       </mat-form-field>
       <button
         mat-stroked-button
-        (click)="load()"
+        (click)="pagination.search()"
         [disabled]="searchKey.trim().length === 1"
       >
         <mat-icon>search</mat-icon>{{ i18nKeys.resource.common.search | translate }}
@@ -182,4 +182,11 @@
     </table>
   </div>
   }
+  <mat-paginator
+    [length]="pagination.total()"
+    [pageIndex]="pagination.pageIndex"
+    [pageSize]="pagination.pageSize"
+    [pageSizeOptions]="[10, 20, 50, 100]"
+    (page)="pagination.change($event)"
+  ></mat-paginator>
 </section>

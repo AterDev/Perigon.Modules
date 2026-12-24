@@ -6,9 +6,9 @@
           <mat-label
             >{{ i18nKeys.resource.definitionSearch | translate }}</mat-label
           >
-          <input matInput [(ngModel)]="name" (keyup.enter)="load()" />
+          <input matInput [(ngModel)]="name" (keyup.enter)="definitionsPage.reset(); load()" />
         </mat-form-field>
-        <button mat-stroked-button (click)="load()">
+        <button mat-stroked-button (click)="definitionsPage.reset(); load()">
           <mat-icon>search</mat-icon>{{ i18nKeys.resource.common.search | translate }}
         </button>
         <span class="flex-grow-1"></span>
@@ -18,7 +18,7 @@
       </div>
 
       <div class="resource-compact-list">
-        @for (item of definitions(); track item.id) {
+        @for (item of definitionsPage.items(); track item.id) {
         <mat-card>
           <mat-card-content class="d-flex align-items-center flex-wrap gap-2">
             <mat-icon
@@ -63,6 +63,13 @@
         <p class="empty">{{ i18nKeys.resource.common.noData | translate }}</p>
         }
       </div>
+      <mat-paginator
+        [length]="definitions().length"
+        [pageIndex]="definitionsPage.pageIndex()"
+        [pageSize]="definitionsPage.pageSize()"
+        [pageSizeOptions]="[10, 20, 50, 100]"
+        (page)="definitionsPage.change($event)"
+      ></mat-paginator>
     </mat-tab>
 
     <mat-tab [label]="i18nKeys.resource.propertyDefinitions | translate">
@@ -71,9 +78,9 @@
           <mat-label
             >{{ i18nKeys.resource.propertySearch | translate }}</mat-label
           >
-          <input matInput [(ngModel)]="propertyName" (keyup.enter)="load()" />
+          <input matInput [(ngModel)]="propertyName" (keyup.enter)="propertiesPage.reset(); load()" />
         </mat-form-field>
-        <button mat-stroked-button (click)="load()">
+        <button mat-stroked-button (click)="propertiesPage.reset(); load()">
           <mat-icon>search</mat-icon>{{ i18nKeys.resource.common.search | translate }}
         </button>
         <span class="flex-grow-1"></span>
@@ -83,7 +90,7 @@
       </div>
 
       <div class="resource-compact-list resource-property-grid">
-        @for (property of properties(); track property.id) {
+        @for (property of propertiesPage.items(); track property.id) {
         <mat-card>
           <mat-card-content class="d-flex align-items-center flex-wrap gap-2">
             <span class="resource-property-summary">
@@ -124,6 +131,13 @@
         <p class="empty">{{ i18nKeys.resource.common.noData | translate }}</p>
         }
       </div>
+      <mat-paginator
+        [length]="properties().length"
+        [pageIndex]="propertiesPage.pageIndex()"
+        [pageSize]="propertiesPage.pageSize()"
+        [pageSizeOptions]="[10, 20, 50, 100]"
+        (page)="propertiesPage.change($event)"
+      ></mat-paginator>
     </mat-tab>
   </mat-tab-group>
 </section>

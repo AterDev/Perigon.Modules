@@ -341,3 +341,9 @@
 - Remaining: 真实业务分页及消费方客户端契约待验证。运行时使用现有 endpoint metadata 中的 MethodInfo 获取 handler 名称；根据用户要求未执行 Native AOT 发布，原生运行未验证。
 - Final verification: Modules `pnpm build` passed after removing `services/admin` and `pipe/admin`; all application client imports now use `services/api`. Audit facade lives inside the module and is included in AuditMod.zip. Five unpublished module packages were rebuilt with Perigon CLI 11.0.0-beta1; zip/catalog versions match and no package TypeScript/HTML contains old `services/admin` references. CLI fallback smoke produced `postApiNotificationFilter` and `getApiNotificationDetail`.
 - Packaging note: existing Notifier still uses its separately generated `services/admin` client; consuming the newly repacked frontend modules there requires regenerating/migrating that host to the `services/api` contract. This was not performed in the Modules-only client generation task.
+
+### 2026-12-23 列表分页核对
+
+- 通知沿用共享列表分页，审核流程、记录及任务筛选时回到首页。CMS、资源和系统的 9 个列表通过 share/list-pagination.ts 将 Material 页码转为从 1 开始的请求页码，使用响应 count 更新总数。
+- 资源配置、资源定义和组织树接口返回完整集合，前端按标签页或根节点分页。
+- Angular 生产构建和分页状态断言通过。未做浏览器联调，未修改后端，无 Native AOT 变更。

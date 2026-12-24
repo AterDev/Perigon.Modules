@@ -1,3 +1,4 @@
+import { ListPagination } from 'src/app/modules/share/list-pagination';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import {
   ChangeDetectionStrategy,
@@ -22,6 +23,7 @@ import { ConfirmDialogComponent } from 'src/app/modules/share/components/confirm
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ArticleIndexComponent {
+  readonly pagination = new ListPagination(() => this.load());
   readonly i18nKeys = I18N_KEYS;
   private readonly client = inject(ApiClient);
   private readonly snackBar = inject(MatSnackBar);
@@ -44,11 +46,11 @@ export class ArticleIndexComponent {
       .list({
         title: this.title || null,
         catalogId: this.catalogId || null,
-        pageIndex: 1,
-        pageSize: 50,
+        ...this.pagination.params,
       })
       .subscribe({
         next: (page) => {
+          if (!this.pagination.accept(page.count)) return;
           this.articles.set(page.data);
           this.loading.set(false);
         },

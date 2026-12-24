@@ -84,6 +84,13 @@
         </div>
         }
       </div>
+      <mat-paginator
+        [length]="organizations().length"
+        [pageIndex]="organizationsPage.pageIndex()"
+        [pageSize]="organizationsPage.pageSize()"
+        [pageSizeOptions]="[10, 20, 50, 100]"
+        (page)="organizationsPage.change($event)"
+      ></mat-paginator>
     </mat-card-content>
   </mat-card>
   }

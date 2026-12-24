@@ -1,3 +1,4 @@
+import { ListPagination } from 'src/app/modules/share/list-pagination';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -24,6 +25,7 @@ import { SysUserEditComponent } from 'src/app/modules/system/user/edit/edit';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SysUserIndexComponent {
+  readonly pagination = new ListPagination(() => this.load());
   readonly i18nKeys = I18N_KEYS;
   private readonly client = inject(ApiClient);
   private readonly snackBar = inject(MatSnackBar);
@@ -42,13 +44,13 @@ export class SysUserIndexComponent {
     const filter: SysUserFilterDto = {
       userName: this.userName || null,
       roleId: null,
-      pageIndex: 1,
-      pageSize: 50,
+      ...this.pagination.params,
     };
     this.client.sysUser
       .filter(filter)
       .subscribe({
         next: (page) => {
+          if (!this.pagination.accept(page.count)) return;
           this.users.set(page.data);
           this.loading.set(false);
         },

@@ -1,3 +1,4 @@
+import { ListPagination } from 'src/app/modules/share/list-pagination';
 import { I18N_KEYS } from 'src/app/modules/share/i18n-keys';
 import {
   ChangeDetectionStrategy,
@@ -36,6 +37,7 @@ import { forkJoin } from 'rxjs';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResourceIndexComponent {
+  readonly pagination = new ListPagination(() => this.load());
   readonly i18nKeys = I18N_KEYS;
   readonly iconName = resourceIconName;
   readonly iconStyle = resourceIconStyle;
@@ -87,6 +89,7 @@ export class ResourceIndexComponent {
         this.definitions.set(result.definitions);
         this.groups.set(result.groups);
         this.tags.set(result.tags);
+        this.pagination.total.set(result.resources.count);
         this.resources.set(result.resources.data);
         this.loading.set(false);
       },
@@ -101,6 +104,7 @@ export class ResourceIndexComponent {
     this.loading.set(true);
     this.resourceList().subscribe({
       next: (page) => {
+        if (!this.pagination.accept(page.count)) return;
         this.resources.set(page.data);
         this.loading.set(false);
       },
@@ -116,8 +120,7 @@ export class ResourceIndexComponent {
       definitionId: this.definitionId || null,
       tagName: this.tagName || null,
       searchKey: this.searchKey.trim() || null,
-      pageIndex: 1,
-      pageSize: 50,
+      ...this.pagination.params,
     };
     return this.client.resource.list(filter);
   }

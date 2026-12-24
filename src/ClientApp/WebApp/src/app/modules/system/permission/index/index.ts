@@ -1,3 +1,4 @@
+import { ListPagination } from 'src/app/modules/share/list-pagination';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -33,6 +34,7 @@ export class SysDataScopeIndexComponent {
   readonly dataScopes = signal<SysDataScopeItemDto[]>([]);
   readonly groups = signal<SysDataScopeGroupItemDto[]>([]);
   readonly loading = signal(false);
+  readonly pagination = new ListPagination(() => this.load());
   name = '';
 
   constructor() {
@@ -45,9 +47,13 @@ export class SysDataScopeIndexComponent {
   load(): void {
     this.loading.set(true);
     this.client.sysDataScope
-      .filter({ name: this.name || null, pageIndex: 1, pageSize: 100 })
+      .filter({
+        name: this.name || null,
+        ...this.pagination.params,
+      })
       .subscribe({
         next: (page) => {
+          if (!this.pagination.accept(page.count)) return;
           this.dataScopes.set(page.data);
           this.loading.set(false);
         },

@@ -1,3 +1,4 @@
+import { ListPagination } from 'src/app/modules/share/list-pagination';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -17,6 +18,7 @@ import { SysLogsItemDto } from 'src/app/services/api/models/system-mod/sys-logs-
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SystemLogIndexComponent {
+  readonly pagination = new ListPagination(() => this.load());
   readonly i18nKeys = I18N_KEYS;
   private readonly client = inject(ApiClient);
   readonly logs = signal<SysLogsItemDto[]>([]);
@@ -34,11 +36,11 @@ export class SystemLogIndexComponent {
       .filter({
         actionUserName: this.actionUserName || null,
         targetName: this.targetName || null,
-        pageIndex: 1,
-        pageSize: 100,
+        ...this.pagination.params,
       })
       .subscribe({
         next: (page) => {
+          if (!this.pagination.accept(page.count)) return;
           this.logs.set(page.data);
           this.loading.set(false);
         },

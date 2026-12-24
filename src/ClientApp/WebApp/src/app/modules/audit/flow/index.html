@@ -5,13 +5,13 @@
     <div class="filters d-flex flex-wrap align-items-center gap-2 flex-grow-1">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>{{ i18nKeys.audit.sceneCode | translate }}</mat-label
-        ><input matInput [(ngModel)]="sceneCode" (keyup.enter)="load()" />
+        ><input matInput [(ngModel)]="sceneCode" (keyup.enter)="pageIndex = 0; load()" />
       </mat-form-field>
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>{{ i18nKeys.audit.keyword | translate }}</mat-label
-        ><input matInput [(ngModel)]="keyword" (keyup.enter)="load()" />
+        ><input matInput [(ngModel)]="keyword" (keyup.enter)="pageIndex = 0; load()" />
       </mat-form-field>
-      <button mat-stroked-button (click)="load()">
+      <button mat-stroked-button (click)="pageIndex = 0; load()">
         <mat-icon>search</mat-icon>{{ i18nKeys.audit.query | translate }}
       </button>
     </div>
