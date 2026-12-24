@@ -5,9 +5,9 @@
     "DisplayName": "AuditMod",
     "Description": "业务审核流程、审核记录与审核任务",
     "PackageType": 0,
-    "Version": "1.2.0",
+    "Version": "1.3.0",
     "Frontend": "Angular",
-    "CreatedTime": "2026-12-01T06:55:18.7094515Z"
+    "CreatedTime": "2026-12-24T05:29:05.2040127Z"
   },
   {
     "ModuleName": "CMSMod",
@@ -15,9 +15,9 @@
     "DisplayName": "CMSMod",
     "Description": "包含内容管理相关功能",
     "PackageType": 0,
-    "Version": "1.3.0",
+    "Version": "1.4.0",
     "Frontend": "Angular",
-    "CreatedTime": "2026-12-01T06:55:19.4935374Z"
+    "CreatedTime": "2026-12-24T05:29:05.8015112Z"
   },
   {
     "ModuleName": "NotificationMod",
@@ -25,9 +25,9 @@
     "DisplayName": "NotificationMod",
     "Description": "通知来源、规则投递与站内消息",
     "PackageType": 0,
-    "Version": "1.2.0",
+    "Version": "1.3.0",
     "Frontend": "Angular",
-    "CreatedTime": "2026-12-01T06:55:20.0417198Z"
+    "CreatedTime": "2026-12-24T05:29:06.2577965Z"
   },
   {
     "ModuleName": "ResourceMod",
@@ -35,9 +35,9 @@
     "DisplayName": "ResourceMod",
     "Description": "通用资源管理模块",
     "PackageType": 0,
-    "Version": "1.4.0",
+    "Version": "1.5.0",
     "Frontend": "Angular",
-    "CreatedTime": "2026-12-01T06:55:20.7635668Z"
+    "CreatedTime": "2026-12-24T05:29:06.8054556Z"
   },
   {
     "ModuleName": "SystemMod",
@@ -45,8 +45,8 @@
     "DisplayName": "SystemMod",
     "Description": "包含用户、角色、菜单、组织、系统配置、系统日志、数据权限范围、数据权限组及用户与数据权限组关联管理",
     "PackageType": 0,
-    "Version": "1.4.0",
+    "Version": "1.5.0",
     "Frontend": "Angular",
-    "CreatedTime": "2026-12-21T05:56:35.316412Z"
+    "CreatedTime": "2026-12-24T05:29:07.3496429Z"
   }
 ]
