@@ -9,12 +9,18 @@ public class ResPermissionUpdateDto
     /// <summary>
     /// 资源环境 ID。
     /// </summary>
-    public Guid EnvironmentId { get; set; }
+    public Guid EnvironmentId
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 资源分类 ID。
     /// </summary>
-    public Guid CategoryId { get; set; }
+    public Guid CategoryId
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 允许查看该环境和分类资源的角色 ID 列表；提交时会去重并整体替换原授权。

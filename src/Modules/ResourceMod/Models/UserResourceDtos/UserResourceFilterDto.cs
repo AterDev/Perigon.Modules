@@ -8,10 +8,16 @@ public class UserResourceFilterDto : FilterBase
     /// <summary>
     /// 按用户资源状态筛选。
     /// </summary>
-    public UserResourceStatus? Status { get; set; }
+    public UserResourceStatus? Status
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 按审核状态筛选。
     /// </summary>
-    public UserResourceAuditStatus? AuditStatus { get; set; }
+    public UserResourceAuditStatus? AuditStatus
+    {
+        get; set;
+    }
 }

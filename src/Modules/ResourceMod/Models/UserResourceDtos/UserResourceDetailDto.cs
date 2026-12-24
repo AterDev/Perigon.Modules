@@ -24,7 +24,7 @@ public class UserResourceDetailDto : UserResourceItemDto
             ApprovedResourceId = resource.ApprovedResourceId,
             ReviewComment = resource.ReviewComment,
             UpdatedTime = resource.UpdatedTime,
-            Values = values.Select(ResourceValueDetailDto.FromEntity).ToList(),
+            Values = [.. values.Select(ResourceValueDetailDto.FromEntity)],
         };
     }
 }

@@ -9,30 +9,48 @@ public class ResourceFilterDto : FilterBase
     /// <summary>
     /// 按环境 ID 筛选。
     /// </summary>
-    public Guid? EnvironmentId { get; set; }
+    public Guid? EnvironmentId
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 按分类 ID 筛选。
     /// </summary>
-    public Guid? CategoryId { get; set; }
+    public Guid? CategoryId
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 按分组 ID 筛选。
     /// </summary>
-    public Guid? GroupId { get; set; }
+    public Guid? GroupId
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 按资源定义 ID 筛选。
     /// </summary>
-    public Guid? DefinitionId { get; set; }
+    public Guid? DefinitionId
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 按标签名称筛选。
     /// </summary>
-    public string? TagName { get; set; }
+    public string? TagName
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 在资源定义名称、标签名称和属性值中进行关键字搜索；少于两个字符时不执行关键字搜索。
     /// </summary>
-    public string? SearchKey { get; set; }
+    public string? SearchKey
+    {
+        get; set;
+    }
 }

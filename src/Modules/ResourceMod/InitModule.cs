@@ -61,7 +61,7 @@ public static class InitModule
         List<ResEnvironment> existingEnvironments = await context.ResEnvironments
             .ToListAsync(cancellationToken);
 
-        foreach ((string name, string color, string icon) in DefaultEnvironments)
+        foreach ((var name, var color, var icon) in DefaultEnvironments)
         {
             ResEnvironment? existing = existingEnvironments.FirstOrDefault(environment =>
                 string.Equals(environment.Name, name, StringComparison.Ordinal));
@@ -126,7 +126,7 @@ public static class InitModule
         CancellationToken cancellationToken)
     {
         List<ResTag> existingTags = await context.ResTags.ToListAsync(cancellationToken);
-        foreach ((string name, string color, string icon) in DefaultTags)
+        foreach ((var name, var color, var icon) in DefaultTags)
         {
             ResTag? existing = existingTags.FirstOrDefault(tag =>
                 string.Equals(tag.Name, name, StringComparison.Ordinal));
@@ -161,7 +161,7 @@ public static class InitModule
     {
         List<ResDefinition> existingDefinitions = await context.ResDefinitions
             .ToListAsync(cancellationToken);
-        foreach ((string name, string icon, _) in DefaultDefinitions)
+        foreach ((var name, var icon, _) in DefaultDefinitions)
         {
             ResDefinition? existing = existingDefinitions.FirstOrDefault(definition =>
                 string.Equals(definition.Name, name, StringComparison.Ordinal));
@@ -175,7 +175,7 @@ public static class InitModule
             }
         }
 
-        bool hasProperties = await context.ResDefinitionProperties.AnyAsync(cancellationToken);
+        var hasProperties = await context.ResDefinitionProperties.AnyAsync(cancellationToken);
         if (existingDefinitions.Count != 0 || hasProperties)
         {
             return;
@@ -197,7 +197,7 @@ public static class InitModule
 
         List<ResDefinition> definitions = [];
         List<ResDefinitionPropertyMap> maps = [];
-        foreach ((string name, string icon, string[] propertyNames) in DefaultDefinitions)
+        foreach ((var name, var icon, var propertyNames) in DefaultDefinitions)
         {
             ResDefinition definition = new()
             {
@@ -206,7 +206,7 @@ public static class InitModule
             };
             definitions.Add(definition);
 
-            for (int sort = 0; sort < propertyNames.Length; sort++)
+            for (var sort = 0; sort < propertyNames.Length; sort++)
             {
                 ResDefinitionProperty property = properties[propertyNames[sort]];
                 maps.Add(

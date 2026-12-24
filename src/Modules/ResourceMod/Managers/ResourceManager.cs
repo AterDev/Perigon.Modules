@@ -11,20 +11,22 @@ using System.Text.RegularExpressions;
 namespace ResourceMod.Managers;
 
 /// <summary>常规资源查询及管理。所有关系数据均通过显式查询加载。</summary>
-public class ResourceManager(
+public partial class ResourceManager(
     AppDbFactory dbContextFactory,
     ILogger<ResourceManager> logger,
     IUserContext userContext
 ) : ManagerBase<DefaultDbContext, Resource>(dbContextFactory, userContext, logger)
 {
-    private static readonly Regex NumberRegex = new(
-        @"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$",
-        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    [GeneratedRegex(@"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$", RegexOptions.Compiled | RegexOptions.CultureInvariant)]
+    private static partial Regex NumberRegex
+    {
+        get;
+    }
 
     public async Task<PageList<ResourceItemDto>> FilterAsync(ResourceFilterDto filter)
     {
         IQueryable<Resource> query = GetVisibleQuery(_dbContext);
-        string searchKey = filter.SearchKey?.Trim() ?? string.Empty;
+        var searchKey = filter.SearchKey?.Trim() ?? string.Empty;
         query = query
             .WhereNotNull(filter.EnvironmentId, r => r.EnvironmentId == filter.EnvironmentId)
             .WhereNotNull(filter.CategoryId, r => r.CategoryId == filter.CategoryId)
@@ -42,37 +44,84 @@ public class ResourceManager(
                 || resource.TagNames.Any(tag => tag.Contains(searchKey)));
         }
 
-        int count = await query.CountAsync();
-        List<Resource> resources = await query.OrderByDescending(r => r.UpdatedTime)
-            .Skip((filter.PageIndex.GetValueOrDefault(1) - 1) * filter.PageSize.GetValueOrDefault(20)).Take(filter.PageSize.GetValueOrDefault(20)).ToListAsync();
+        var pageIndex = filter.PageIndex.GetValueOrDefault(1);
+        var pageSize = filter.PageSize.GetValueOrDefault(20);
+        var count = await query.CountAsync();
+        var resources = await query
+            .OrderByDescending(r => r.UpdatedTime)
+            .Skip((pageIndex - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
 
-        return new PageList<ResourceItemDto> { Count = count, PageIndex = filter.PageIndex.GetValueOrDefault(1), Data = await ToItemsAsync(resources) };
+        return new PageList<ResourceItemDto>
+        {
+            Count = count,
+            PageIndex = pageIndex,
+            Data = await LoadResourceItemsAsync(_dbContext, resources)
+        };
+    }
+
+    internal static async Task<List<ResourceItemDto>> LoadResourceItemsAsync(
+        DefaultDbContext dbContext,
+        List<Resource> resources)
+    {
+        if (resources.Count == 0)
+        {
+            return [];
+        }
+
+        var environmentIds = resources.Select(item => item.EnvironmentId).Distinct().ToArray();
+        var categoryIds = resources.Select(item => item.CategoryId).Distinct().ToArray();
+        var definitionIds = resources.Select(item => item.DefinitionId).Distinct().ToArray();
+        Guid[] groupIds = resources
+            .Select(item => item.GroupId)
+            .OfType<Guid>()
+            .Distinct()
+            .ToArray();
+
+        var environments = await dbContext.ResEnvironments
+            .Where(item => environmentIds.Contains(item.Id))
+            .ToListAsync();
+        var categories = await dbContext.ResCategories
+            .Where(item => categoryIds.Contains(item.Id))
+            .ToListAsync();
+        var definitions = await dbContext.ResDefinitions
+            .Where(item => definitionIds.Contains(item.Id))
+            .ToListAsync();
+        List<ResGroup> groups = groupIds.Length == 0
+            ? []
+            : await dbContext.ResGroups
+                .Where(item => groupIds.Contains(item.Id))
+                .ToListAsync();
+
+        return ToItems(resources, environments, categories, groups, definitions);
     }
 
     public async Task<ResourceDetailDto?> GetAsync(Guid id)
     {
-        Resource? resource = await GetVisibleQuery(_dbContext).FirstOrDefaultAsync(r => r.Id == id);
-        if (resource == null)
-        {
-            throw new BusinessException(Localizer.Resource_AccessDenied, StatusCodes.Status403Forbidden);
-        }
+        var resource = await GetVisibleQuery(_dbContext).FirstOrDefaultAsync(r => r.Id == id)
+            ?? throw new BusinessException(Localizer.Resource_AccessDenied, StatusCodes.Status403Forbidden);
 
-        ResEnvironment environment = await _dbContext.ResEnvironments.FirstOrDefaultAsync(item => item.Id == resource.EnvironmentId)
+        var environment = await _dbContext.ResEnvironments.FirstOrDefaultAsync(item => item.Id == resource.EnvironmentId)
             ?? throw new BusinessException(Localizer.Resource_EnvironmentNotFound, StatusCodes.Status409Conflict);
-        ResCategory category = await _dbContext.ResCategories.FirstOrDefaultAsync(item => item.Id == resource.CategoryId)
+        var category = await _dbContext.ResCategories.FirstOrDefaultAsync(item => item.Id == resource.CategoryId)
             ?? throw new BusinessException(Localizer.Resource_CategoryNotFound, StatusCodes.Status409Conflict);
-        ResGroup? group = resource.GroupId.HasValue ? await _dbContext.ResGroups.FirstOrDefaultAsync(item => item.Id == resource.GroupId.Value) : null;
-        ResDefinition definition = await _dbContext.ResDefinitions.FirstOrDefaultAsync(item => item.Id == resource.DefinitionId)
+        ResGroup? group = resource.GroupId.HasValue
+            ? await _dbContext.ResGroups.FirstOrDefaultAsync(item => item.Id == resource.GroupId.Value)
+            : null;
+        var definition = await _dbContext.ResDefinitions.FirstOrDefaultAsync(item => item.Id == resource.DefinitionId)
             ?? throw new BusinessException(Localizer.Resource_DefinitionNotFound, StatusCodes.Status409Conflict);
-        List<ResValue> values = await _dbContext.ResValues.Where(value => value.ResourceId == resource.Id)
-            .OrderBy(value => value.PropertyNameSnapshot).ToListAsync();
+        var values = await _dbContext.ResValues.Where(value => value.ResourceId == resource.Id)
+            .OrderBy(value => value.PropertyNameSnapshot)
+            .ToListAsync();
+
         return ResourceDetailDto.FromEntity(
             resource,
             environment.Name,
             category.Name,
             group?.Name,
             definition.Name,
-            values.Select(ResourceValueDetailDto.FromEntity).ToList());
+            [.. values.Select(ResourceValueDetailDto.FromEntity)]);
     }
 
     public Task<Resource> AddAsync(ResourceAddDto input)
@@ -84,8 +133,8 @@ public class ResourceManager(
     internal async Task<Resource> AddAsync(DefaultDbContext dbContext, ResourceAddDto input, bool saveChanges)
     {
         EnsureAdmin();
-        Resource resource = input.ToEntity();
-        List<ResValue> values = await BuildAndValidateValuesAsync(dbContext, resource, input.Values);
+        var resource = input.ToEntity();
+        var values = await BuildAndValidateValuesAsync(dbContext, resource, input.Values);
         await dbContext.Resources.InsertAsync(resource);
         if (values.Count != 0)
         {
@@ -98,21 +147,26 @@ public class ResourceManager(
     public async Task<bool> UpdateAsync(Guid id, ResourceUpdateDto input)
     {
         EnsureAdmin();
-        Resource resource = await FindOwnedAsync(id) ?? throw new BusinessException(Localizer.Resource_NotFound, StatusCodes.Status404NotFound);
+        var resource = await FindOwnedAsync(id)
+            ?? throw new BusinessException(Localizer.Resource_NotFound, StatusCodes.Status404NotFound);
         input.ApplyTo(resource);
-        string[] tagNames = resource.TagNames;
+        var tagNames = resource.TagNames;
         return await _dbContext.TransactionAsync(async _ =>
         {
-            List<ResValue> values = await BuildAndValidateValuesAsync(_dbContext, resource, input.Values);
-            await _dbContext.Resources.Where(item => item.Id == id).ExecuteUpdateAsync(setter => setter
-                .Set(item => item.EnvironmentId, input.EnvironmentId).Set(item => item.CategoryId, input.CategoryId)
-                .Set(item => item.GroupId, input.GroupId).Set(item => item.DefinitionId, input.DefinitionId)
-                .Set(item => item.TagNames, tagNames)
-                .Set(item => item.UpdatedTime, DateTimeOffset.UtcNow));
-            await _dbContext.ResValues.Where(value => value.ResourceId == id).ExecuteUpdateAsync(s => s.Set(value => value.IsDeleted, true));
+            var values = await BuildAndValidateValuesAsync(_dbContext, resource, input.Values);
+            await _dbContext.Resources.Where(item => item.Id == id)
+                .ExecuteUpdateAsync(setter => setter
+                    .Set(item => item.EnvironmentId, input.EnvironmentId)
+                    .Set(item => item.CategoryId, input.CategoryId)
+                    .Set(item => item.GroupId, input.GroupId)
+                    .Set(item => item.DefinitionId, input.DefinitionId)
+                    .Set(item => item.TagNames, tagNames)
+                    .Set(item => item.UpdatedTime, DateTimeOffset.UtcNow), cancellationToken: _);
+            await _dbContext.ResValues.Where(value => value.ResourceId == id)
+                .ExecuteUpdateAsync(s => s.Set(value => value.IsDeleted, true), cancellationToken: _);
             if (values.Count != 0)
             {
-                await _dbContext.ResValues.BulkInsertAsync(values);
+                await _dbContext.ResValues.BulkInsertAsync(values, cancellationToken: _);
             }
 
             return true;
@@ -122,8 +176,10 @@ public class ResourceManager(
     public async Task<bool> DeleteAsync(Guid id)
     {
         EnsureAdmin();
-        _ = await FindOwnedAsync(id) ?? throw new BusinessException(Localizer.Resource_NotFound, StatusCodes.Status404NotFound);
-        await _dbContext.Resources.Where(item => item.Id == id).ExecuteUpdateAsync(setter => setter.Set(item => item.IsDeleted, true));
+        _ = await FindOwnedAsync(id)
+            ?? throw new BusinessException(Localizer.Resource_NotFound, StatusCodes.Status404NotFound);
+        await _dbContext.Resources.Where(item => item.Id == id)
+            .ExecuteUpdateAsync(setter => setter.Set(item => item.IsDeleted, true));
         return true;
     }
 
@@ -140,7 +196,7 @@ public class ResourceManager(
             return query;
         }
 
-        Guid[] roleIds = _userContext.RoleIds.ToArray();
+        var roleIds = _userContext.RoleIds.ToArray();
         return query.Where(resource => dbContext.ResPermissions.Any(permission =>
             roleIds.Contains(permission.RoleId) &&
             permission.EnvironmentId == resource.EnvironmentId && permission.CategoryId == resource.CategoryId));
@@ -151,54 +207,51 @@ public class ResourceManager(
         return _dbContext.Resources.FirstOrDefaultAsync(item => item.Id == id);
     }
 
-    private async Task<List<ResourceItemDto>> ToItemsAsync(List<Resource> resources)
+    private static List<ResourceItemDto> ToItems(
+        List<Resource> resources,
+        List<ResEnvironment> environments,
+        List<ResCategory> categories,
+        List<ResGroup> groups,
+        List<ResDefinition> definitions)
     {
-        if (resources.Count == 0)
-        {
-            return [];
-        }
+        var environmentNames = environments.ToDictionary(item => item.Id, item => item.Name);
+        var categoryNames = categories.ToDictionary(item => item.Id, item => item.Name);
+        var groupNames = groups.ToDictionary(item => item.Id, item => item.Name);
+        var definitionNames = definitions.ToDictionary(item => item.Id, item => item.Name);
 
-        Guid[] environmentIds = resources.Select(item => item.EnvironmentId).Distinct().ToArray();
-        Guid[] categoryIds = resources.Select(item => item.CategoryId).Distinct().ToArray();
-        Guid[] groupIds = resources.Where(item => item.GroupId.HasValue).Select(item => item.GroupId!.Value).Distinct().ToArray();
-        Guid[] definitionIds = resources.Select(item => item.DefinitionId).Distinct().ToArray();
-        Dictionary<Guid, ResEnvironment> environments = (await _dbContext.ResEnvironments.Where(item => environmentIds.Contains(item.Id)).ToListAsync()).ToDictionary(item => item.Id);
-        Dictionary<Guid, ResCategory> categories = (await _dbContext.ResCategories.Where(item => categoryIds.Contains(item.Id)).ToListAsync()).ToDictionary(item => item.Id);
-        Dictionary<Guid, ResGroup> groups = (await _dbContext.ResGroups.Where(item => groupIds.Contains(item.Id)).ToListAsync()).ToDictionary(item => item.Id);
-        Dictionary<Guid, ResDefinition> definitions = (await _dbContext.ResDefinitions.Where(item => definitionIds.Contains(item.Id)).ToListAsync()).ToDictionary(item => item.Id);
-        return resources.Select(resource => ResourceItemDto.FromEntity(
+        return [.. resources.Select(resource => ResourceItemDto.FromEntity(
             resource,
-            environments[resource.EnvironmentId].Name,
-            categories[resource.CategoryId].Name,
-            resource.GroupId.HasValue && groups.TryGetValue(resource.GroupId.Value, out ResGroup? group) ? group.Name : null,
-            definitions[resource.DefinitionId].Name)).ToList();
+            environmentNames[resource.EnvironmentId],
+            categoryNames[resource.CategoryId],
+            resource.GroupId is Guid groupId ? groupNames.GetValueOrDefault(groupId) : null,
+            definitionNames[resource.DefinitionId]))];
     }
 
-    private async Task<List<ResValue>> BuildAndValidateValuesAsync(DefaultDbContext dbContext, Resource resource, List<ResourceValueDto> inputs)
+    private async Task<List<ResValue>> BuildAndValidateValuesAsync(
+        DefaultDbContext dbContext,
+        Resource resource,
+        List<ResourceValueDto> inputs)
     {
-        bool environmentExists = await dbContext.ResEnvironments.AnyAsync(e => e.Id == resource.EnvironmentId);
-        bool categoryExists = await dbContext.ResCategories.AnyAsync(c => c.Id == resource.CategoryId);
+        var environmentExists = await dbContext.ResEnvironments.AnyAsync(e => e.Id == resource.EnvironmentId);
+        var categoryExists = await dbContext.ResCategories.AnyAsync(c => c.Id == resource.CategoryId);
         if (!environmentExists || !categoryExists)
         {
             throw new BusinessException(Localizer.Resource_EnvironmentOrCategoryNotFound, StatusCodes.Status400BadRequest);
         }
 
-        bool groupIsInvalid = resource.GroupId != null && !await dbContext.ResGroups.AnyAsync(g => g.Id == resource.GroupId && g.CategoryId == resource.CategoryId);
+        var groupIsInvalid = resource.GroupId != null
+            && !await dbContext.ResGroups.AnyAsync(g => g.Id == resource.GroupId && g.CategoryId == resource.CategoryId);
         if (groupIsInvalid)
         {
             throw new BusinessException(Localizer.Resource_GroupCategoryMismatch, StatusCodes.Status400BadRequest);
         }
 
-        List<ResourceValueDto> normalizedValues = await ValidateAndNormalizeValuesAsync(dbContext, resource.DefinitionId, inputs);
-        List<ResDefinitionPropertyMap> maps = await dbContext.ResDefinitionPropertyMaps.Where(map => map.DefinitionId == resource.DefinitionId)
-            .OrderBy(map => map.Sort).ToListAsync();
-        Guid[] propertyIds = maps.Select(map => map.PropertyId).ToArray();
-        Dictionary<Guid, ResDefinitionProperty> propertyLookup = (await dbContext.ResDefinitionProperties.Where(property => propertyIds.Contains(property.Id)).ToListAsync()).ToDictionary(property => property.Id);
-        List<ResDefinitionProperty> properties = maps.Select(map => propertyLookup[map.PropertyId]).ToList();
-        Dictionary<Guid, ResDefinitionProperty> propertiesById = properties.ToDictionary(item => item.Id);
-        return normalizedValues.Select(input =>
+        var (normalizedValues, propertiesById) = await ValidateValuesAsync(
+            dbContext, resource.DefinitionId, inputs);
+
+        return [.. normalizedValues.Select(input =>
         {
-            ResDefinitionProperty property = propertiesById[input.DefinitionPropertyId];
+            var property = propertiesById[input.DefinitionPropertyId];
             return new ResValue
             {
                 ResourceId = resource.Id,
@@ -207,34 +260,49 @@ public class ResourceManager(
                 PropertyNameSnapshot = property.Name,
                 ValueTypeSnapshot = property.ValueType
             };
-        }).ToList();
+        })];
     }
 
-    public Task<List<ResourceValueDto>> ValidateAndNormalizeValuesAsync(Guid definitionId, List<ResourceValueDto> inputs)
+    public async Task<List<ResourceValueDto>> ValidateAndNormalizeValuesAsync(
+        Guid definitionId,
+        List<ResourceValueDto> inputs)
     {
-        return ValidateAndNormalizeValuesAsync(_dbContext, definitionId, inputs);
+        var (values, _) = await ValidateValuesAsync(_dbContext, definitionId, inputs);
+        return values;
     }
 
-    internal async Task<List<ResourceValueDto>> ValidateAndNormalizeValuesAsync(DefaultDbContext dbContext, Guid definitionId, List<ResourceValueDto> inputs)
+    internal static async Task<(
+        List<ResourceValueDto> Values,
+        Dictionary<Guid, ResDefinitionProperty> Properties)> ValidateValuesAsync(
+        DefaultDbContext dbContext,
+        Guid definitionId,
+        List<ResourceValueDto> inputs)
     {
-        List<ResDefinitionPropertyMap> maps = await dbContext.ResDefinitionPropertyMaps.Where(map => map.DefinitionId == definitionId)
-            .OrderBy(map => map.Sort).ToListAsync();
-        Guid[] propertyIds = maps.Select(map => map.PropertyId).ToArray();
-        Dictionary<Guid, ResDefinitionProperty> propertyLookup = (await dbContext.ResDefinitionProperties.Where(property => propertyIds.Contains(property.Id)).ToListAsync()).ToDictionary(property => property.Id);
-        List<ResDefinitionProperty> properties = maps.Select(map => propertyLookup[map.PropertyId]).ToList();
-        bool definitionDoesNotExist = properties.Count == 0 && !await dbContext.ResDefinitions.AnyAsync(d => d.Id == definitionId);
+        var maps = await dbContext.ResDefinitionPropertyMaps
+            .Where(map => map.DefinitionId == definitionId)
+            .OrderBy(map => map.Sort)
+            .ToListAsync();
+        var propertyIds = maps.Select(map => map.PropertyId).ToArray();
+        var propertiesById = (await dbContext.ResDefinitionProperties
+            .Where(property => propertyIds.Contains(property.Id))
+            .ToListAsync())
+            .ToDictionary(property => property.Id);
+        var properties = maps.Select(map => propertiesById[map.PropertyId]).ToList();
+        var definitionDoesNotExist = properties.Count == 0
+            && !await dbContext.ResDefinitions.AnyAsync(d => d.Id == definitionId);
         if (definitionDoesNotExist)
         {
             throw new BusinessException(Localizer.Resource_DefinitionNotFound, StatusCodes.Status400BadRequest);
         }
 
-        Dictionary<Guid, ResDefinitionProperty> propertiesById = properties.ToDictionary(property => property.Id);
-        if (inputs.Select(v => v.DefinitionPropertyId).Distinct().Count() != inputs.Count || inputs.Any(v => !propertiesById.ContainsKey(v.DefinitionPropertyId)))
+        if (inputs.Select(v => v.DefinitionPropertyId).Distinct().Count() != inputs.Count
+            || inputs.Any(v => !propertiesById.ContainsKey(v.DefinitionPropertyId)))
         {
             throw new BusinessException(Localizer.Resource_PropertyDuplicateOrUnknown, StatusCodes.Status400BadRequest);
         }
 
-        ResDefinitionProperty? missing = properties.FirstOrDefault(p => p.IsRequired && inputs.All(v => v.DefinitionPropertyId != p.Id || string.IsNullOrWhiteSpace(v.Value)));
+        ResDefinitionProperty? missing = properties.FirstOrDefault(p => p.IsRequired
+            && inputs.All(v => v.DefinitionPropertyId != p.Id || string.IsNullOrWhiteSpace(v.Value)));
         if (missing != null)
         {
             throw new BusinessException(Localizer.Resource_PropertyRequired, StatusCodes.Status400BadRequest, missing.Name);
@@ -243,7 +311,7 @@ public class ResourceManager(
         List<ResourceValueDto> normalized = [];
         foreach (ResourceValueDto input in inputs)
         {
-            ResDefinitionProperty property = propertiesById[input.DefinitionPropertyId];
+            var property = propertiesById[input.DefinitionPropertyId];
             if (string.IsNullOrWhiteSpace(input.Value))
             {
                 continue;
@@ -254,20 +322,35 @@ public class ResourceManager(
                 throw new BusinessException(Localizer.Resource_PropertyTooLong, StatusCodes.Status400BadRequest, property.Name);
             }
 
-            normalized.Add(new ResourceValueDto { DefinitionPropertyId = property.Id, Value = NormalizeValue(input.Value, property.ValueType, property.Name) });
+            normalized.Add(new ResourceValueDto
+            {
+                DefinitionPropertyId = property.Id,
+                Value = NormalizeValue(input.Value, property.ValueType, property.Name)
+            });
         }
-        return normalized;
+
+        return (normalized, propertiesById);
     }
 
     private static string NormalizeValue(string value, ResValueType type, string propertyName)
     {
-        string trimmed = value.Trim();
+        var trimmed = value.Trim();
         return type switch
         {
             ResValueType.String => value,
-            ResValueType.Number when NumberRegex.IsMatch(trimmed) && decimal.TryParse(trimmed, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal number) => number.ToString(CultureInfo.InvariantCulture),
-            ResValueType.Boolean when bool.TryParse(trimmed, out bool boolean) => boolean.ToString().ToLowerInvariant(),
-            ResValueType.Date when DateOnly.TryParseExact(trimmed, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            ResValueType.Number when NumberRegex.IsMatch(trimmed)
+                && decimal.TryParse(
+                    trimmed,
+                    NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
+                    CultureInfo.InvariantCulture,
+                    out var number) => number.ToString(CultureInfo.InvariantCulture),
+            ResValueType.Boolean when bool.TryParse(trimmed, out var boolean) => boolean.ToString().ToLowerInvariant(),
+            ResValueType.Date when DateOnly.TryParseExact(
+                trimmed,
+                "yyyy-MM-dd",
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             ResValueType.Uri when Uri.TryCreate(trimmed, UriKind.Absolute, out Uri? uri) => uri.AbsoluteUri,
             ResValueType.IPAddress when IPAddress.TryParse(trimmed, out IPAddress? address) => address.ToString(),
             _ => throw new BusinessException(Localizer.Resource_PropertyValueInvalid, StatusCodes.Status400BadRequest, propertyName)

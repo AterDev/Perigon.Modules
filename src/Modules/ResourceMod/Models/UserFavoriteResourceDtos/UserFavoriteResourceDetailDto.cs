@@ -11,22 +11,34 @@ public class UserFavoriteResourceDetailDto
     /// <summary>
     /// 收藏记录 ID。
     /// </summary>
-    public Guid Id { get; set; }
+    public Guid Id
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 被收藏的常规资源 ID。
     /// </summary>
-    public Guid ResourceId { get; set; }
+    public Guid ResourceId
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 收藏时间。
     /// </summary>
-    public DateTimeOffset CreatedTime { get; set; }
+    public DateTimeOffset CreatedTime
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 被收藏资源及其属性值。
     /// </summary>
-    public required ResourceDetailDto Resource { get; set; }
+    public required ResourceDetailDto Resource
+    {
+        get; set;
+    }
 
     /// <summary>从收藏实体创建详情。</summary>
     public static UserFavoriteResourceDetailDto FromEntity(UserFavoriteResource entity, ResourceDetailDto resource)

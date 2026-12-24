@@ -8,17 +8,26 @@ public class UserResourceReviewDto
     /// <summary>
     /// 资源所属环境 ID。
     /// </summary>
-    public Guid EnvironmentId { get; set; }
+    public Guid EnvironmentId
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 资源所属分类 ID。
     /// </summary>
-    public Guid CategoryId { get; set; }
+    public Guid CategoryId
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 资源所属分组 ID，可选。
     /// </summary>
-    public Guid? GroupId { get; set; }
+    public Guid? GroupId
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 资源标签名称列表。
@@ -29,6 +38,9 @@ public class UserResourceReviewDto
     /// 审核意见。
     /// </summary>
     [StringLength(500)]
-    public string? ReviewComment { get; set; }
+    public string? ReviewComment
+    {
+        get; set;
+    }
 }
 

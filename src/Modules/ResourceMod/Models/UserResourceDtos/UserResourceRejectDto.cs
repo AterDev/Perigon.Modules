@@ -9,6 +9,9 @@ public class UserResourceRejectDto
     /// 驳回原因。
     /// </summary>
     [StringLength(500)]
-    public string? ReviewComment { get; set; }
+    public string? ReviewComment
+    {
+        get; set;
+    }
 }
 

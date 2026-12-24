@@ -18,7 +18,6 @@ internal static class QueryExtensions
         return source.Where(predicate).FirstOrDefaultAsync(cancellationToken);
     }
 
-
     public static Task<bool> AnyAsync<
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(
         this IQueryable<T> source,

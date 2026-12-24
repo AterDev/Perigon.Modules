@@ -25,21 +25,20 @@ public class UserResourceManager(
     public Task<PageList<UserResourceItemDto>> ReviewListAsync(UserResourceFilterDto filter)
     {
         EnsureAdmin();
-        return PageAsync(_dbSet.Where(resource => resource.Status == UserResourceStatus.ApplyPublic && resource.AuditStatus == UserResourceAuditStatus.Pending), filter);
+        var query = _dbSet.Where(resource => resource.Status == UserResourceStatus.ApplyPublic
+            && resource.AuditStatus == UserResourceAuditStatus.Pending);
+        return PageAsync(query, filter);
     }
 
     public async Task<UserResourceDetailDto?> GetAsync(Guid id)
     {
-        UserResource? resource = await _dbSet.FirstOrDefaultAsync(item => item.Id == id &&
-            (item.UserId == _userContext.UserId || (_userContext.IsAdmin && item.Status == UserResourceStatus.ApplyPublic)));
-        if (resource == null)
-        {
-            throw new BusinessException(Localizer.Resource_UserResourceAccessDenied, StatusCodes.Status403Forbidden);
-        }
+        var resource = await _dbSet.FirstOrDefaultAsync(item => item.Id == id &&
+            (item.UserId == _userContext.UserId || (_userContext.IsAdmin && item.Status == UserResourceStatus.ApplyPublic)))
+            ?? throw new BusinessException(Localizer.Resource_UserResourceAccessDenied, StatusCodes.Status403Forbidden);
 
-        ResDefinition definition = await _dbContext.ResDefinitions.FirstOrDefaultAsync(item => item.Id == resource.DefinitionId)
+        var definition = await _dbContext.ResDefinitions.FirstOrDefaultAsync(item => item.Id == resource.DefinitionId)
             ?? throw new BusinessException(Localizer.Resource_DefinitionNotFound, StatusCodes.Status409Conflict);
-        List<UserResValue> values = await _dbContext.UserResValues.Where(item => item.UserResourceId == id)
+        var values = await _dbContext.UserResValues.Where(item => item.UserResourceId == id)
             .OrderBy(item => item.CreatedTime).ToListAsync();
         return UserResourceDetailDto.FromEntity(resource, definition.Name, values);
     }
@@ -47,16 +46,17 @@ public class UserResourceManager(
     public async Task<UserResource> AddAsync(UserResourceAddDto input)
     {
         ValidateStatus(input.Status);
-        List<ResourceValueDto> values = await _resourceManager.ValidateAndNormalizeValuesAsync(_dbContext, input.DefinitionId, input.Values);
-        UserResource resource = input.ToEntity(_userContext.UserId);
+        var (values, properties) = await ResourceManager.ValidateValuesAsync(
+            _dbContext, input.DefinitionId, input.Values);
+        var resource = input.ToEntity(_userContext.UserId);
         resource.AuditStatus = GetAuditStatus(input.Status);
-        List<UserResValue> entities = await BuildValuesAsync(resource.Id, resource.DefinitionId, values);
+        List<UserResValue> entities = BuildValues(resource.Id, values, properties);
         return await _dbContext.TransactionAsync(async _ =>
         {
-            await _dbSet.InsertAsync(resource);
+            await _dbSet.InsertAsync(resource, cancellationToken: _);
             if (entities.Count != 0)
             {
-                await _dbContext.UserResValues.BulkInsertAsync(entities);
+                await _dbContext.UserResValues.BulkInsertAsync(entities, cancellationToken: _);
             }
 
             return resource;
@@ -66,27 +66,32 @@ public class UserResourceManager(
     public async Task<bool> UpdateAsync(Guid id, UserResourceUpdateDto input)
     {
         ValidateStatus(input.Status);
-        UserResource resource = await GetOwnedEntityAsync(id);
+        var resource = await GetOwnedEntityAsync(id);
         if (resource.AuditStatus == UserResourceAuditStatus.Approved)
         {
             throw new BusinessException(Localizer.Resource_ApprovedUserResourceCannotUpdate, StatusCodes.Status409Conflict);
         }
 
-        List<ResourceValueDto> values = await _resourceManager.ValidateAndNormalizeValuesAsync(_dbContext, input.DefinitionId, input.Values);
-        List<UserResValue> entities = await BuildValuesAsync(id, input.DefinitionId, values);
+        var (values, properties) = await ResourceManager.ValidateValuesAsync(
+            _dbContext, input.DefinitionId, input.Values);
+        List<UserResValue> entities = BuildValues(id, values, properties);
         UserResourceStatus status = input.Status;
         UserResourceAuditStatus auditStatus = GetAuditStatus(input.Status);
         DateTimeOffset now = DateTimeOffset.UtcNow;
         return await _dbContext.TransactionAsync(async _ =>
         {
-            await _dbSet.Where(item => item.Id == id).ExecuteUpdateAsync(s => s.Set(item => item.DefinitionId, input.DefinitionId)
-                .Set(item => item.Status, status).Set(item => item.AuditStatus, auditStatus)
-                .Set(item => item.ApprovedResourceId, (Guid?)null).Set(item => item.ReviewComment, (string?)null)
-                .Set(item => item.UpdatedTime, now));
-            await _dbContext.UserResValues.Where(value => value.UserResourceId == id).ExecuteUpdateAsync(s => s.Set(value => value.IsDeleted, true));
+            await _dbSet.Where(item => item.Id == id)
+                .ExecuteUpdateAsync(s => s.Set(item => item.DefinitionId, input.DefinitionId)
+                    .Set(item => item.Status, status)
+                    .Set(item => item.AuditStatus, auditStatus)
+                    .Set(item => item.ApprovedResourceId, (Guid?)null)
+                    .Set(item => item.ReviewComment, (string?)null)
+                    .Set(item => item.UpdatedTime, now), cancellationToken: _);
+            await _dbContext.UserResValues.Where(value => value.UserResourceId == id)
+                .ExecuteUpdateAsync(s => s.Set(value => value.IsDeleted, true), cancellationToken: _);
             if (entities.Count != 0)
             {
-                await _dbContext.UserResValues.BulkInsertAsync(entities);
+                await _dbContext.UserResValues.BulkInsertAsync(entities, cancellationToken: _);
             }
 
             return true;
@@ -95,7 +100,7 @@ public class UserResourceManager(
 
     public async Task<bool> DeleteAsync(Guid id)
     {
-        UserResource resource = await GetOwnedEntityAsync(id);
+        var resource = await GetOwnedEntityAsync(id);
         if (resource.AuditStatus == UserResourceAuditStatus.Approved)
         {
             throw new BusinessException(Localizer.Resource_ApprovedUserResourceCannotDelete, StatusCodes.Status409Conflict);
@@ -104,8 +109,12 @@ public class UserResourceManager(
         DateTimeOffset now = DateTimeOffset.UtcNow;
         return await _dbContext.TransactionAsync(async _ =>
         {
-            await _dbContext.UserResValues.Where(value => value.UserResourceId == id).ExecuteUpdateAsync(s => s.Set(value => value.IsDeleted, true).Set(value => value.UpdatedTime, now));
-            await _dbSet.Where(item => item.Id == id).ExecuteUpdateAsync(s => s.Set(item => item.IsDeleted, true).Set(item => item.UpdatedTime, now));
+            await _dbContext.UserResValues.Where(value => value.UserResourceId == id)
+                .ExecuteUpdateAsync(s => s.Set(value => value.IsDeleted, true)
+                    .Set(value => value.UpdatedTime, now), cancellationToken: _);
+            await _dbSet.Where(item => item.Id == id)
+                .ExecuteUpdateAsync(s => s.Set(item => item.IsDeleted, true)
+                    .Set(item => item.UpdatedTime, now), cancellationToken: _);
             return true;
         });
     }
@@ -113,19 +122,20 @@ public class UserResourceManager(
     public async Task<bool> ApproveAsync(Guid id, UserResourceReviewDto input)
     {
         EnsureAdmin();
-        string? comment = NormalizeComment(input.ReviewComment);
+        var comment = NormalizeComment(input.ReviewComment);
         return await _dbContext.TransactionAsync(async _ =>
         {
             DateTimeOffset now = DateTimeOffset.UtcNow;
-            int claimed = await _dbSet.Where(resource => resource.Id == id && resource.Status == UserResourceStatus.ApplyPublic && resource.AuditStatus == UserResourceAuditStatus.Pending)
-                .ExecuteUpdateAsync(s => s.Set(resource => resource.AuditStatus, UserResourceAuditStatus.Approved).Set(resource => resource.ReviewComment, comment).Set(resource => resource.UpdatedTime, now));
+            var claimed = await _dbSet.Where(resource => resource.Id == id
+                && resource.Status == UserResourceStatus.ApplyPublic
+                && resource.AuditStatus == UserResourceAuditStatus.Pending)
+                .ExecuteUpdateAsync(s => s.Set(resource => resource.AuditStatus, UserResourceAuditStatus.Approved)
+                    .Set(resource => resource.ReviewComment, comment)
+                    .Set(resource => resource.UpdatedTime, now), cancellationToken: _);
             if (claimed == 0)
             {
-                UserResource? current = await _dbSet.FirstOrDefaultAsync(resource => resource.Id == id);
-                if (current == null)
-                {
-                    throw new BusinessException(Localizer.Resource_PublicationRequestNotFound, StatusCodes.Status404NotFound);
-                }
+                var current = await _dbSet.FirstOrDefaultAsync(resource => resource.Id == id, cancellationToken: _)
+                    ?? throw new BusinessException(Localizer.Resource_PublicationRequestNotFound, StatusCodes.Status404NotFound);
 
                 if (current.AuditStatus == UserResourceAuditStatus.Approved && current.ApprovedResourceId.HasValue)
                 {
@@ -134,19 +144,23 @@ public class UserResourceManager(
 
                 throw new BusinessException(Localizer.Resource_PublicationRequestUnavailable, StatusCodes.Status409Conflict);
             }
-            UserResource resource = await _dbSet.FirstOrDefaultAsync(item => item.Id == id)
+            var resource = await _dbSet.FirstOrDefaultAsync(item => item.Id == id, cancellationToken: _)
                 ?? throw new BusinessException(Localizer.Resource_PublicationRequestUnavailable, StatusCodes.Status409Conflict);
-            List<UserResValue> values = await _dbContext.UserResValues.Where(value => value.UserResourceId == id).OrderBy(value => value.CreatedTime).ToListAsync();
-            Resource created = await _resourceManager.AddAsync(_dbContext, new ResourceAddDto
+            var values = await _dbContext.UserResValues.Where(value => value.UserResourceId == id)
+                .OrderBy(value => value.CreatedTime)
+                .ToListAsync(cancellationToken: _);
+            var created = await _resourceManager.AddAsync(_dbContext, new ResourceAddDto
             {
                 EnvironmentId = input.EnvironmentId,
                 CategoryId = input.CategoryId,
                 GroupId = input.GroupId,
                 DefinitionId = resource.DefinitionId,
                 TagNames = input.TagNames,
-                Values = values.Select(ResourceValueDto.FromEntity).ToList()
+                Values = [.. values.Select(ResourceValueDto.FromEntity)]
             }, saveChanges: false);
-            await _dbSet.Where(item => item.Id == id).ExecuteUpdateAsync(s => s.Set(item => item.ApprovedResourceId, created.Id).Set(item => item.UpdatedTime, now));
+            await _dbSet.Where(item => item.Id == id)
+                .ExecuteUpdateAsync(s => s.Set(item => item.ApprovedResourceId, created.Id)
+                    .Set(item => item.UpdatedTime, now), cancellationToken: _);
             return true;
         });
     }
@@ -155,9 +169,11 @@ public class UserResourceManager(
     {
         EnsureAdmin();
         _ = await GetPendingAsync(id);
-        string? comment = NormalizeComment(input.ReviewComment);
-        await _dbSet.Where(item => item.Id == id).ExecuteUpdateAsync(s => s.Set(item => item.AuditStatus, UserResourceAuditStatus.Rejected)
-            .Set(item => item.ReviewComment, comment).Set(item => item.UpdatedTime, DateTimeOffset.UtcNow));
+        var comment = NormalizeComment(input.ReviewComment);
+        await _dbSet.Where(item => item.Id == id)
+            .ExecuteUpdateAsync(s => s.Set(item => item.AuditStatus, UserResourceAuditStatus.Rejected)
+                .Set(item => item.ReviewComment, comment)
+                .Set(item => item.UpdatedTime, DateTimeOffset.UtcNow));
         return true;
     }
 
@@ -169,17 +185,35 @@ public class UserResourceManager(
 
     private async Task<PageList<UserResourceItemDto>> PageAsync(IQueryable<UserResource> query, UserResourceFilterDto filter)
     {
-        query = query.WhereNotNull(filter.Status, resource => resource.Status == filter.Status).WhereNotNull(filter.AuditStatus, resource => resource.AuditStatus == filter.AuditStatus);
-        int count = await query.CountAsync();
-        List<UserResource> resources = await query.OrderByDescending(resource => resource.UpdatedTime).Skip((filter.PageIndex.GetValueOrDefault(1) - 1) * filter.PageSize.GetValueOrDefault(20)).Take(filter.PageSize.GetValueOrDefault(20)).ToListAsync();
-        Guid[] definitionIds = resources.Select(item => item.DefinitionId).Distinct().ToArray();
-        Dictionary<Guid, string> definitions = (await _dbContext.ResDefinitions.Where(item => definitionIds.Contains(item.Id)).ToListAsync()).ToDictionary(item => item.Id, item => item.Name);
-        return new PageList<UserResourceItemDto>
+        query = query
+            .WhereNotNull(filter.Status, resource => resource.Status == filter.Status)
+            .WhereNotNull(filter.AuditStatus, resource => resource.AuditStatus == filter.AuditStatus);
+        var pageIndex = filter.PageIndex.GetValueOrDefault(1);
+        var pageSize = filter.PageSize.GetValueOrDefault(20);
+        var page = new PageList<UserResourceItemDto>
         {
-            Count = count,
-            PageIndex = filter.PageIndex.GetValueOrDefault(1),
-            Data = resources.Select(resource => UserResourceItemDto.FromEntity(resource, definitions[resource.DefinitionId])).ToList()
+            Count = await query.CountAsync(),
+            PageIndex = pageIndex,
+            Data = []
         };
+        var resources = await query
+            .OrderByDescending(resource => resource.UpdatedTime)
+            .Skip((pageIndex - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        if (resources.Count == 0)
+        {
+            return page;
+        }
+
+        var definitionIds = resources.Select(item => item.DefinitionId).Distinct().ToArray();
+        var definitions = await _dbContext.ResDefinitions
+            .Where(item => definitionIds.Contains(item.Id))
+            .ToListAsync();
+        var names = definitions.ToDictionary(item => item.Id, item => item.Name);
+        page.Data = [.. resources.Select(resource => UserResourceItemDto.FromEntity(resource, names[resource.DefinitionId]))];
+        return page;
     }
 
     private async Task<UserResource> GetOwnedEntityAsync(Guid id)
@@ -190,18 +224,20 @@ public class UserResourceManager(
 
     private async Task<UserResource> GetPendingAsync(Guid id)
     {
-        return await _dbSet.FirstOrDefaultAsync(resource => resource.Id == id && resource.Status == UserResourceStatus.ApplyPublic && resource.AuditStatus == UserResourceAuditStatus.Pending)
+        return await _dbSet.FirstOrDefaultAsync(resource => resource.Id == id
+                && resource.Status == UserResourceStatus.ApplyPublic
+                && resource.AuditStatus == UserResourceAuditStatus.Pending)
             ?? throw new BusinessException(Localizer.Resource_PublicationRequestUnavailable, StatusCodes.Status409Conflict);
     }
 
-    private async Task<List<UserResValue>> BuildValuesAsync(Guid userResourceId, Guid definitionId, List<ResourceValueDto> normalizedValues)
+    private static List<UserResValue> BuildValues(
+        Guid userResourceId,
+        List<ResourceValueDto> normalizedValues,
+        Dictionary<Guid, ResDefinitionProperty> lookup)
     {
-        List<ResDefinitionPropertyMap> maps = await _dbContext.ResDefinitionPropertyMaps.Where(map => map.DefinitionId == definitionId).OrderBy(map => map.Sort).ToListAsync();
-        Guid[] propertyIds = maps.Select(map => map.PropertyId).ToArray();
-        Dictionary<Guid, ResDefinitionProperty> lookup = (await _dbContext.ResDefinitionProperties.Where(property => propertyIds.Contains(property.Id)).ToListAsync()).ToDictionary(property => property.Id);
-        return normalizedValues.Select(value =>
+        return [.. normalizedValues.Select(value =>
         {
-            ResDefinitionProperty property = lookup[value.DefinitionPropertyId];
+            var property = lookup[value.DefinitionPropertyId];
             return new UserResValue
             {
                 UserResourceId = userResourceId,
@@ -210,7 +246,7 @@ public class UserResourceManager(
                 PropertyNameSnapshot = property.Name,
                 ValueTypeSnapshot = property.ValueType
             };
-        }).ToList();
+        })];
     }
 
     private static UserResourceAuditStatus GetAuditStatus(UserResourceStatus status)
@@ -223,7 +259,7 @@ public class UserResourceManager(
     }
     private static void ValidateStatus(UserResourceStatus status)
     {
-        if (status != UserResourceStatus.Private && status != UserResourceStatus.ApplyPublic)
+        if (status is not UserResourceStatus.Private and not UserResourceStatus.ApplyPublic)
         {
             throw new BusinessException(Localizer.Resource_UserResourceStatusInvalid, StatusCodes.Status400BadRequest);
         }

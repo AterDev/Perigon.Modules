@@ -57,7 +57,7 @@ public class ResourceAddDto
             CategoryId = CategoryId,
             GroupId = GroupId,
             DefinitionId = DefinitionId,
-            TagNames = TagNames.Distinct(StringComparer.OrdinalIgnoreCase).ToArray()
+            TagNames = [.. TagNames.Distinct(StringComparer.OrdinalIgnoreCase)]
         };
     }
 }

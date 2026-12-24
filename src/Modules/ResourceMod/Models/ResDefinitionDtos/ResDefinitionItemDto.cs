@@ -35,7 +35,7 @@ public class ResDefinitionItemDto
             IsDeleted = entity.IsDeleted,
             Name = entity.Name,
             Icon = entity.Icon,
-            Properties = properties.ToList(),
+            Properties = [.. properties],
         };
     }
 }

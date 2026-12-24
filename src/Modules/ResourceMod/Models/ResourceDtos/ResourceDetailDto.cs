@@ -31,7 +31,7 @@ public class ResourceDetailDto : ResourceItemDto
             GroupName = groupName,
             DefinitionId = entity.DefinitionId,
             DefinitionName = definitionName,
-            TagNames = entity.TagNames.ToList(),
+            TagNames = [.. entity.TagNames],
             UpdatedTime = entity.UpdatedTime,
             Values = values
         };

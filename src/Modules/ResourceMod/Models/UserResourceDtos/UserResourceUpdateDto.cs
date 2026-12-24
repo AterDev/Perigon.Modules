@@ -8,12 +8,18 @@ public class UserResourceUpdateDto
     /// <summary>
     /// 资源定义 ID。
     /// </summary>
-    public Guid DefinitionId { get; set; }
+    public Guid DefinitionId
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 用户资源可见性。
     /// </summary>
-    public UserResourceStatus Status { get; set; }
+    public UserResourceStatus Status
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 按资源定义填写的属性值。
