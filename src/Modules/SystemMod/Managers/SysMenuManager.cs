@@ -1,4 +1,5 @@
 using EntityFramework.AppDbFactory;
+using Perigon.PostgreSQL.RawSql;
 using SystemMod.Models.SysMenuDtos;
 
 namespace SystemMod.Managers;
@@ -97,19 +98,8 @@ public class SysMenuManager(
                 changed = true;
             }
 
-            foreach (var menu in currentMenus)
-            {
-                if (!updatedIds.Contains(menu.Id))
-                {
-                    continue;
-                }
-
-                await _dbSet.Where(item => item.Id == menu.Id)
-                    .ExecuteUpdateAsync(update => update
-                        .Set(item => item.Name, menu.Name)
-                        .Set(item => item.Sort, menu.Sort)
-                        .Set(item => item.Icon, menu.Icon));
-            }
+            var updates = currentMenus.Where(menu => updatedIds.Contains(menu.Id)).ToArray();
+            await UpdateMenusAsync(updates);
 
             if (addedMenus.Count != 0)
             {
@@ -118,6 +108,28 @@ public class SysMenuManager(
 
             return changed;
         });
+    }
+
+    private async Task UpdateMenusAsync(SysMenu[] menus)
+    {
+        if (menus.Length == 0)
+        {
+            return;
+        }
+
+        var ids = menus.Select(menu => menu.Id).ToArray();
+        var names = menus.Select(menu => menu.Name).ToArray();
+        var sorts = menus.Select(menu => menu.Sort).ToArray();
+        var icons = menus.Select(menu => menu.Icon).ToArray();
+
+        // 按相同下标配对四组参数，只更新同步负责的字段，并保留软删除过滤条件。
+        await _dbContext.SqlCommand($"""
+            UPDATE "SysMenus" AS menu
+            SET "Name" = changes.name, "Sort" = changes.sort_order, "Icon" = changes.icon
+            FROM unnest({ids}::uuid[], {names}::text[], {sorts}::integer[], {icons}::text[])
+                AS changes(id, name, sort_order, icon)
+            WHERE menu."Id" = changes.id AND NOT menu."IsDeleted"
+            """).ExecuteAsync();
     }
 
     /// <summary>
