@@ -443,7 +443,7 @@ public partial class ResourceConfigurationManager(
     {
         EnsureAdmin();
 
-        var entity = await GetEntityAsync(_dbContext.ResDefinitions, id, Localizer.Resource_DefinitionNotFound);
+        await GetEntityAsync(_dbContext.ResDefinitions, id, Localizer.Resource_DefinitionNotFound);
         var isReferenced = await _dbContext.Resources.AnyAsync(r =>
             r.DefinitionId == id);
         var hasUserResources = await _dbContext.UserResources.AnyAsync(resource =>
@@ -453,7 +453,18 @@ public partial class ResourceConfigurationManager(
             throw new BusinessException(Localizer.Resource_DefinitionInUse, StatusCodes.Status409Conflict);
         }
 
-        await _dbContext.ResDefinitions.Where(item => item.Id == id).ExecuteDeleteAsync();
+        await _dbContext.TransactionAsync(async cancellationToken =>
+        {
+            await _dbContext.ResDefinitionPropertyMaps
+                .Where(map => map.DefinitionId == id)
+                .ExecuteDeleteAsync(cancellationToken: cancellationToken);
+
+            // 已软删除的资源仍通过外键引用定义。
+            await _dbContext.ResDefinitions
+                .Where(item => item.Id == id)
+                .ExecuteUpdateAsync(setter => setter.Set(item => item.IsDeleted, true),
+                    cancellationToken: cancellationToken);
+        });
     }
 
     private async Task<ResDefinition> GetDefinitionAsync(Guid id)

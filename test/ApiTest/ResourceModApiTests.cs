@@ -1,5 +1,6 @@
 using ApiTest.Data;
 using Entity.ResourceMod;
+using Microsoft.AspNetCore.Mvc;
 using ResourceMod.Models.ResCategoryDtos;
 using ResourceMod.Models.ResDefinitionDtos;
 using ResourceMod.Models.ResDefinitionPropertyDtos;
@@ -370,9 +371,9 @@ public class ResourceModApiTests
                 ]
             });
         await Assert.That(invalid.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
-        JsonDocument problem = await invalid.Content.ReadFromJsonAsync<JsonDocument>()
+        var problem = await invalid.Content.ReadFromJsonAsync<ProblemDetails>()
             ?? throw new InvalidOperationException("Invalid resource response was empty.");
-        await Assert.That(problem.RootElement.GetProperty("detail").GetString())
+        await Assert.That(problem.Detail)
             .Contains(optional.Name);
 
         await DeleteAsync(client, $"/api/Resource/{created.Id}", HttpStatusCode.OK);
