@@ -65,8 +65,7 @@ public sealed class SysOrganizationManager(
                 throw new BusinessException(Localizer.System_OrganizationParentCycle, StatusCodes.Status409Conflict);
             }
 
-            await EnsureParentExistsAsync(parentId, cancellationToken);
-            await EnsureNoCycleAsync(id, parentId, cancellationToken);
+            await ValidateParentAsync(id, parentId, cancellationToken);
 
             string name = dto.Name is null ? current.Name : NormalizeName(dto.Name);
             string? externalId = dto.ExternalIdSpecified
@@ -165,7 +164,7 @@ public sealed class SysOrganizationManager(
         }
     }
 
-    private async Task EnsureNoCycleAsync(Guid id, Guid? parentId, CancellationToken cancellationToken)
+    private async Task ValidateParentAsync(Guid id, Guid? parentId, CancellationToken cancellationToken)
     {
         if (parentId is not Guid value)
         {
@@ -174,6 +173,11 @@ public sealed class SysOrganizationManager(
 
         var organizations = await _dbSet.ToListAsync(cancellationToken);
         Dictionary<Guid, Guid?> parents = organizations.ToDictionary(organization => organization.Id, organization => organization.ParentId);
+        if (!parents.ContainsKey(value))
+        {
+            throw new BusinessException(Localizer.System_NotFoundResource, StatusCodes.Status404NotFound);
+        }
+
         HashSet<Guid> visited = [];
         Guid? current = value;
         while (current is Guid currentId)
@@ -189,12 +193,18 @@ public sealed class SysOrganizationManager(
 
     private Task<T> ExecuteSerializableAsync<T>(Func<Task<T>> operation, CancellationToken cancellationToken)
     {
-        return _dbContext.TransactionAsync(_ => operation(), new TransactionOptions { IsolationLevel = IsolationLevel.Serializable }, cancellationToken);
+        return _dbContext.TransactionAsync(_ => operation(), new TransactionOptions
+        {
+            IsolationLevel = IsolationLevel.Serializable
+        }, cancellationToken);
     }
 
     private Task ExecuteSerializableAsync(Func<Task> operation, CancellationToken cancellationToken)
     {
-        return _dbContext.TransactionAsync(_ => operation(), new TransactionOptions { IsolationLevel = IsolationLevel.Serializable }, cancellationToken);
+        return _dbContext.TransactionAsync(_ => operation(), new TransactionOptions
+        {
+            IsolationLevel = IsolationLevel.Serializable
+        }, cancellationToken);
     }
 
     private static List<SysOrganizationItemDto> BuildTree(IReadOnlyCollection<SysOrganization> organizations)

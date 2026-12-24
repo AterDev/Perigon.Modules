@@ -56,15 +56,18 @@ public sealed class AuditFlowManager(
             await EnsureUniqueSceneAsync(normalized.SceneCode, null, cancellationToken);
         }
 
-        var flow = new AuditFlow { FlowKey = normalized.FlowKey, SceneCode = normalized.SceneCode, Name = normalized.Name, IsEnabled = normalized.IsEnabled };
+        var flow = new AuditFlow
+        {
+            FlowKey = normalized.FlowKey,
+            SceneCode = normalized.SceneCode,
+            Name = normalized.Name,
+            IsEnabled = normalized.IsEnabled
+        };
         var steps = CreateSteps(flow.Id, normalized.Steps);
         await ExecuteInTransactionAsync(async () =>
         {
             await _dbContext.AuditFlows.InsertAsync(flow, cancellationToken: cancellationToken);
-            foreach (var step in steps)
-            {
-                await _dbContext.AuditStepDefinitions.InsertAsync(step, cancellationToken: cancellationToken);
-            }
+            await _dbContext.AuditStepDefinitions.BulkInsertAsync(steps, cancellationToken: cancellationToken);
         }, cancellationToken);
         return ToDetail(flow, steps.OrderBy(x => x.StepNo).Select(ToDto).ToList());
     }
@@ -84,19 +87,37 @@ public sealed class AuditFlowManager(
             await EnsureUniqueSceneAsync(normalized.SceneCode, id, cancellationToken);
         }
 
-        var old = await _dbContext.AuditStepDefinitions.Where(x => x.FlowId == id).ToListAsync(cancellationToken);
+        var steps = CreateSteps(id, normalized.Steps);
+        var now = DateTimeOffset.UtcNow;
         await ExecuteInTransactionAsync(async () =>
         {
-            var now = DateTimeOffset.UtcNow;
-            await _dbContext.AuditStepDefinitions.Where(x => x.FlowId == id).ExecuteUpdateAsync(s => s.Set(x => x.IsDeleted, true).Set(x => x.UpdatedTime, now), cancellationToken: cancellationToken);
-            await _dbContext.AuditFlows.Where(x => x.Id == id).ExecuteUpdateAsync(s => s.Set(x => x.FlowKey, normalized.FlowKey).Set(x => x.SceneCode, normalized.SceneCode).Set(x => x.Name, normalized.Name).Set(x => x.IsEnabled, normalized.IsEnabled).Set(x => x.UpdatedTime, now), cancellationToken: cancellationToken);
-            var fresh = CreateSteps(id, normalized.Steps);
-            foreach (var step in fresh)
+            await _dbContext.AuditStepDefinitions
+                .Where(x => x.FlowId == id)
+                .ExecuteUpdateAsync(s => s
+                    .Set(x => x.IsDeleted, true)
+                    .Set(x => x.UpdatedTime, now), cancellationToken: cancellationToken);
+            var updated = await _dbContext.AuditFlows
+                .Where(x => x.Id == id)
+                .ExecuteUpdateAsync(s => s
+                    .Set(x => x.FlowKey, normalized.FlowKey)
+                    .Set(x => x.SceneCode, normalized.SceneCode)
+                    .Set(x => x.Name, normalized.Name)
+                    .Set(x => x.IsEnabled, normalized.IsEnabled)
+                    .Set(x => x.UpdatedTime, now), cancellationToken: cancellationToken);
+            if (updated == 0)
             {
-                await _dbContext.AuditStepDefinitions.InsertAsync(step, cancellationToken: cancellationToken);
+                throw new BusinessException(Localizer.Audit_FlowNotFound, StatusCodes.Status404NotFound);
             }
+
+            await _dbContext.AuditStepDefinitions.BulkInsertAsync(steps, cancellationToken: cancellationToken);
         }, cancellationToken);
-        return await GetAsync(id, cancellationToken) ?? throw new BusinessException(Localizer.Audit_FlowNotFound, StatusCodes.Status404NotFound);
+
+        flow.FlowKey = normalized.FlowKey;
+        flow.SceneCode = normalized.SceneCode;
+        flow.Name = normalized.Name;
+        flow.IsEnabled = normalized.IsEnabled;
+        flow.UpdatedTime = now;
+        return ToDetail(flow, steps.Select(ToDto).ToList());
     }
 
     public async Task SetEnabledAsync(Guid id, AuditFlowEnabledUpdateDto dto, CancellationToken cancellationToken = default)
@@ -182,7 +203,14 @@ public sealed class AuditFlowManager(
     }
     private static List<AuditStepDefinition> CreateSteps(Guid flowId, IEnumerable<NormalizedStep> steps)
     {
-        return steps.Select(x => new AuditStepDefinition { FlowId = flowId, StepNo = x.StepNo, Name = x.Name, AuditorUserIds = [.. x.UserIds], AuditMode = x.Mode }).ToList();
+        return steps.Select(x => new AuditStepDefinition
+        {
+            FlowId = flowId,
+            StepNo = x.StepNo,
+            Name = x.Name,
+            AuditorUserIds = [.. x.UserIds],
+            AuditMode = x.Mode
+        }).ToList();
     }
 
     private static AuditFlowItemDto MapItem(AuditFlow x)

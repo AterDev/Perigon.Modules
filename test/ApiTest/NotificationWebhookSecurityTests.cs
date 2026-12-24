@@ -48,10 +48,10 @@ public sealed class NotificationWebhookSecurityTests
     public async Task Parser_ShouldIncludePayloadIdentityInGitLabFallbackKey()
     {
         using JsonDocument firstPayload = JsonDocument.Parse("""
-            { "object_kind": "push", "project": { "id": 42 }, "after": "aaaaaaaa", "ref": "refs/heads/main" }
+            { "object_kind": "push", "project": { "id": 42, "name": "demo" }, "after": "aaaaaaaa", "ref": "refs/heads/main" }
             """);
         using JsonDocument secondPayload = JsonDocument.Parse("""
-            { "object_kind": "push", "project": { "id": 42 }, "after": "bbbbbbbb", "ref": "refs/heads/main" }
+            { "object_kind": "push", "project": { "id": 42, "name": "demo" }, "after": "bbbbbbbb", "ref": "refs/heads/main" }
             """);
         SourcePayloadParser parser = new();
         Guid sourceId = Guid.CreateVersion7();
@@ -134,7 +134,10 @@ public sealed class NotificationWebhookSecurityTests
 
     private sealed class CountingHandler : HttpMessageHandler
     {
-        public int Calls { get; private set; }
+        public int Calls
+        {
+            get; private set;
+        }
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {

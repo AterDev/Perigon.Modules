@@ -48,17 +48,10 @@ public class ArticleManager(
 
     public async Task<ArticleDetailDto?> GetAsync(Guid id)
     {
-        if (!await HasPermissionAsync(id))
-        {
-            throw new BusinessException(Localizer.CMS_ArticleViewDenied, StatusCodes.Status403Forbidden);
-        }
-
-        Article? entity = await _dbSet
-            .Where(a => a.Id == id)
-            .FirstOrDefaultAsync();
+        var entity = await OwnedArticle(id).FirstOrDefaultAsync();
         if (entity is null)
         {
-            return null;
+            throw new BusinessException(Localizer.CMS_ArticleViewDenied, StatusCodes.Status403Forbidden);
         }
 
         ArticleCategory? catalog = await _dbContext.ArticleCategories
@@ -95,7 +88,12 @@ public class ArticleManager(
         await DeleteOrUpdateAsync([id], true);
     }
 
-    public override async Task<bool> HasPermissionAsync(Guid id)
+    public override Task<bool> HasPermissionAsync(Guid id)
+    {
+        return OwnedArticle(id).AnyAsync();
+    }
+
+    private IQueryable<Article> OwnedArticle(Guid id)
     {
         var query = _dbSet.Where(q => q.Id == id);
         if (!_userContext.IsAdmin)
@@ -103,20 +101,13 @@ public class ArticleManager(
             query = query.Where(q => q.UserId == _userContext.UserId);
         }
 
-        return await query.AnyAsync();
+        return query;
     }
 
     private async Task<Article> GetOwnedAsync(Guid id)
     {
-        if (!await HasPermissionAsync(id))
-        {
-            throw new BusinessException(Localizer.CMS_ArticleEditDenied, StatusCodes.Status403Forbidden);
-        }
-
-        Article? entity = await _dbSet
-            .Where(a => a.Id == id)
-            .FirstOrDefaultAsync();
-        return entity ?? throw new BusinessException(Localizer.CMS_ArticleNotFound, StatusCodes.Status404NotFound);
+        var entity = await OwnedArticle(id).FirstOrDefaultAsync();
+        return entity ?? throw new BusinessException(Localizer.CMS_ArticleEditDenied, StatusCodes.Status403Forbidden);
     }
 
     private async Task EnsureCategoryAsync(Guid id)

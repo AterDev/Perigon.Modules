@@ -81,13 +81,8 @@ public class SysConfigManager(
     /// </summary>
     public async Task<int> EditAsync(Guid id, SysConfigUpdateDto dto)
     {
-        if (!await HasPermissionAsync(id))
-        {
-            throw new BusinessException(Localizer.System_NoPermission);
-        }
-
         var current = await _dbSet.Where(config => config.Id == id).FirstOrDefaultAsync()
-            ?? throw new BusinessException(Localizer.System_NotFoundResource, StatusCodes.Status404NotFound);
+            ?? throw new BusinessException(Localizer.System_NoPermission);
         dto.ApplyTo(current);
 
         return await _dbSet

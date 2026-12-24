@@ -46,29 +46,23 @@ public class ArticleCategoryManager(
     /// <exception cref="BusinessException"></exception>
     public async Task<int> EditAsync(Guid id, ArticleCategoryUpdateDto dto)
     {
-        if (await HasPermissionAsync(id))
+        var updated = await OwnedCategory(id)
+            .ExecuteUpdateAsync(update => update
+                .Set(c => c.Name, dto.Name)
+                .Set(c => c.UpdatedTime, DateTimeOffset.UtcNow));
+        if (updated == 0)
         {
-            return await _dbSet
-                .Where(c => c.Id == id)
-                .ExecuteUpdateAsync(update => update
-                    .Set(c => c.Name, dto.Name)
-                    .Set(c => c.UpdatedTime, DateTimeOffset.UtcNow));
+            throw new BusinessException(Localizer.CMS_NoPermission);
         }
-        throw new BusinessException(Localizer.CMS_NoPermission);
+
+        return updated;
     }
 
     public async Task<ArticleCategoryDetailDto?> GetAsync(Guid id)
     {
-        if (await HasPermissionAsync(id))
+        var entity = await OwnedCategory(id).FirstOrDefaultAsync();
+        if (entity is not null)
         {
-            ArticleCategory? entity = await _dbSet
-                .Where(q => q.Id == id)
-                .FirstOrDefaultAsync();
-            if (entity is null)
-            {
-                return null;
-            }
-
             ArticleCategory? parent = entity.ParentId is Guid parentId
                 ? await _dbContext.ArticleCategories
                     .Where(q => q.Id == parentId)
@@ -89,22 +83,23 @@ public class ArticleCategoryManager(
 
     public async Task<bool> DeleteAsync(IEnumerable<Guid> ids, bool isDelete = false)
     {
-        if (!ids.Any())
+        var requestedIds = ids.ToArray();
+        if (requestedIds.Length == 0)
         {
             return false;
         }
-        if (ids.Count() == 1)
+        if (requestedIds.Length == 1)
         {
-            Guid id = ids.First();
+            Guid id = requestedIds[0];
             if (await HasPermissionAsync(id))
             {
-                return await DeleteOrUpdateAsync(ids, !isDelete) > 0;
+                return await DeleteOrUpdateAsync(requestedIds, !isDelete) > 0;
             }
             throw new BusinessException(Localizer.CMS_NoPermission, StatusCodes.Status403Forbidden);
         }
         else
         {
-            var ownedIds = await GetOwnedIdsAsync(ids);
+            var ownedIds = await GetOwnedIdsAsync(requestedIds);
             if (ownedIds.Any())
             {
                 return await DeleteOrUpdateAsync(ownedIds, !isDelete) > 0;
@@ -113,12 +108,16 @@ public class ArticleCategoryManager(
         }
     }
 
-    public override async Task<bool> HasPermissionAsync(Guid id)
+    private IQueryable<ArticleCategory> OwnedCategory(Guid id)
     {
-        var query = _dbSet.Where(q => q.Id == id);
-        query = query.Where(q => q.UserId == _userContext.UserId);
-        return await query.AnyAsync();
+        return _dbSet.Where(q => q.Id == id && q.UserId == _userContext.UserId);
     }
+
+    public override Task<bool> HasPermissionAsync(Guid id)
+    {
+        return OwnedCategory(id).AnyAsync();
+    }
+
     public async Task<List<Guid>> GetOwnedIdsAsync(IEnumerable<Guid> ids)
     {
         Guid[] requestedIds = ids.Distinct().ToArray();

@@ -32,6 +32,16 @@ public sealed class AuditTaskManager(
         var count = await query.CountAsync(ct);
         var tasks = await query.OrderByDescending(x => x.CreatedTime).Skip((filter.PageIndex.GetValueOrDefault(1) - 1) * filter.PageSize.GetValueOrDefault(20))
             .Take(filter.PageSize.GetValueOrDefault(20)).ToListAsync(ct);
+        if (tasks.Count == 0)
+        {
+            return new()
+            {
+                Count = count,
+                Data = [],
+                PageIndex = filter.PageIndex.GetValueOrDefault(1)
+            };
+        }
+
         var detailIdsForPage = tasks.Select(x => x.AuditRecordDetailId).Distinct().ToArray();
         var details = (await _dbContext.AuditRecordDetails.Where(x => detailIdsForPage.Contains(x.Id)).ToListAsync(ct))
             .ToDictionary(x => x.Id);
@@ -55,19 +65,11 @@ public sealed class AuditTaskManager(
     }
     public async Task<AuditTaskDetailDto?> GetAsync(Guid taskId, Guid userId, CancellationToken ct = default)
     {
-        var task = await _dbContext.AuditTasks.Where(x => x.Id == taskId && (x.AssigneeUserId == userId || _userContext.IsAdmin)).FirstOrDefaultAsync(ct);
-        if (task is null)
-        {
-            return null;
-        }
-
-        var detail = await _dbContext.AuditRecordDetails.Where(x => x.Id == task.AuditRecordDetailId).FirstOrDefaultAsync(ct);
-        if (detail is null)
-        {
-            return null;
-        }
-
-        var record = await _dbContext.AuditRecords.Where(x => x.Id == detail.AuditRecordId).FirstOrDefaultAsync(ct);
+        var isAdmin = _userContext.IsAdmin;
+        var record = await _dbContext.AuditRecords.FirstOrDefaultAsync(record =>
+            _dbContext.AuditRecordDetails.Any(detail => detail.AuditRecordId == record.Id
+                && _dbContext.AuditTasks.Any(task => task.AuditRecordDetailId == detail.Id
+                    && task.Id == taskId && (task.AssigneeUserId == userId || isAdmin))), ct);
         if (record is null)
         {
             return null;
@@ -76,6 +78,13 @@ public sealed class AuditTaskManager(
         var details = await _dbContext.AuditRecordDetails.Where(x => x.AuditRecordId == record.Id).OrderBy(x => x.StepNoSnapshot).ToListAsync(ct);
         Guid[] ids = details.Select(x => x.Id).ToArray();
         var tasks = await _dbContext.AuditTasks.Where(x => ids.Contains(x.AuditRecordDetailId)).ToListAsync(ct);
+        var task = tasks.FirstOrDefault(x => x.Id == taskId && (x.AssigneeUserId == userId || isAdmin));
+        if (task is null)
+        {
+            return null;
+        }
+
+        var detail = details.First(x => x.Id == task.AuditRecordDetailId);
         return AuditTaskDetailDto.FromEntity(task, record, detail, AuditRecordManager.Map(record, details, tasks));
     }
     public Task<AuditTaskDetailDto> ApproveAsync(Guid id, Guid userId, AuditDecisionDto dto, Func<DefaultDbContext, AuditNotificationMessage, CancellationToken, Task> publishNotification, CancellationToken ct = default)
@@ -167,7 +176,7 @@ public sealed class AuditTaskManager(
                 record.Status = AuditRecordStatus.Rejected;
                 record.CompletedTime = completed;
                 await _dbContext.AuditRecords.Where(x => x.Id == record.Id).ExecuteUpdateAsync(s => s.Set(x => x.Status, AuditRecordStatus.Rejected).Set(x => x.CompletedTime, completed), cancellationToken: ct);
-                await CancelRemainingAsync(record.Id, ct);
+                await AuditRecordManager.CancelRemainingAsync(_dbContext, record.Id, completed, ct);
             }
             if (rejected)
             {
@@ -199,16 +208,7 @@ public sealed class AuditTaskManager(
         }, ct);
         return result ?? throw new BusinessException(Localizer.Audit_RecordNotFound, StatusCodes.Status404NotFound);
     }
-    private async Task CancelRemainingAsync(Guid id, CancellationToken ct)
-    {
-        var details = await _dbContext.AuditRecordDetails.Where(x => x.AuditRecordId == id && (x.Status == AuditStepStatus.Waiting || x.Status == AuditStepStatus.Pending)).ToListAsync(ct);
-        foreach (var d in details)
-        {
-            var now = DateTimeOffset.UtcNow;
-            await _dbContext.AuditRecordDetails.Where(x => x.Id == d.Id).ExecuteUpdateAsync(s => s.Set(x => x.Status, AuditStepStatus.Cancelled).Set(x => x.CompletedTime, now), cancellationToken: ct);
-            await _dbContext.AuditTasks.Where(x => x.AuditRecordDetailId == d.Id && (x.Status == AuditTaskStatus.Waiting || x.Status == AuditTaskStatus.Pending)).ExecuteUpdateAsync(s => s.Set(x => x.Status, AuditTaskStatus.Cancelled), cancellationToken: ct);
-        }
-    }
+
     public override Task<bool> HasPermissionAsync(Guid id)
     {
         return _dbSet.AnyAsync(x => x.Id == id && x.AssigneeUserId == _userContext.UserId);

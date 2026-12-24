@@ -26,25 +26,21 @@ public class SysMenuManager(
 
     public async Task<bool> EditAsync(Guid id, SysMenuUpdateDto dto)
     {
-        if (await HasPermissionAsync(id))
-        {
-            var current = await _dbSet.Where(menu => menu.Id == id).FirstOrDefaultAsync()
-                ?? throw new BusinessException(Localizer.System_NotFoundResource, StatusCodes.Status404NotFound);
-            dto.ApplyTo(current);
-            await _dbSet
-                .Where(menu => menu.Id == id)
-                .ExecuteUpdateAsync(update => update
-                    .Set(menu => menu.Name, current.Name)
-                    .Set(menu => menu.Path, current.Path)
-                    .Set(menu => menu.Icon, current.Icon)
-                    .Set(menu => menu.IsValid, current.IsValid)
-                    .Set(menu => menu.AccessCode, current.AccessCode)
-                    .Set(menu => menu.MenuType, current.MenuType)
-                    .Set(menu => menu.Sort, current.Sort)
-                    .Set(menu => menu.Hidden, current.Hidden));
-            return true;
-        }
-        throw new BusinessException(Localizer.System_NoPermission, StatusCodes.Status403Forbidden);
+        var current = await _dbSet.Where(menu => menu.Id == id).FirstOrDefaultAsync()
+            ?? throw new BusinessException(Localizer.System_NoPermission, StatusCodes.Status403Forbidden);
+        dto.ApplyTo(current);
+        await _dbSet
+            .Where(menu => menu.Id == id)
+            .ExecuteUpdateAsync(update => update
+                .Set(menu => menu.Name, current.Name)
+                .Set(menu => menu.Path, current.Path)
+                .Set(menu => menu.Icon, current.Icon)
+                .Set(menu => menu.IsValid, current.IsValid)
+                .Set(menu => menu.AccessCode, current.AccessCode)
+                .Set(menu => menu.MenuType, current.MenuType)
+                .Set(menu => menu.Sort, current.Sort)
+                .Set(menu => menu.Hidden, current.Hidden));
+        return true;
     }
 
     /// <summary>
@@ -71,15 +67,23 @@ public class SysMenuManager(
             }
 
             var changed = removed.Count != 0;
+            HashSet<Guid> updatedIds = [];
+            List<SysMenu> addedMenus = [];
             foreach (SysMenu menu in flatMenus)
             {
                 if (byAccessCode.TryGetValue(menu.AccessCode, out var existing))
                 {
-                    var count = await _dbSet.Where(item => item.Id == existing.Id).ExecuteUpdateAsync(update => update
-                        .Set(item => item.Name, menu.Name)
-                        .Set(item => item.Sort, menu.Sort)
-                        .Set(item => item.Icon, menu.Icon));
-                    changed |= count > 0;
+                    var menuChanged = existing.Name != menu.Name
+                        || existing.Sort != menu.Sort
+                        || existing.Icon != menu.Icon;
+                    changed |= menuChanged;
+                    existing.Name = menu.Name;
+                    existing.Sort = menu.Sort;
+                    existing.Icon = menu.Icon;
+                    if (menuChanged)
+                    {
+                        updatedIds.Add(existing.Id);
+                    }
                     continue;
                 }
 
@@ -88,10 +92,30 @@ public class SysMenuManager(
                     menu.ParentId = parent.Id;
                 }
                 menu.Parent = null;
-                await _dbSet.InsertAsync(menu);
+                addedMenus.Add(menu);
                 byAccessCode[menu.AccessCode] = menu;
                 changed = true;
             }
+
+            foreach (var menu in currentMenus)
+            {
+                if (!updatedIds.Contains(menu.Id))
+                {
+                    continue;
+                }
+
+                await _dbSet.Where(item => item.Id == menu.Id)
+                    .ExecuteUpdateAsync(update => update
+                        .Set(item => item.Name, menu.Name)
+                        .Set(item => item.Sort, menu.Sort)
+                        .Set(item => item.Icon, menu.Icon));
+            }
+
+            if (addedMenus.Count != 0)
+            {
+                await _dbSet.BulkInsertAsync(addedMenus);
+            }
+
             return changed;
         });
     }

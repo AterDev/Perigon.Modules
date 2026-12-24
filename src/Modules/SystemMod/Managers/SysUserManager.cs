@@ -504,13 +504,20 @@ public class SysUserManager(
         var links = await _dbContext.SysUserRoles
             .Where(link => link.UserId == user.Id)
             .ToListAsync();
+        if (links.Count == 0)
+        {
+            user.SysUserRoles = links;
+            return user;
+        }
+
         var roleIds = links.Select(link => link.RoleId).Distinct().ToArray();
         var roles = await _dbContext.SysRoles
             .Where(role => roleIds.Contains(role.Id))
             .ToListAsync();
+        var rolesById = roles.ToDictionary(role => role.Id);
         foreach (var link in links)
         {
-            link.Role = roles.FirstOrDefault(role => role.Id == link.RoleId)!;
+            link.Role = rolesById.GetValueOrDefault(link.RoleId)!;
             link.User = user;
         }
         user.SysUserRoles = links;

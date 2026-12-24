@@ -251,9 +251,20 @@ public sealed class NotificationManager(
         if (!row.IsRead)
         {
             DateTimeOffset readTime = now;
-            await Set<InAppNotificationRecipient>().Where(x => x.Id == row.Id && !x.IsRead)
+            int updated = await Set<InAppNotificationRecipient>().Where(x => x.Id == row.Id && !x.IsRead)
                 .ExecuteUpdateAsync(x => x.Set(y => y.IsRead, true).Set(y => y.ReadTime, readTime));
-            row = await Set<InAppNotificationRecipient>().Where(x => x.Id == row.Id).FirstOrDefaultAsync() ?? row;
+            if (updated > 0)
+            {
+                row.IsRead = true;
+                row.ReadTime = readTime;
+            }
+            else
+            {
+                // 并发请求已标记为已读时，返回首次读取的时间。
+                row = await Set<InAppNotificationRecipient>()
+                    .Where(x => x.Id == row.Id)
+                    .FirstOrDefaultAsync() ?? row;
+            }
         }
         return InAppNotificationReadDto.FromEntity(row);
     }
@@ -298,18 +309,18 @@ public sealed class NotificationManager(
     }
     public async Task<bool> DeleteSourceAsync(Guid id)
     {
-        if (!await Set<NotificationSource>().Where(x => x.Id == id).AnyAsync())
-        {
-            throw NotFound(Localizer.Notification_SourceNotFound);
-        }
-
         if (await Set<NotificationRule>().Where(x => x.SourceId == id).AnyAsync())
         {
             throw new BusinessException(Localizer.Notification_SourceReferenced, StatusCodes.Status409Conflict);
         }
 
-        return await Set<NotificationSource>().Where(x => x.Id == id)
-            .ExecuteUpdateAsync(set => set.Set(x => x.IsDeleted, true).Set(x => x.Enabled, false)) > 0;
+        if (await Set<NotificationSource>().Where(x => x.Id == id)
+            .ExecuteUpdateAsync(set => set.Set(x => x.IsDeleted, true).Set(x => x.Enabled, false)) == 0)
+        {
+            throw NotFound(Localizer.Notification_SourceNotFound);
+        }
+
+        return true;
     }
 
     public async Task<PageList<NotificationReceiverItemDto>> ReceiversAsync(FilterBase filter)
@@ -376,18 +387,18 @@ public sealed class NotificationManager(
     }
     public async Task<bool> DeleteReceiverAsync(Guid id)
     {
-        if (!await Set<NotificationReceiver>().Where(x => x.Id == id).AnyAsync())
-        {
-            throw NotFound(Localizer.Notification_ReceiverNotFound);
-        }
-
         if (await Set<NotificationRuleReceiver>().Where(x => x.ReceiverId == id).AnyAsync())
         {
             throw new BusinessException(Localizer.Notification_ReceiverReferenced, StatusCodes.Status409Conflict);
         }
 
-        return await Set<NotificationReceiver>().Where(x => x.Id == id)
-            .ExecuteUpdateAsync(set => set.Set(x => x.IsDeleted, true).Set(x => x.Enabled, false)) > 0;
+        if (await Set<NotificationReceiver>().Where(x => x.Id == id)
+            .ExecuteUpdateAsync(set => set.Set(x => x.IsDeleted, true).Set(x => x.Enabled, false)) == 0)
+        {
+            throw NotFound(Localizer.Notification_ReceiverNotFound);
+        }
+
+        return true;
     }
 
     public async Task<PageList<NotificationRuleItemDto>> RulesAsync(FilterBase filter)
@@ -396,12 +407,15 @@ public sealed class NotificationManager(
         int count = await set.CountAsync();
         var rows = await set.OrderByDescending(x => x.CreatedTime).Skip((filter.PageIndex.GetValueOrDefault(1) - 1) * filter.PageSize.GetValueOrDefault(20)).Take(filter.PageSize.GetValueOrDefault(20)).ToListAsync();
         Guid[] ids = rows.Select(x => x.Id).ToArray();
-        var links = await Set<NotificationRuleReceiver>().Where(x => ids.Contains(x.RuleId)).ToListAsync();
+        var links = ids.Length == 0
+            ? []
+            : await Set<NotificationRuleReceiver>().Where(x => ids.Contains(x.RuleId)).ToListAsync();
+        var receiversByRule = links.ToLookup(link => link.RuleId, link => link.ReceiverId);
         return new()
         {
             Count = count,
             PageIndex = filter.PageIndex.GetValueOrDefault(1),
-            Data = rows.Select(x => ToItem(x, links.Where(l => l.RuleId == x.Id).Select(l => l.ReceiverId).ToArray())).ToList()
+            Data = rows.Select(x => ToItem(x, receiversByRule[x.Id].ToArray())).ToList()
         };
     }
     public async Task<NotificationRuleItemDto> SaveRuleAsync(Guid? id, NotificationRuleAddDto dto)

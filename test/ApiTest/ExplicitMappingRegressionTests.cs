@@ -1,5 +1,5 @@
 using System.Reflection;
-using CMSMod.Managers;
+using CMSMod.Models.ArticleDtos;
 using Entity.CMSMod;
 using Entity.SystemMod;
 using Perigon.AspNetCore.Models;
@@ -161,7 +161,7 @@ public sealed class ExplicitMappingRegressionTests
             UpdatedTime = updated,
         };
 
-        var item = InvokeMap<CMSMod.Models.ArticleDtos.ArticleItemDto>(typeof(ArticleManager), "MapItem", entity);
+        var item = ArticleItemDto.FromEntity(entity);
 
         await Assert.That(item.Id).IsEqualTo(id);
         await Assert.That(item.Title).IsEqualTo("Mapped title");

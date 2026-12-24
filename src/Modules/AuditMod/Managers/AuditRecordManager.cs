@@ -46,8 +46,16 @@ public sealed class AuditRecordManager(AppDbFactory dbContextFactory, IUserConte
 
         await ExecuteInTransactionAsync(async () =>
         {
-            var locked = await _dbContext.AuditRecords.Where(x => x.Id == id && x.ApplicantUserId == userId && x.Status == AuditRecordStatus.InProgress).ExecuteUpdateAsync(s => s.Set(x => x.UpdatedTime, DateTimeOffset.UtcNow), cancellationToken: ct);
-            if (locked == 0)
+            var now = DateTimeOffset.UtcNow;
+            var updated = await _dbContext.AuditRecords
+                .Where(x => x.Id == id && x.ApplicantUserId == userId && x.Status == AuditRecordStatus.InProgress)
+                .ExecuteUpdateAsync(s => s
+                    .Set(x => x.Status, AuditRecordStatus.Withdrawn)
+                    .Set(x => x.UpdatedTime, now)
+                    .Set(x => x.WithdrawnTime, now)
+                    .Set(x => x.WithdrawReason, dto.Reason)
+                    .Set(x => x.CurrentStepNo, (int?)null), cancellationToken: ct);
+            if (updated == 0)
             {
                 var existing = await _dbContext.AuditRecords.Where(x => x.Id == id).FirstOrDefaultAsync(ct);
                 if (existing is null)
@@ -62,28 +70,36 @@ public sealed class AuditRecordManager(AppDbFactory dbContextFactory, IUserConte
 
                 throw new BusinessException(Localizer.Audit_RecordClosed, StatusCodes.Status409Conflict);
             }
-            var record = await _dbSet.Where(x => x.Id == id).FirstOrDefaultAsync(ct) ?? throw new BusinessException(Localizer.Audit_RecordNotFound, StatusCodes.Status404NotFound);
-            if (record.ApplicantUserId != userId)
-            {
-                throw new BusinessException(Localizer.Audit_Forbidden, StatusCodes.Status403Forbidden);
-            }
 
-            if (record.Status != AuditRecordStatus.InProgress)
-            {
-                throw new BusinessException(Localizer.Audit_RecordClosed, StatusCodes.Status409Conflict);
-            }
-
-            var now = DateTimeOffset.UtcNow;
-            await _dbContext.AuditRecords.Where(x => x.Id == id).ExecuteUpdateAsync(s => s.Set(x => x.Status, AuditRecordStatus.Withdrawn).Set(x => x.WithdrawnTime, now).Set(x => x.WithdrawReason, dto.Reason).Set(x => x.CurrentStepNo, (int?)null), cancellationToken: ct);
-            var details = await _dbContext.AuditRecordDetails.Where(x => x.AuditRecordId == id && (x.Status == AuditStepStatus.Waiting || x.Status == AuditStepStatus.Pending)).ToListAsync(ct);
-            foreach (var detail in details)
-            {
-                await _dbContext.AuditRecordDetails.Where(x => x.Id == detail.Id).ExecuteUpdateAsync(s => s.Set(x => x.Status, AuditStepStatus.Cancelled).Set(x => x.CompletedTime, now), cancellationToken: ct);
-                await _dbContext.AuditTasks.Where(x => x.AuditRecordDetailId == detail.Id && (x.Status == AuditTaskStatus.Waiting || x.Status == AuditTaskStatus.Pending)).ExecuteUpdateAsync(s => s.Set(x => x.Status, AuditTaskStatus.Cancelled), cancellationToken: ct);
-            }
+            await CancelRemainingAsync(_dbContext, id, now, ct);
         }, ct);
         return await GetAsync(id, ct) ?? throw new BusinessException(Localizer.Audit_RecordNotFound, StatusCodes.Status404NotFound);
     }
+
+    internal static async Task CancelRemainingAsync(
+        DefaultDbContext dbContext,
+        Guid recordId,
+        DateTimeOffset completedTime,
+        CancellationToken ct)
+    {
+        var pending = dbContext.AuditRecordDetails.Where(x =>
+            x.AuditRecordId == recordId && (x.Status == AuditStepStatus.Waiting || x.Status == AuditStepStatus.Pending));
+        var details = await pending.ToListAsync(ct);
+        var detailIds = details.Select(x => x.Id).ToArray();
+        if (detailIds.Length == 0)
+        {
+            return;
+        }
+
+        await pending.ExecuteUpdateAsync(s => s
+            .Set(x => x.Status, AuditStepStatus.Cancelled)
+            .Set(x => x.CompletedTime, completedTime), cancellationToken: ct);
+        await dbContext.AuditTasks
+            .Where(x => detailIds.Contains(x.AuditRecordDetailId)
+                && (x.Status == AuditTaskStatus.Waiting || x.Status == AuditTaskStatus.Pending))
+            .ExecuteUpdateAsync(s => s.Set(x => x.Status, AuditTaskStatus.Cancelled), cancellationToken: ct);
+    }
+
     private IQueryable<AuditRecord> Build(AuditRecordFilterDto filter)
     {
         IQueryable<AuditRecord> query = _dbSet;
@@ -119,6 +135,7 @@ public sealed class AuditRecordManager(AppDbFactory dbContextFactory, IUserConte
     }
     internal static AuditRecordDetailDto Map(AuditRecord r, IReadOnlyList<AuditRecordDetail> ds, IReadOnlyList<AuditTask> ts)
     {
+        var tasksByDetail = ts.ToLookup(task => task.AuditRecordDetailId);
         var steps = ds.Select(d => new AuditRecordStepDto
         {
             Id = d.Id,
@@ -128,7 +145,7 @@ public sealed class AuditRecordManager(AppDbFactory dbContextFactory, IUserConte
             Status = d.Status,
             StartedTime = d.StartedTime,
             CompletedTime = d.CompletedTime,
-            Tasks = ts.Where(t => t.AuditRecordDetailId == d.Id).Select(t => new AuditRecordTaskDto
+            Tasks = tasksByDetail[d.Id].Select(t => new AuditRecordTaskDto
             {
                 Id = t.Id,
                 AuditRecordDetailId = t.AuditRecordDetailId,

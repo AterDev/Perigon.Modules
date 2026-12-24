@@ -42,13 +42,7 @@ public class SysDataScopeGroupManager(
         var groupLinks = await _dbContext.SysUserDataScopeGroups
             .Where(link => link.DataScopeGroupId == id)
             .ToListAsync();
-        var availableUserIds = (await _dbContext.SysUsers
-            .ToListAsync()).Select(user => user.Id).ToHashSet();
-        List<Guid> userIds = groupLinks
-            .Where(link => availableUserIds.Contains(link.UserId))
-            .Select(link => link.UserId)
-            .ToList();
-
+        var userIds = await GetAvailableUserIdsAsync(groupLinks.Select(link => link.UserId));
         return MapDetail(group, userIds);
     }
 
@@ -86,9 +80,7 @@ public class SysDataScopeGroupManager(
         var links = await _dbContext.SysUserDataScopeGroups
             .Where(link => link.DataScopeGroupId == groupId)
             .ToListAsync();
-        var availableUserIds = (await _dbContext.SysUsers
-            .ToListAsync()).Select(user => user.Id).ToHashSet();
-        return links.Where(link => availableUserIds.Contains(link.UserId)).Select(link => link.UserId).ToList();
+        return await GetAvailableUserIdsAsync(links.Select(link => link.UserId));
     }
 
     /// <summary>
@@ -127,19 +119,23 @@ public class SysDataScopeGroupManager(
 
     public async Task<List<SysUserDataScopeGroupItemDto>> GetUserDataScopeGroupsAsync(Guid userId)
     {
-        var userGroupLinks = await _dbContext.SysUserDataScopeGroups
-            .Where(link => link.UserId == userId)
+        var groups = await _dbContext.SysDataScopeGroups
+            .Where(group => group.IsEnabled && _dbContext.SysUserDataScopeGroups.Any(link =>
+                link.UserId == userId && link.DataScopeGroupId == group.Id))
             .ToListAsync();
-        var groupIds = userGroupLinks.Select(link => link.DataScopeGroupId).Distinct().ToArray();
-        List<SysDataScopeGroup> groups = await _dbContext.SysDataScopeGroups
-            .Where(group => group.IsEnabled && groupIds.Contains(group.Id))
-            .ToListAsync();
+        if (groups.Count == 0)
+        {
+            return [];
+        }
+
+        var groupIds = groups.Select(group => group.Id).ToArray();
         var scopes = await _dbContext.SysDataScopes
             .Where(scope => groupIds.Contains(scope.GroupId))
             .ToListAsync();
+        var scopesByGroup = scopes.ToLookup(scope => scope.GroupId);
         foreach (var group in groups)
         {
-            group.DataScopes = scopes.Where(scope => scope.GroupId == group.Id).ToList();
+            group.DataScopes = scopesByGroup[group.Id].ToList();
         }
 
         return groups.Select(SysUserDataScopeGroupItemDto.FromEntity).ToList();
@@ -182,6 +178,22 @@ public class SysDataScopeGroupManager(
     private static SysDataScopeGroupDetailDto MapDetail(SysDataScopeGroup group, List<Guid> userIds)
     {
         return SysDataScopeGroupDetailDto.FromEntity(group, userIds);
+    }
+
+    private async Task<List<Guid>> GetAvailableUserIdsAsync(IEnumerable<Guid> userIds)
+    {
+        Guid[] requestedIds = userIds.ToArray();
+        if (requestedIds.Length == 0)
+        {
+            return [];
+        }
+
+        var availableIds = (await _dbContext.SysUsers
+            .Where(user => requestedIds.Contains(user.Id))
+            .ToListAsync())
+            .Select(user => user.Id)
+            .ToHashSet();
+        return requestedIds.Where(availableIds.Contains).ToList();
     }
 
 }
