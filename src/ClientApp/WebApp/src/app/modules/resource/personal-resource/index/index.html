@@ -22,7 +22,7 @@
     <table>
       <thead>
         <tr>
-          <th>{{ i18nKeys.resource.definition | translate }}</th>
+          <th>{{ i18nKeys.resource.name | translate }}</th>
           <th>{{ i18nKeys.resource.userVisibility | translate }}</th>
           <th>{{ i18nKeys.resource.auditStatus | translate }}</th>
           <th>{{ i18nKeys.resource.reviewComment | translate }}</th>
@@ -33,7 +33,7 @@
       <tbody>
         @for (resource of resources(); track resource.id) {
         <tr>
-          <td>{{ resource.definitionName }}</td>
+          <td>{{ resource.name }}</td>
           <td>{{ statusLabel(resource.status) | translate }}</td>
           <td>{{ auditLabel(resource.auditStatus) | translate }}</td>
           <td>{{ resource.reviewComment || '-' }}</td>

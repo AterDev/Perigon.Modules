@@ -338,6 +338,7 @@ export const I18N_KEYS = {
     }
   },
   "resource": {
+    "name": "resource.name",
     "environment": "resource.environment",
     "category": "resource.category",
     "group": "resource.group",

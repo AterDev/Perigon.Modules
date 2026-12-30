@@ -76,8 +76,7 @@
     <table>
       <thead>
         <tr>
-          <th>{{ i18nKeys.resource.environment | translate }}</th>
-          <th>{{ i18nKeys.resource.category | translate }}</th>
+          <th>{{ i18nKeys.resource.name | translate }}</th>
           <th>{{ i18nKeys.resource.group | translate }}</th>
           <th>{{ i18nKeys.resource.definition | translate }}</th>
           <th>{{ i18nKeys.resource.tag | translate }}</th>
@@ -88,30 +87,28 @@
         @for (resource of resources(); track resource.id) {
         <tr>
           <td>
-            <span class="d-inline-flex align-items-center gap-1">
+            <span class="resource-name">
+              <strong>{{ resource.name }}</strong>
               <mat-icon
+                tabindex="0"
+                [matTooltip]="resource.environmentName"
+                [attr.aria-label]="resource.environmentName"
                 [style.color]="environmentsById().get(resource.environmentId)?.color"
-                [class.resource-icon-fill]="iconStyle(environmentsById().get(resource.environmentId)?.icon) === 'fill'"
-                [class.resource-icon-outline]="iconStyle(environmentsById().get(resource.environmentId)?.icon) === 'outline'"
+                [class.resource-icon-fill]="iconStyle(resource.environmentIcon) === 'fill'"
+                [class.resource-icon-outline]="iconStyle(resource.environmentIcon) === 'outline'"
               >
-                {{
-                iconName(environmentsById().get(resource.environmentId)?.icon,
-                'cloud') }}
+                {{ iconName(resource.environmentIcon, 'cloud') }}
               </mat-icon>
-              {{ resource.environmentName }}
-            </span>
-          </td>
-          <td>
-            <span class="d-inline-flex align-items-center gap-1">
               <mat-icon
+                tabindex="0"
+                [matTooltip]="resource.categoryName"
+                [attr.aria-label]="resource.categoryName"
                 [style.color]="categoriesById().get(resource.categoryId)?.color"
-                [class.resource-icon-fill]="iconStyle(categoriesById().get(resource.categoryId)?.icon) === 'fill'"
-                [class.resource-icon-outline]="iconStyle(categoriesById().get(resource.categoryId)?.icon) === 'outline'"
+                [class.resource-icon-fill]="iconStyle(resource.categoryIcon) === 'fill'"
+                [class.resource-icon-outline]="iconStyle(resource.categoryIcon) === 'outline'"
               >
-                {{ iconName(categoriesById().get(resource.categoryId)?.icon,
-                'category') }}
+                {{ iconName(resource.categoryIcon, 'category') }}
               </mat-icon>
-              {{ resource.categoryName }}
             </span>
           </td>
           <td>

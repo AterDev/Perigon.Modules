@@ -2,6 +2,8 @@
  * 公开申请审核通过时补充的常规资源信息。
  */
 export interface UserResourceReviewDto {
+  /** 资源名称。 */
+  name: string;
   /** 资源所属环境 ID。 */
   environmentId: string;
   /** 资源所属分类 ID。 */

@@ -335,6 +335,7 @@
     }
   },
   "resource": {
+    "name": "Name",
     "environment": "Environment",
     "category": "Category",
     "group": "Group",

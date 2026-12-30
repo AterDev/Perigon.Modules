@@ -2,7 +2,7 @@
 
 当前的`ResDefinitionProperty`用来定义一个属性，但目前它是资源定义是一对多的关系。
 
-实际很多属性是可以复用的，比如名称，描述，IP等，为避免重复定义，现在修改 `ResDefinitionProperty`与`ResDefinition`的关系为多对多，新增一个中间表`ResDefinitionPropertyMap`，用来关联资源定义和属性。
+实际很多属性是可以复用的，比如描述，IP等，为避免重复定义，现在修改 `ResDefinitionProperty`与`ResDefinition`的关系为多对多，新增一个中间表`ResDefinitionPropertyMap`，用来关联资源定义和属性。
 
 ## 实施说明
 
@@ -44,18 +44,18 @@
 
 默认包含以下属性：
 
-名称/Url/描述/IP/Port/用户名/密码/密钥
+Url/描述/IP/Port/用户名/密码/密钥
 APIKey/Token/AppId/AppSecret/IconUrl
 
-除了名称，其他都是可空的
+默认动态属性均可空。常规资源和个人资源分别使用独立的必填 Name 字段，最长 200 个字符。
 
 #### 资源定义
 
 提供以下初始资源，包含其关联的属性
 
-- 网站：名称/Url/IconUrl/描述/用户名/密码
-- 服务器：名称/Ip/Port/用户名/密码
-- 数据库：名称/Ip/Url/Port/用户名/密码
+- 网站：Url/IconUrl/描述/用户名/密码
+- 服务器：IP/Port/用户名/密码
+- 数据库：IP/Url/Port/用户名/密码
 
 ### 其他
 

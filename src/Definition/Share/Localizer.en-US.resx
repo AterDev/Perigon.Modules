@@ -261,6 +261,7 @@
   <data name="Resource_EnvironmentOrCategoryNotFound" xml:space="preserve"><value>Environment or category not found.</value></data>
   <data name="Resource_GroupCategoryMismatch" xml:space="preserve"><value>The group does not belong to the selected category.</value></data>
   <data name="Resource_PropertyDuplicateOrUnknown" xml:space="preserve"><value>Resource properties contain duplicate or unknown fields.</value></data>
+  <data name="Resource_NameInvalid" xml:space="preserve"><value>Resource name is required and cannot exceed 200 characters.</value></data>
   <data name="Resource_PropertyRequired" xml:space="preserve"><value>Property {0} is required.</value></data>
   <data name="Resource_PropertyTooLong" xml:space="preserve"><value>Property {0} exceeds the maximum length.</value></data>
   <data name="Resource_PropertyValueInvalid" xml:space="preserve"><value>Property {0} has an invalid value format.</value></data>

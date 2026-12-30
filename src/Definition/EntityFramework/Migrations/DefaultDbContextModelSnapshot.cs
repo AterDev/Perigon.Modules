@@ -455,6 +455,7 @@ public sealed class DefaultDbContextModelSnapshot : MigrationModelSnapshot
             new MigrationColumn("GroupId", "uuid", true, false, false, null, null, null),
             new MigrationColumn("Id", "uuid", false, false, false, null, null, null),
             new MigrationColumn("IsDeleted", "boolean", false, false, false, null, null, null),
+            new MigrationColumn("Name", "character varying(200)", false, false, false, null, null, null),
             new MigrationColumn("TagNames", "text[]", false, false, false, null, null, null),
             new MigrationColumn("UpdatedTime", "timestamp with time zone", false, false, false, null, null, null),
         }, new MigrationPrimaryKey("pk_Resources", new string[] { "Id" }), new MigrationForeignKey[]
@@ -465,6 +466,7 @@ public sealed class DefaultDbContextModelSnapshot : MigrationModelSnapshot
             new MigrationForeignKey("fk_resources_group_id", new string[] { "GroupId" }, null, "ResGroups", new string[] { "Id" }, ReferentialAction.NoAction),
         }, new MigrationIndex[]
         {
+            new MigrationIndex("ix_Resources_Name", new string[] { "Name" }, false, global::System.Array.Empty<string>(), null, null),
         }),
         new MigrationTable(null, "SysConfigs", null, new MigrationColumn[]
         {
@@ -711,6 +713,7 @@ public sealed class DefaultDbContextModelSnapshot : MigrationModelSnapshot
             new MigrationColumn("DefinitionId", "uuid", false, false, false, null, null, null),
             new MigrationColumn("Id", "uuid", false, false, false, null, null, null),
             new MigrationColumn("IsDeleted", "boolean", false, false, false, null, null, null),
+            new MigrationColumn("Name", "character varying(200)", false, false, false, null, null, null),
             new MigrationColumn("ReviewComment", "character varying(500)", true, false, false, null, null, null),
             new MigrationColumn("Status", "smallint", false, false, false, null, null, null),
             new MigrationColumn("UpdatedTime", "timestamp with time zone", false, false, false, null, null, null),

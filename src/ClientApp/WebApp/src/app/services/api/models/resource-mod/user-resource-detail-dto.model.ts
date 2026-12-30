@@ -8,6 +8,8 @@ import { UserResourceAuditStatus } from '../entity/user-resource-audit-status.mo
 export interface UserResourceDetailDto {
   /** 用户资源属性值列表。 */
   values: ResourceValueDetailDto[];
+  /** 资源名称。 */
+  name: string;
   /** 用户资源唯一标识。 */
   id: string;
   /** 资源所有者用户 ID。 */

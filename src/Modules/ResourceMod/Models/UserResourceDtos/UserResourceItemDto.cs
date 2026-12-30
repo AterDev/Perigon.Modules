@@ -5,6 +5,9 @@ namespace ResourceMod.Models.UserResourceDtos;
 /// </summary>
 public class UserResourceItemDto
 {
+    /// <summary>资源名称。</summary>
+    public required string Name { get; set; }
+
     /// <summary>
     /// 用户资源唯一标识。
     /// </summary>
@@ -56,6 +59,7 @@ public class UserResourceItemDto
         return new UserResourceItemDto
         {
             Id = resource.Id,
+            Name = resource.Name,
             UserId = resource.UserId,
             DefinitionId = resource.DefinitionId,
             DefinitionName = definitionName,

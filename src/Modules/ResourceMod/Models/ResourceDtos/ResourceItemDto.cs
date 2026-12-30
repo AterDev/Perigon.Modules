@@ -6,6 +6,9 @@ namespace ResourceMod.Models.ResourceDtos;
 /// <inheritdoc cref="Resource"/>
 public class ResourceItemDto
 {
+    /// <summary>资源名称。</summary>
+    public required string Name { get; set; }
+
     /// <summary>
     /// 资源唯一标识。
     /// </summary>
@@ -21,6 +24,9 @@ public class ResourceItemDto
     /// </summary>
     public required string EnvironmentName { get; set; }
 
+    /// <summary>环境图标。</summary>
+    public string? EnvironmentIcon { get; set; }
+
     /// <summary>
     /// 资源所属分类 ID。
     /// </summary>
@@ -30,6 +36,9 @@ public class ResourceItemDto
     /// 资源所属分类名称。
     /// </summary>
     public required string CategoryName { get; set; }
+
+    /// <summary>分类图标。</summary>
+    public string? CategoryIcon { get; set; }
 
     /// <summary>
     /// 资源所属分组 ID，可为空。
@@ -64,18 +73,21 @@ public class ResourceItemDto
     /// <summary>从资源实体及其关联名称创建列表项。</summary>
     public static ResourceItemDto FromEntity(
         Resource entity,
-        string environmentName,
-        string categoryName,
+        ResEnvironment environment,
+        ResCategory category,
         string? groupName,
         string definitionName)
     {
         return new ResourceItemDto
         {
             Id = entity.Id,
+            Name = entity.Name,
             EnvironmentId = entity.EnvironmentId,
-            EnvironmentName = environmentName,
+            EnvironmentName = environment.Name,
+            EnvironmentIcon = environment.Icon,
             CategoryId = entity.CategoryId,
-            CategoryName = categoryName,
+            CategoryName = category.Name,
+            CategoryIcon = category.Icon,
             GroupId = entity.GroupId,
             GroupName = groupName,
             DefinitionId = entity.DefinitionId,

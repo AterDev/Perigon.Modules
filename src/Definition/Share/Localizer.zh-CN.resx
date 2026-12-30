@@ -261,6 +261,7 @@
   <data name="Resource_EnvironmentOrCategoryNotFound" xml:space="preserve"><value>环境或分类不存在</value></data>
   <data name="Resource_GroupCategoryMismatch" xml:space="preserve"><value>资源分组不属于所选分类</value></data>
   <data name="Resource_PropertyDuplicateOrUnknown" xml:space="preserve"><value>资源属性包含重复或未知字段</value></data>
+  <data name="Resource_NameInvalid" xml:space="preserve"><value>资源名称不能为空且不能超过 200 个字符</value></data>
   <data name="Resource_PropertyRequired" xml:space="preserve"><value>属性 {0} 为必填项</value></data>
   <data name="Resource_PropertyTooLong" xml:space="preserve"><value>属性 {0} 超过最大长度</value></data>
   <data name="Resource_PropertyValueInvalid" xml:space="preserve"><value>属性 {0} 的值格式无效</value></data>

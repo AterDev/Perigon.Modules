@@ -6,6 +6,13 @@ namespace ResourceMod.Models.ResourceDtos;
 /// <inheritdoc cref="Resource"/>
 public class ResourceAddDto
 {
+    /// <summary>资源名称。</summary>
+    [Required, StringLength(200)]
+    public required string Name
+    {
+        get; set;
+    }
+
     /// <summary>
     /// 资源所属环境 ID。
     /// </summary>
@@ -53,6 +60,7 @@ public class ResourceAddDto
     {
         return new Resource
         {
+            Name = Name,
             EnvironmentId = EnvironmentId,
             CategoryId = CategoryId,
             GroupId = GroupId,

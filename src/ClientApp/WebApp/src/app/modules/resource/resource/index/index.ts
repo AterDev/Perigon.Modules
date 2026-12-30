@@ -139,12 +139,13 @@ export class ResourceIndexComponent {
   }
 
   detail(resource: ResourceItemDto): void {
-    this.dialog.open(ResourceDetailComponent, {
+    const ref = this.dialog.open(ResourceDetailComponent, {
       width: '760px',
       maxWidth: '96vw',
       maxHeight: '96vh',
       data: { id: resource.id },
     });
+    ref.componentInstance.saved.subscribe(() => this.load());
   }
 
   edit(resource: ResourceItemDto): void {
@@ -167,7 +168,7 @@ export class ResourceIndexComponent {
         data: {
           title: this.translate.instant('common.confirmDelete'),
           content: this.translate.instant('resource.deleteResourceConfirm', {
-            name: resource.definitionName,
+            name: resource.name,
           }),
         },
       })

@@ -1,8 +1,13 @@
 namespace Entity.ResourceMod;
 
 /// <summary>按环境、分类和定义组织的资源实例。</summary>
+[Index(nameof(Name))]
 public class Resource : EntityBase
 {
+    /// <summary>资源名称。</summary>
+    [Required, StringLength(200)]
+    public string Name { get; set; } = string.Empty;
+
     /// <summary>环境 ID。</summary>
     public Guid EnvironmentId { get; set; }
     /// <summary>分类 ID。</summary>

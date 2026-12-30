@@ -3,6 +3,10 @@
   @if (resource(); as item) {
   <div class="resource-detail-grid">
     <div>
+      <span>{{ i18nKeys.resource.name | translate }}</span>
+      <strong>{{ item.name }}</strong>
+    </div>
+    <div>
       <span>{{ i18nKeys.resource.definition | translate }}</span>
       <strong>{{ item.definitionName }}</strong>
     </div>

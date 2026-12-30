@@ -16,6 +16,7 @@ public class UserResourceDetailDto : UserResourceItemDto
         return new UserResourceDetailDto
         {
             Id = resource.Id,
+            Name = resource.Name,
             UserId = resource.UserId,
             DefinitionId = resource.DefinitionId,
             DefinitionName = definitionName,

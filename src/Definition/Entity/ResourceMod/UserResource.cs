@@ -6,6 +6,12 @@ namespace Entity.ResourceMod;
 public class UserResource : EntityBase
 {
     /// <summary>
+    /// 资源名称。
+    /// </summary>
+    [Required, StringLength(200)]
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>
     /// 资源所有者用户 ID。
     /// </summary>
     public Guid UserId { get; set; }

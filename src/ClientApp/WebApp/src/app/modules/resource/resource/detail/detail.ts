@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   inject,
+  output,
   signal,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -28,6 +29,7 @@ export class ResourceDetailComponent {
     optional: true,
   });
   readonly id = this.data?.id ?? this.route?.snapshot.paramMap.get('id') ?? '';
+  readonly saved = output<void>();
   readonly resource = signal<ResourceDetailDto | null>(null);
   constructor() {
     this.load();
@@ -49,7 +51,10 @@ export class ResourceDetailComponent {
       })
       .afterClosed()
       .subscribe((result) => {
-        if (result?.saved) this.load();
+        if (result?.saved) {
+          this.load();
+          this.saved.emit();
+        }
       });
   }
 }

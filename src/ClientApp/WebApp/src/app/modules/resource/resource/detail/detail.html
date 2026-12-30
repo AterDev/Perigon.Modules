@@ -1,29 +1,6 @@
-<h2 mat-dialog-title>{{ i18nKeys.resource.detailTitle | translate }}</h2>
+<h2 mat-dialog-title>{{ resource()?.name || (i18nKeys.resource.detailTitle | translate) }}</h2>
 <mat-dialog-content>
   @if (resource(); as item) {
-  <div class="resource-detail-grid">
-    <div>
-      <span>{{ i18nKeys.resource.environment | translate }}</span
-      ><strong>{{ item.environmentName }}</strong>
-    </div>
-    <div>
-      <span>{{ i18nKeys.resource.category | translate }}</span
-      ><strong>{{ item.categoryName }}</strong>
-    </div>
-    <div>
-      <span>{{ i18nKeys.resource.group | translate }}</span
-      ><strong>{{ item.groupName || '-' }}</strong>
-    </div>
-    <div>
-      <span>{{ i18nKeys.resource.definition | translate }}</span
-      ><strong>{{ item.definitionName }}</strong>
-    </div>
-    <div class="full-width">
-      <span>{{ i18nKeys.resource.tag | translate }}</span>
-      <strong>{{ item.tagNames.join(', ') || '-' }}</strong>
-    </div>
-  </div>
-
   <section class="values-section">
     <h3>
       {{ i18nKeys.resource.properties | translate: { name: item.definitionName }

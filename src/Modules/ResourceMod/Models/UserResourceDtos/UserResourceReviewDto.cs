@@ -5,6 +5,13 @@ namespace ResourceMod.Models.UserResourceDtos;
 /// </summary>
 public class UserResourceReviewDto
 {
+    /// <summary>资源名称。</summary>
+    [Required, StringLength(200)]
+    public required string Name
+    {
+        get; set;
+    }
+
     /// <summary>
     /// 资源所属环境 ID。
     /// </summary>

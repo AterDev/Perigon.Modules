@@ -5,6 +5,8 @@ import { UserResourceAuditStatus } from '../entity/user-resource-audit-status.mo
  * 用户资源列表项结构。
  */
 export interface UserResourceItemDto {
+  /** 资源名称。 */
+  name: string;
   /** 用户资源唯一标识。 */
   id: string;
   /** 资源所有者用户 ID。 */

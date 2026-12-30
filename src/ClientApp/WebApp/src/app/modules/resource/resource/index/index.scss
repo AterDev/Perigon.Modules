@@ -19,3 +19,14 @@ td {
   text-align: left;
   border-bottom: 1px solid #ddd;
 }
+
+.resource-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+
+  mat-icon {
+    flex-shrink: 0;
+  }
+}

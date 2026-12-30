@@ -335,6 +335,7 @@
     }
   },
   "resource": {
+    "name": "名称",
     "environment": "环境",
     "category": "分类",
     "group": "分组",

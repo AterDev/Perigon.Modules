@@ -6,6 +6,13 @@ namespace ResourceMod.Models.ResourceDtos;
 /// <inheritdoc cref="Resource"/>
 public class ResourceUpdateDto
 {
+    /// <summary>资源名称。</summary>
+    [Required, StringLength(200)]
+    public required string Name
+    {
+        get; set;
+    }
+
     /// <summary>
     /// 资源所属环境 ID。
     /// </summary>
@@ -50,6 +57,7 @@ public class ResourceUpdateDto
 
     public void ApplyTo(Resource entity)
     {
+        entity.Name = Name;
         entity.EnvironmentId = EnvironmentId;
         entity.CategoryId = CategoryId;
         entity.GroupId = GroupId;

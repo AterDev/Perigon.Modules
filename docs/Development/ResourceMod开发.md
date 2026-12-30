@@ -1,5 +1,15 @@
 # ResourceMod 开发实施说明
 
+## 2026-12-30 资源名称调整
+
+当前宿主使用 ApiService 和单库。下文关于 AdminService 和租户的描述为历史设计。
+
+常规资源和个人资源都独立保存必填名称。审核时默认沿用个人资源名称。管理列表在名称后显示环境和分类图标，悬停可查看名称。详情正文仅展示属性，接口保留编辑所需的关联信息。
+
+AddResourceName 迁移按最近更新的有效“名称”“资源名称”或 Name 属性回填，最多取 200 个字符。缺失时使用“资源 + ID”。旧默认定义的名称映射和对应属性值采用软删除。自定义定义仍可保留同名属性。回退迁移会丢失独立名称，需提前备份。
+
+已通过 .NET 构建、Angular 生产构建、ResourceMod 与 OpenAPI 共 14 项集成测试，并在隔离 PostgreSQL 库验证旧数据回填。未执行 Native AOT 发布。
+
 ## 1. 目标与边界
 
 `ResourceMod` 是面向租户的通用资源管理模块。资源由环境、分类、可选分组、标签和资源定义组成；资源定义驱动动态属性录入。模块在 `AdminService` 提供管理 API，并在 `src/ClientApp/WebApp` 提供验证用的后台界面。
@@ -21,7 +31,7 @@
 | `ResDefinition` | `Name` 必填，最大 60；`Icon` 可空，最大 60。 | 通过 `ResDefinitionPropertyMap` 多对多关联 `ResDefinitionProperty`，一对多 `Resource`。存在资源时拒绝删除。 |
 | `ResDefinitionProperty` | `Name` 必填，最大 60；`ValueType` 必填枚举；`IsRequired` 必填；`MaxLength` 必填，默认 200，范围 1–1000。 | 租户内可复用；通过 `ResDefinitionPropertyMap` 关联多个资源定义，一对多 `ResValue`。被定义映射或资源值引用时拒绝删除。 |
 | `ResDefinitionPropertyMap` | `DefinitionId`、`PropertyId`、`Sort` 必填。 | 多对一资源定义和资源属性；同一资源定义内属性唯一，`Sort` 属于关联。 |
-| `Resource` | `EnvironmentId`、`CategoryId`、`DefinitionId` 必填；`GroupId` 可空；`TagNames` 必填，默认空数组。 | 资源本身不保存名称、图标 URL 或描述；展示名称和说明由 `ResDefinition` 及其属性定义提供。分别多对一环境、分类、定义和可选分组；一对多 `ResValue`。建立常用筛选索引：`EnvironmentId`、`CategoryId`、`GroupId`、`DefinitionId`。 |
+| `Resource` | `EnvironmentId`、`CategoryId`、`DefinitionId` 必填；`GroupId` 可空；`TagNames` 必填，默认空数组。 | `Name` 必填且最长 200 个字符，建立非唯一索引。分别多对一环境、分类、定义和可选分组；一对多 `ResValue`。建立常用筛选索引：`EnvironmentId`、`CategoryId`、`GroupId`、`DefinitionId`。 |
 | `ResValue` | `ResourceId`、`DefinitionPropertyId` 必填；`Value` 必填，最大 1000；`PropertyNameSnapshot` 必填，最大 60；`ValueTypeSnapshot` 必填枚举。 | 多对一资源和定义属性；同一资源的 `DefinitionPropertyId` 唯一。快照保证定义属性日后重命名或类型变更时，历史详情仍可正确显示。 |
 | `UserResource` | `UserId`、`DefinitionId`、`Status`、`AuditStatus` 必填；`ApprovedResourceId` 可空；`ReviewComment` 最大 500。仅保存用户资源自身信息，不保存环境、分类、分组或标签。 | 通过 `UserId` 标识创建者，不建立用户实体导航；多对一资源定义。`Status=Private` 仅创建者可见；`Status=ApplyPublic` 且待审核时进入管理员审核队列。 |
 | `UserResValue` | `UserResourceId`、`DefinitionPropertyId`、`Value` 必填；值最大 1000；保存属性名称和类型快照。 | 多对一用户资源和定义属性；同一用户资源的 `DefinitionPropertyId` 唯一。公开申请通过时，将快照值复用为常规 `ResValue`。 |
@@ -49,7 +59,7 @@
 - `GET system-roles` 或等价的模块选择接口，返回当前租户可授权的 `SystemRole` 项；不得让前端通过用户列表推导角色。
 - `GET permissions?environmentId=&categoryId=` 返回该组合的角色授权列表；保存授权使用以环境、分类和完整 `RoleIds` 为输入的替换式请求，事务内删除旧授权并写入去重后的新授权。
 
-资源列表 `FilterDto` 支持名称关键字、`EnvironmentId`、`CategoryId`、`GroupId`、`DefinitionId`、标签名称和标准分页/排序。列表必须用投影和分页，不返回全部动态值；详情接口才返回完整 `ResValue` 集合。
+资源列表 `FilterDto` 支持资源名称关键字、`EnvironmentId`、`CategoryId`、`GroupId`、`DefinitionId`、标签名称和标准分页/排序。列表必须用投影和分页，不返回全部动态值；详情接口才返回完整 `ResValue` 集合。
 
 ### 3.3 授权与可见性
 

@@ -4,6 +4,8 @@ import { ResourceValueDto } from './resource-value-dto.model';
  * 资源新增请求结构。
  */
 export interface ResourceAddDto {
+  /** 资源名称。 */
+  name: string;
   /** 资源所属环境 ID。 */
   environmentId: string;
   /** 资源所属分类 ID。 */

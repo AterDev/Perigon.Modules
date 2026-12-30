@@ -1,6 +1,15 @@
 <h2 mat-dialog-title>{{ i18nKeys.resource.editTitle | translate }}</h2>
 <mat-dialog-content>
   <form [formGroup]="form" (ngSubmit)="save()" class="resource-form">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ i18nKeys.resource.name | translate }}</mat-label>
+      <input matInput formControlName="name" autocomplete="off" />
+      @if ((form.controls.name.hasError('required') || form.controls.name.hasError('pattern')) && form.controls.name.touched) {
+      <mat-error>{{ i18nKeys.resource.validation.required | translate }}</mat-error>
+      } @else if (form.controls.name.hasError('maxlength')) {
+      <mat-error>{{ i18nKeys.resource.validation.maxlength | translate: { requiredLength: 200 } }}</mat-error>
+      }
+    </mat-form-field>
     <div class="form-row">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>{{ i18nKeys.resource.environment | translate }}</mat-label>

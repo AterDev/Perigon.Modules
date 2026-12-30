@@ -22,7 +22,7 @@
     <table>
       <thead>
         <tr>
-          <th>{{ i18nKeys.resource.definition | translate }}</th>
+          <th>{{ i18nKeys.resource.name | translate }}</th>
           <th>{{ i18nKeys.resource.userId | translate }}</th>
           <th>{{ i18nKeys.resource.common.updatedTime | translate }}</th>
           <th>{{ i18nKeys.resource.common.actions | translate }}</th>
@@ -31,7 +31,7 @@
       <tbody>
         @for (resource of resources(); track resource.id) {
         <tr>
-          <td>{{ resource.definitionName }}</td>
+          <td>{{ resource.name }}</td>
           <td>{{ resource.userId }}</td>
           <td>{{ resource.updatedTime | date: 'yyyy-MM-dd HH:mm' }}</td>
           <td>

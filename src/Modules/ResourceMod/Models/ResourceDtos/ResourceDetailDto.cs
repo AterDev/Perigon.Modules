@@ -14,8 +14,8 @@ public class ResourceDetailDto : ResourceItemDto
     /// <summary>从资源实体、关联名称及属性值创建详情。</summary>
     public static ResourceDetailDto FromEntity(
         Resource entity,
-        string environmentName,
-        string categoryName,
+        ResEnvironment environment,
+        ResCategory category,
         string? groupName,
         string definitionName,
         List<ResourceValueDetailDto> values)
@@ -23,10 +23,13 @@ public class ResourceDetailDto : ResourceItemDto
         return new ResourceDetailDto
         {
             Id = entity.Id,
+            Name = entity.Name,
             EnvironmentId = entity.EnvironmentId,
-            EnvironmentName = environmentName,
+            EnvironmentName = environment.Name,
+            EnvironmentIcon = environment.Icon,
             CategoryId = entity.CategoryId,
-            CategoryName = categoryName,
+            CategoryName = category.Name,
+            CategoryIcon = category.Icon,
             GroupId = entity.GroupId,
             GroupName = groupName,
             DefinitionId = entity.DefinitionId,

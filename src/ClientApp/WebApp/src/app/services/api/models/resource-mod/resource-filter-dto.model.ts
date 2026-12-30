@@ -12,7 +12,7 @@ export interface ResourceFilterDto {
   definitionId?: string | null;
   /** 按标签名称筛选。 */
   tagName?: string | null;
-  /** 在资源定义名称、标签名称和属性值中进行关键字搜索；少于两个字符时不执行关键字搜索。 */
+  /** 在资源名称、资源定义名称、标签名称和属性值中进行关键字搜索；少于两个字符时不执行关键字搜索。 */
   searchKey?: string | null;
   /** pageIndex */
   pageIndex?: any | null;

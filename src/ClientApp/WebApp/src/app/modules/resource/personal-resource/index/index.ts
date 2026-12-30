@@ -108,7 +108,7 @@ export class UserResourceIndexComponent {
           content: this.translate.instant(
             this.i18nKeys.resource.userDeleteConfirm,
             {
-              name: resource.definitionName,
+              name: resource.name,
             },
           ),
         },

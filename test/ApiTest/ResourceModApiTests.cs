@@ -71,7 +71,6 @@ public class ResourceModApiTests
             HttpStatusCode.OK);
         Dictionary<string, ResValueType> expectedProperties = new()
         {
-            ["名称"] = ResValueType.String,
             ["Url"] = ResValueType.Uri,
             ["描述"] = ResValueType.String,
             ["IP"] = ResValueType.IPAddress,
@@ -89,7 +88,7 @@ public class ResourceModApiTests
         {
             ResDefinitionPropertyItemDto property = properties.Single(item => item.Name == name);
             await Assert.That(property.ValueType).IsEqualTo(valueType);
-            await Assert.That(property.IsRequired).IsEqualTo(name == "名称");
+            await Assert.That(property.IsRequired).IsFalse();
         }
 
         List<ResDefinitionItemDto> definitions = await GetAsync<List<ResDefinitionItemDto>>(
@@ -98,9 +97,9 @@ public class ResourceModApiTests
             HttpStatusCode.OK);
         foreach ((string name, string icon, string[] propertyNames) in new[]
         {
-            ("网站", "web", new[] { "名称", "Url", "IconUrl", "描述", "用户名", "密码" }),
-            ("服务器", "dns", new[] { "名称", "IP", "Port", "用户名", "密码" }),
-            ("数据库", "database", new[] { "名称", "IP", "Url", "Port", "用户名", "密码" })
+            ("网站", "web", new[] { "Url", "IconUrl", "描述", "用户名", "密码" }),
+            ("服务器", "dns", new[] { "IP", "Port", "用户名", "密码" }),
+            ("数据库", "database", new[] { "IP", "Url", "Port", "用户名", "密码" })
         })
         {
             ResDefinitionItemDto definition = definitions.Single(item => item.Name == name);
@@ -276,6 +275,7 @@ public class ResourceModApiTests
             "/api/Resource",
             new ResourceAddDto
             {
+                Name = "Special-character-resource",
                 EnvironmentId = fixture.Environment.Id,
                 CategoryId = fixture.Category.Id,
                 DefinitionId = fixture.Definition.Id,
@@ -332,6 +332,7 @@ public class ResourceModApiTests
             "/api/Resource",
             new ResourceAddDto
             {
+                Name = $"Optional-resource-{suffix}",
                 EnvironmentId = fixture.Environment.Id,
                 CategoryId = fixture.Category.Id,
                 DefinitionId = definition.Id,
@@ -361,6 +362,7 @@ public class ResourceModApiTests
             "/api/Resource",
             new ResourceAddDto
             {
+                Name = $"Invalid-resource-{suffix}",
                 EnvironmentId = fixture.Environment.Id,
                 CategoryId = fixture.Category.Id,
                 DefinitionId = definition.Id,
@@ -560,6 +562,7 @@ public class ResourceModApiTests
             "/api/Resource",
             new ResourceAddDto
             {
+                Name = "  Filtered-resource  ",
                 EnvironmentId = fixture.Environment.Id,
                 CategoryId = fixture.Category.Id,
                 GroupId = fixture.Group.Id,
@@ -574,7 +577,8 @@ public class ResourceModApiTests
         await Assert.That(detailResponse.StatusCode).IsEqualTo(HttpStatusCode.OK);
         ResourceDetailDto? detail = await detailResponse.Content.ReadFromJsonAsync<ResourceDetailDto>();
         await Assert.That(detail).IsNotNull();
-        await Assert.That(detail!.TagNames).IsEquivalentTo([fixture.Tag.Name, "Other"]);
+        await Assert.That(detail!.Name).IsEqualTo("Filtered-resource");
+        await Assert.That(detail.TagNames).IsEquivalentTo([fixture.Tag.Name, "Other"]);
         await Assert.That(detail.EnvironmentName).IsEqualTo(fixture.Environment.Name);
         await Assert.That(detail.CategoryName).IsEqualTo(fixture.Category.Name);
         await Assert.That(detail.GroupName).IsEqualTo(fixture.Group.Name);
@@ -584,18 +588,23 @@ public class ResourceModApiTests
         JsonDocument list = await PostAsync<JsonDocument>(
             client,
             "/api/Resource/list",
-            new ResourceFilterDto { TagName = "Other" },
+            new ResourceFilterDto { EnvironmentId = fixture.Environment.Id, TagName = "Other" },
             HttpStatusCode.OK);
         await Assert.That(list.RootElement.GetProperty("count").GetInt32()).IsEqualTo(1);
         await Assert.That(list.RootElement.GetProperty("data").EnumerateArray().Single()
             .GetProperty("id").GetGuid()).IsEqualTo(resourceId);
 
-        foreach (string searchKey in new[] { fixture.Definition.Name, fixture.Tag.Name })
+        JsonElement row = list.RootElement.GetProperty("data").EnumerateArray().Single();
+        await Assert.That(row.GetProperty("name").GetString()).IsEqualTo("Filtered-resource");
+        await Assert.That(row.GetProperty("environmentIcon").GetString()).IsEqualTo("cloud");
+        await Assert.That(row.GetProperty("categoryIcon").GetString()).IsEqualTo("dns");
+
+        foreach (string searchKey in new[] { "iltered-res", fixture.Definition.Name, fixture.Tag.Name })
         {
             JsonDocument searchResult = await PostAsync<JsonDocument>(
                 client,
                 "/api/Resource/list",
-                new ResourceFilterDto { SearchKey = searchKey },
+                new ResourceFilterDto { EnvironmentId = fixture.Environment.Id, SearchKey = searchKey },
                 HttpStatusCode.OK);
             await Assert.That(searchResult.RootElement.GetProperty("count").GetInt32()).IsEqualTo(1);
             await Assert.That(searchResult.RootElement.GetProperty("data").EnumerateArray().Single()
@@ -621,8 +630,9 @@ public class ResourceModApiTests
         HttpResponseMessage updateResponse = await PatchAsync(
             client,
             $"/api/Resource/{resourceId}",
-            new ResourceAddDto
+            new ResourceUpdateDto
             {
+                Name = "Updated-resource",
                 EnvironmentId = fixture.Environment.Id,
                 CategoryId = fixture.Category.Id,
                 DefinitionId = fixture.Definition.Id,
@@ -642,6 +652,7 @@ public class ResourceModApiTests
             $"/api/Resource/{resourceId}",
             HttpStatusCode.OK);
         await Assert.That(updated.GroupId).IsNull();
+        await Assert.That(updated.Name).IsEqualTo("Updated-resource");
         await Assert.That(updated.TagNames).IsEquivalentTo(["Updated"]);
 
         await DeleteAsync(client, $"/api/Resource/{resourceId}", HttpStatusCode.OK);
@@ -669,6 +680,7 @@ public class ResourceModApiTests
                     "/api/Resource",
                     new ResourceAddDto
                     {
+                        Name = $"{searchKey}-{suffix}",
                         EnvironmentId = fixture.Environment.Id,
                         CategoryId = fixture.Category.Id,
                         GroupId = fixture.Group.Id,
@@ -784,6 +796,7 @@ public class ResourceModApiTests
         ResourceFixture fixture = await CreateFixtureAsync(adminClient);
         UserResourceAddDto input = new()
         {
+            Name = "Private-user-resource",
             DefinitionId = fixture.Definition.Id,
             Status = UserResourceStatus.Private,
             Values = fixture.Values
@@ -800,6 +813,7 @@ public class ResourceModApiTests
             HttpStatusCode.OK);
         await Assert.That(privateDetail.UserId).IsEqualTo(ownerId);
         await Assert.That(privateDetail.Status).IsEqualTo(UserResourceStatus.Private);
+        await Assert.That(privateDetail.Name).IsEqualTo("Private-user-resource");
         await Assert.That(privateDetail.AuditStatus).IsEqualTo(UserResourceAuditStatus.NotRequired);
         await Assert.That(privateDetail.Values.Select(value => value.Value))
             .IsEquivalentTo(["192.168.0.1", "2026-07-15", "true", "80", "https://example.com/", "server"]);
@@ -828,17 +842,24 @@ public class ResourceModApiTests
             $"/api/UserResource/{privateCreated.Id}",
             new UserResourceUpdateDto
             {
+                Name = "Private-user-resource-updated",
                 DefinitionId = fixture.Definition.Id,
                 Status = UserResourceStatus.Private,
                 Values = fixture.Values
             });
         await Assert.That(privateUpdate.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        UserResourceDetailDto privateUpdated = await GetAsync<UserResourceDetailDto>(
+            ownerClient,
+            $"/api/UserResource/{privateCreated.Id}",
+            HttpStatusCode.OK);
+        await Assert.That(privateUpdated.Name).IsEqualTo("Private-user-resource-updated");
 
         UserResourceCreatedDto publicCreated = await PostAsync<UserResourceCreatedDto>(
             ownerClient,
             "/api/UserResource",
             new UserResourceAddDto
             {
+                Name = "Public-user-resource",
                 DefinitionId = fixture.Definition.Id,
                 Status = UserResourceStatus.ApplyPublic,
                 Values = fixture.Values
@@ -853,12 +874,16 @@ public class ResourceModApiTests
         await Assert.That(reviewList.RootElement.GetProperty("data").EnumerateArray()
             .Any(item => item.GetProperty("id").GetGuid() == publicCreated.Id)).IsTrue();
         await Assert.That(reviewList.RootElement.GetProperty("data").EnumerateArray()
+            .Single(item => item.GetProperty("id").GetGuid() == publicCreated.Id)
+            .GetProperty("name").GetString()).IsEqualTo("Public-user-resource");
+        await Assert.That(reviewList.RootElement.GetProperty("data").EnumerateArray()
             .Any(item => item.GetProperty("id").GetGuid() == privateCreated.Id)).IsFalse();
 
         using HttpResponseMessage ownerApprove = await ownerClient.PostAsJsonAsync(
             $"/api/UserResource/{publicCreated.Id}/approve",
             new UserResourceReviewDto
             {
+                Name = "Owner-approved-resource",
                 EnvironmentId = fixture.Environment.Id,
                 CategoryId = fixture.Category.Id,
                 GroupId = fixture.Group.Id,
@@ -870,6 +895,7 @@ public class ResourceModApiTests
             $"/api/UserResource/{publicCreated.Id}/approve",
             new UserResourceReviewDto
             {
+                Name = "Approved-resource",
                 EnvironmentId = fixture.Environment.Id,
                 CategoryId = fixture.Category.Id,
                 GroupId = fixture.Group.Id,
@@ -889,6 +915,7 @@ public class ResourceModApiTests
             adminClient,
             $"/api/Resource/{approved.ApprovedResourceId}",
             HttpStatusCode.OK);
+        await Assert.That(createdResource.Name).IsEqualTo("Approved-resource");
         await Assert.That(createdResource.EnvironmentId).IsEqualTo(fixture.Environment.Id);
         await Assert.That(createdResource.CategoryId).IsEqualTo(fixture.Category.Id);
         await Assert.That(createdResource.GroupId).IsEqualTo(fixture.Group.Id);
@@ -919,6 +946,7 @@ public class ResourceModApiTests
             "/api/Resource",
             new ResourceAddDto
             {
+                Name = "Favorite-resource",
                 EnvironmentId = fixture.Environment.Id,
                 CategoryId = fixture.Category.Id,
                 GroupId = fixture.Group.Id,
@@ -1051,6 +1079,7 @@ public class ResourceModApiTests
             "/api/Resource",
             new ResourceAddDto
             {
+                Name = "Missing-values-resource",
                 EnvironmentId = fixture.Environment.Id,
                 CategoryId = fixture.Category.Id,
                 DefinitionId = fixture.Definition.Id,
@@ -1058,11 +1087,37 @@ public class ResourceModApiTests
             });
         await Assert.That(missingRequired.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
 
+        HttpResponseMessage missingName = await client.PostAsJsonAsync(
+            "/api/Resource",
+            new
+            {
+                EnvironmentId = fixture.Environment.Id,
+                CategoryId = fixture.Category.Id,
+                DefinitionId = fixture.Definition.Id,
+                Values = fixture.Values
+            });
+        await Assert.That(missingName.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+        foreach (string invalidName in new[] { "    ", new string('a', 201) })
+        {
+            using HttpResponseMessage invalid = await client.PostAsJsonAsync(
+                "/api/Resource",
+                new ResourceAddDto
+                {
+                    Name = invalidName,
+                    EnvironmentId = fixture.Environment.Id,
+                    CategoryId = fixture.Category.Id,
+                    DefinitionId = fixture.Definition.Id,
+                    Values = fixture.Values
+                });
+            await Assert.That(invalid.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+        }
+
         ResourceCreatedDto created = await PostAsync<ResourceCreatedDto>(
             client,
             "/api/Resource",
             new ResourceAddDto
             {
+                Name = "Referenced-resource",
                 EnvironmentId = fixture.Environment.Id,
                 CategoryId = fixture.Category.Id,
                 GroupId = fixture.Group.Id,
@@ -1202,7 +1257,7 @@ public class ResourceModApiTests
         ResEnvironment environment = await PostAsync<ResEnvironment>(
             client,
             "/api/ResourceConfiguration/environments",
-            new ResEnvironmentAddDto { Name = $"Environment-{suffix}", Color = "#123456" },
+            new ResEnvironmentAddDto { Name = $"Environment-{suffix}", Icon = "cloud", Color = "#123456" },
             HttpStatusCode.OK);
         ResCategory category = await PostAsync<ResCategory>(
             client,
@@ -1210,6 +1265,7 @@ public class ResourceModApiTests
             new ResCategoryAddDto
             {
                 Name = $"Category-{suffix}",
+                Icon = "dns",
                 CatalogCode = $"catalog-{suffix}",
                 Color = "#654321"
             },

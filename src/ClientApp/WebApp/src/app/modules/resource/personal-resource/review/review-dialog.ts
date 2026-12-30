@@ -38,6 +38,7 @@ export class UserResourceReviewDialogComponent {
   readonly groupsLoading = signal(false);
   readonly loadError = signal(false);
   readonly form = inject(FormBuilder).nonNullable.group({
+    name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(200)]],
     environmentId: ['', Validators.required],
     categoryId: ['', Validators.required],
     groupId: [''],
@@ -68,6 +69,7 @@ export class UserResourceReviewDialogComponent {
           this.categories.set(result.categories);
           this.tags.set(result.tags);
           this.form.patchValue({
+            name: result.detail.name,
             environmentId: result.environments[0]?.id ?? '',
             categoryId: result.categories[0]?.id ?? '',
           });
@@ -102,6 +104,7 @@ export class UserResourceReviewDialogComponent {
     this.saving = true;
     const formValue = this.form.getRawValue();
     const payload: UserResourceReviewDto = {
+      name: formValue.name,
       environmentId: formValue.environmentId,
       categoryId: formValue.categoryId,
       groupId: formValue.groupId || null,

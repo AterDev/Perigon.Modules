@@ -37,7 +37,8 @@ public partial class ResourceManager(
         if (searchKey.Length >= 2)
         {
             query = query.Where(resource =>
-                _dbContext.ResDefinitions.Any(definition =>
+                resource.Name.Contains(searchKey)
+                || _dbContext.ResDefinitions.Any(definition =>
                     definition.Id == resource.DefinitionId && definition.Name.Contains(searchKey))
                 || _dbContext.ResValues.Any(value =>
                     value.ResourceId == resource.Id && value.Value.Contains(searchKey))
@@ -117,8 +118,8 @@ public partial class ResourceManager(
 
         return ResourceDetailDto.FromEntity(
             resource,
-            environment.Name,
-            category.Name,
+            environment,
+            category,
             group?.Name,
             definition.Name,
             [.. values.Select(ResourceValueDetailDto.FromEntity)]);
@@ -156,6 +157,7 @@ public partial class ResourceManager(
             var values = await BuildAndValidateValuesAsync(_dbContext, resource, input.Values);
             await _dbContext.Resources.Where(item => item.Id == id)
                 .ExecuteUpdateAsync(setter => setter
+                    .Set(item => item.Name, resource.Name)
                     .Set(item => item.EnvironmentId, input.EnvironmentId)
                     .Set(item => item.CategoryId, input.CategoryId)
                     .Set(item => item.GroupId, input.GroupId)
@@ -214,15 +216,15 @@ public partial class ResourceManager(
         List<ResGroup> groups,
         List<ResDefinition> definitions)
     {
-        var environmentNames = environments.ToDictionary(item => item.Id, item => item.Name);
-        var categoryNames = categories.ToDictionary(item => item.Id, item => item.Name);
+        var environmentsById = environments.ToDictionary(item => item.Id);
+        var categoriesById = categories.ToDictionary(item => item.Id);
         var groupNames = groups.ToDictionary(item => item.Id, item => item.Name);
         var definitionNames = definitions.ToDictionary(item => item.Id, item => item.Name);
 
         return [.. resources.Select(resource => ResourceItemDto.FromEntity(
             resource,
-            environmentNames[resource.EnvironmentId],
-            categoryNames[resource.CategoryId],
+            environmentsById[resource.EnvironmentId],
+            categoriesById[resource.CategoryId],
             resource.GroupId is Guid groupId ? groupNames.GetValueOrDefault(groupId) : null,
             definitionNames[resource.DefinitionId]))];
     }
@@ -232,6 +234,7 @@ public partial class ResourceManager(
         Resource resource,
         List<ResourceValueDto> inputs)
     {
+        resource.Name = NormalizeName(resource.Name);
         var environmentExists = await dbContext.ResEnvironments.AnyAsync(e => e.Id == resource.EnvironmentId);
         var categoryExists = await dbContext.ResCategories.AnyAsync(c => c.Id == resource.CategoryId);
         if (!environmentExists || !categoryExists)
@@ -330,6 +333,16 @@ public partial class ResourceManager(
         }
 
         return (normalized, propertiesById);
+    }
+
+    internal static string NormalizeName(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 200)
+        {
+            throw new BusinessException(Localizer.Resource_NameInvalid, StatusCodes.Status400BadRequest);
+        }
+
+        return name.Trim();
     }
 
     private static string NormalizeValue(string value, ResValueType type, string propertyName)

@@ -77,6 +77,7 @@ export class ResourceEditComponent {
     [ResValueType.IPAddress]: I18N_KEYS.resource.propertyTypes.ipAddress,
   };
   readonly form = this.fb.nonNullable.group({
+    name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(200)]],
     environmentId: ['', Validators.required],
     categoryId: ['', Validators.required],
     groupId: [''],
@@ -108,6 +109,7 @@ export class ResourceEditComponent {
       this.tags.set(result.tags);
       this.definitions.set(result.definitions);
       this.form.patchValue({
+        name: result.detail.name,
         environmentId: result.detail.environmentId,
         categoryId: result.detail.categoryId,
         definitionId: result.detail.definitionId,

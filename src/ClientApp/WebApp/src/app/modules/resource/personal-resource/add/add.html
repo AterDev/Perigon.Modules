@@ -7,6 +7,15 @@
   } @else {
   <form [formGroup]="form" class="resource-form" (ngSubmit)="save()">
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ i18nKeys.resource.name | translate }}</mat-label>
+      <input matInput formControlName="name" autocomplete="off" />
+      @if ((form.controls.name.hasError('required') || form.controls.name.hasError('pattern')) && form.controls.name.touched) {
+      <mat-error>{{ i18nKeys.resource.validation.required | translate }}</mat-error>
+      } @else if (form.controls.name.hasError('maxlength')) {
+      <mat-error>{{ i18nKeys.resource.validation.maxlength | translate: { requiredLength: 200 } }}</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label
         >{{ i18nKeys.resource.resourceDefinition | translate }}</mat-label
       >

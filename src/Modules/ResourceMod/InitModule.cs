@@ -21,7 +21,6 @@ public static class InitModule
 
     private static readonly (string Name, ResValueType ValueType)[] DefaultProperties =
     [
-        ("名称", ResValueType.String),
         ("Url", ResValueType.Uri),
         ("描述", ResValueType.String),
         ("IP", ResValueType.IPAddress),
@@ -38,9 +37,9 @@ public static class InitModule
 
     private static readonly (string Name, string Icon, string[] Properties)[] DefaultDefinitions =
     [
-        ("网站", "web", ["名称", "Url", "IconUrl", "描述", "用户名", "密码"]),
-        ("服务器", "dns", ["名称", "IP", "Port", "用户名", "密码"]),
-        ("数据库", "database", ["名称", "IP", "Url", "Port", "用户名", "密码"]),
+        ("网站", "web", ["Url", "IconUrl", "描述", "用户名", "密码"]),
+        ("服务器", "dns", ["IP", "Port", "用户名", "密码"]),
+        ("数据库", "database", ["IP", "Url", "Port", "用户名", "密码"]),
     ];
 
     public static Task InitializeAsync(DefaultDbContext context, CancellationToken cancellationToken)
@@ -188,7 +187,6 @@ public static class InitModule
                 {
                     Name = item.Name,
                     ValueType = item.ValueType,
-                    IsRequired = item.Name == "名称",
                     MaxLength = 200,
                 },
                 StringComparer.Ordinal);

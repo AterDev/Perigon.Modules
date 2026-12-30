@@ -62,6 +62,7 @@ export class UserResourceAddComponent {
   readonly id = this.data?.id ?? null;
   readonly definitions = signal<ResDefinitionItemDto[]>([]);
   readonly form = this.fb.nonNullable.group({
+    name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(200)]],
     definitionId: ['', Validators.required],
     status: [UserResourceStatus.Private, Validators.required],
   });
@@ -95,6 +96,7 @@ export class UserResourceAddComponent {
         next: (result) => {
           this.setDefinitions(result.definitions);
           this.form.patchValue({
+            name: result.detail.name,
             definitionId: result.detail.definitionId,
             status: result.detail.status,
           });

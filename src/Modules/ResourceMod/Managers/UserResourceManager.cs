@@ -49,6 +49,7 @@ public class UserResourceManager(
         var (values, properties) = await ResourceManager.ValidateValuesAsync(
             _dbContext, input.DefinitionId, input.Values);
         var resource = input.ToEntity(_userContext.UserId);
+        resource.Name = ResourceManager.NormalizeName(input.Name);
         resource.AuditStatus = GetAuditStatus(input.Status);
         List<UserResValue> entities = BuildValues(resource.Id, values, properties);
         return await _dbContext.TransactionAsync(async _ =>
@@ -75,6 +76,7 @@ public class UserResourceManager(
         var (values, properties) = await ResourceManager.ValidateValuesAsync(
             _dbContext, input.DefinitionId, input.Values);
         List<UserResValue> entities = BuildValues(id, values, properties);
+        var name = ResourceManager.NormalizeName(input.Name);
         UserResourceStatus status = input.Status;
         UserResourceAuditStatus auditStatus = GetAuditStatus(input.Status);
         DateTimeOffset now = DateTimeOffset.UtcNow;
@@ -82,6 +84,7 @@ public class UserResourceManager(
         {
             await _dbSet.Where(item => item.Id == id)
                 .ExecuteUpdateAsync(s => s.Set(item => item.DefinitionId, input.DefinitionId)
+                    .Set(item => item.Name, name)
                     .Set(item => item.Status, status)
                     .Set(item => item.AuditStatus, auditStatus)
                     .Set(item => item.ApprovedResourceId, (Guid?)null)
@@ -151,6 +154,7 @@ public class UserResourceManager(
                 .ToListAsync(cancellationToken: _);
             var created = await _resourceManager.AddAsync(_dbContext, new ResourceAddDto
             {
+                Name = input.Name,
                 EnvironmentId = input.EnvironmentId,
                 CategoryId = input.CategoryId,
                 GroupId = input.GroupId,
