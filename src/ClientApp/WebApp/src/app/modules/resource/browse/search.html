@@ -1,0 +1,126 @@
+<form
+  #searchForm
+  role="search"
+  (ngSubmit)="resultsPager.search()"
+  (keydown.escape)="$event.preventDefault(); expanded.set(false)"
+>
+  <div class="search-box">
+    <mat-icon>search</mat-icon>
+    <input
+      #search
+      (focus)="expanded.set(true)"
+      (click)="expanded.set(true)"
+      [attr.aria-expanded]="expanded()"
+      aria-controls="resource-search-panel"
+      name="search"
+      type="search"
+      autocomplete="off"
+      aria-keyshortcuts="Control+k Meta+k"
+      [placeholder]="keys.browseSearch | translate"
+      [attr.aria-label]="keys.resourceSearch | translate"
+      [ngModel]="keyword()"
+      (ngModelChange)="type($event)"
+    />
+    <kbd>Ctrl + K</kbd>
+  </div>
+
+  @if (expanded()) {
+    <div class="search-panel" id="resource-search-panel">
+      <div class="filters">
+        @for (group of groups(); track group.key) {
+          <fieldset>
+            <legend>{{ group.label | translate }}</legend>
+            <div class="choices">
+              <button
+                type="button"
+                [attr.aria-pressed]="!filters()[group.key]"
+                (click)="choose(group.key, null)"
+              >
+                {{ keys.common.all | translate }}
+              </button>
+              @for (item of group.items; track item.id) {
+                <button
+                  type="button"
+                  [attr.aria-pressed]="filters()[group.key] === item.id"
+                  (click)="choose(group.key, item.id)"
+                >
+                  @if (item.icon) {
+                    <mat-icon
+                      [style.color]="item.color"
+                      [class.resource-icon-fill]="style(item.icon) === 'fill'"
+                      >{{ icon(item.icon) }}</mat-icon
+                    >
+                  }
+                  {{ item.name }}
+                </button>
+              }
+            </div>
+          </fieldset>
+        }
+      </div>
+      <div class="results" aria-live="polite" [attr.aria-busy]="searching()">
+        <header>
+          <h2>
+            {{ keys.searchResults | translate }}
+            @if (canSearch() && !searching() && !searchFailed()) {
+              <span>{{ resultsPager.total() }}</span>
+            }
+          </h2>
+          @if (filtered()) {
+            <button type="button" mat-button (click)="reset()">
+              {{ keys.browseReset | translate }}
+            </button>
+          }
+          <button
+            type="button"
+            mat-icon-button
+            [attr.aria-label]="keys.common.close | translate"
+            (click)="expanded.set(false)"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </header>
+        @if (!canSearch()) {
+          <p class="notice">{{ keys.searchMinimum | translate }}</p>
+        } @else if (searching()) {
+          <mat-spinner diameter="28" />
+        } @else if (searchFailed()) {
+          <button type="button" mat-button (click)="runSearch()">
+            {{ keys.common.loadFail | translate }} ·
+            {{ keys.refresh | translate }}
+          </button>
+        } @else {
+          @for (item of matches(); track item.id) {
+            <button
+              class="result"
+              type="button"
+              (click)="selected.emit(item.id)"
+              aria-haspopup="dialog"
+            >
+              <mat-icon
+                [style.color]="item.definitionColor"
+                [class.resource-icon-fill]="
+                  style(item.definitionIcon) === 'fill'
+                "
+                >{{ icon(item.definitionIcon, "deployed_code") }}</mat-icon
+              >
+              <span>{{ item.name }}</span>
+              <small>{{ item.definitionName }}</small>
+            </button>
+          } @empty {
+            <p class="notice">{{ keys.browseNoMatch | translate }}</p>
+          }
+          @if (resultsPager.total() > resultsPager.pageSize) {
+            <mat-paginator
+              [length]="resultsPager.total()"
+              [pageIndex]="resultsPager.pageIndex"
+              [pageSize]="resultsPager.pageSize"
+              [hidePageSize]="true"
+              (page)="resultsPager.change($event)"
+            />
+          }
+        }
+      </div>
+    </div>
+  }
+</form>

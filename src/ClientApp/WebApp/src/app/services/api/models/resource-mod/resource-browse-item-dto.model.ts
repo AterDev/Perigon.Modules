@@ -2,6 +2,8 @@
  * 用户资源浏览卡片。
  */
 export interface ResourceBrowseItemDto {
+  /** 当前用户是否已收藏。 */
+  isFavorite: boolean;
   /** id */
   id: string;
   /** name */

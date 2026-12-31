@@ -2,6 +2,8 @@
  * 用户资源浏览筛选条件。
  */
 export interface ResourceBrowseFilterDto {
+  /** 仅返回当前用户已收藏且仍可访问的资源。 */
+  favoritesOnly?: boolean | null;
   /** 按环境筛选。 */
   environmentId?: string | null;
   /** 按资源定义筛选。 */

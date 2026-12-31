@@ -1,15 +1,22 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
-  computed,
   inject,
   signal,
-  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
-import { catchError, forkJoin, of, Subject, switchMap, timer } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { TranslateService } from '@ngx-translate/core';
+import {
+  catchError,
+  finalize,
+  map,
+  forkJoin,
+  of,
+  Subject,
+  switchMap,
+} from 'rxjs';
 import { ResourceDetailComponent } from 'src/app/modules/resource/resource/detail/detail';
 import {
   resourceIconName,
@@ -22,86 +29,71 @@ import { ApiClient } from 'src/app/services/api/api-client';
 import { ResourceBrowseItemDto } from 'src/app/services/api/models/resource-mod/resource-browse-item-dto.model';
 import { ResourceBrowseOptionsDto } from 'src/app/services/api/models/resource-mod/resource-browse-options-dto.model';
 
-type Dimension = 'environmentId' | 'definitionId' | 'categoryId';
-const all = { environmentId: null, definitionId: null, categoryId: null };
+import { ResourceSearchComponent } from './search';
 
 @Component({
   selector: 'app-resource-browse',
-  imports: CommonListModules,
+  imports: [...CommonListModules, ResourceSearchComponent],
   templateUrl: './browse.html',
   styleUrl: './browse.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown)': 'shortcut($event)' },
 })
 export class ResourceBrowseComponent {
   private readonly api = inject(ApiClient).resource;
+  private readonly favoritesApi = inject(ApiClient).userFavoriteResource;
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly translate = inject(TranslateService);
   private readonly dialog = inject(MatDialog);
-  private readonly search =
-    viewChild.required<ElementRef<HTMLInputElement>>('search');
-  private readonly requests = new Subject<number>();
-  private readonly options = signal<ResourceBrowseOptionsDto | null>(null);
+  private readonly requests = new Subject<void>();
+  readonly options = signal<ResourceBrowseOptionsDto | null>(null);
   readonly keys = I18N_KEYS.resource;
   readonly icon = resourceIconName;
   readonly style = resourceIconStyle;
-  readonly keyword = signal('');
-  readonly filters = signal<Record<Dimension, string | null>>(all);
-  readonly filtered = computed(
-    () => !!this.keyword() || Object.values(this.filters()).some(Boolean),
-  );
-  readonly groups = computed(() => {
-    const options = this.options();
-    return [
-      {
-        key: 'environmentId',
-        label: this.keys.environment,
-        items: options?.environments,
-      },
-      {
-        key: 'definitionId',
-        label: this.keys.browseType,
-        items: options?.definitions,
-      },
-      {
-        key: 'categoryId',
-        label: this.keys.category,
-        items: options?.categories,
-      },
-    ] as const;
-  });
   readonly cards = signal<ResourceBrowseItemDto[]>([]);
+  readonly favorites = signal<ResourceBrowseItemDto[]>([]);
+  readonly pending = signal(new Set<string>());
   readonly loading = signal(true);
   readonly failed = signal(false);
   readonly pagination = new ListPagination(() => this.load());
 
+  readonly favoritesPagination = new ListPagination(() => this.load());
+  readonly sections = [
+    {
+      title: this.keys.myFavorites,
+      cards: this.favorites,
+      pager: this.favoritesPagination,
+    },
+    { title: this.keys.browseTitle, cards: this.cards, pager: this.pagination },
+  ];
+
   constructor() {
+    this.favoritesPagination.pageSize = 6;
     this.pagination.pageSize = 12;
     this.requests
       .pipe(
-        switchMap((delay) =>
-          timer(delay).pipe(
-            switchMap(() =>
-              forkJoin({
-                options: this.options()
-                  ? of(this.options())
-                  : this.api.browseOptions(),
-                page: this.api.browse({
-                  ...this.filters(),
-                  ...this.pagination.params,
-                  searchKey: this.keyword().trim() || null,
-                }),
-              }),
-            ),
-            catchError(() => of(null)),
-          ),
+        switchMap(() =>
+          forkJoin({
+            options: this.options()
+              ? of(this.options())
+              : this.api.browseOptions(),
+            favorites: this.api.browse({
+              ...this.favoritesPagination.params,
+              favoritesOnly: true,
+            }),
+            page: this.api.browse(this.pagination.params),
+          }).pipe(catchError(() => of(null))),
         ),
         takeUntilDestroyed(),
       )
       .subscribe((result) => {
         if (result) {
           this.options.set(result.options);
+          if (!this.favoritesPagination.accept(result.favorites.count)) return;
+          this.favorites.set(result.favorites.data);
           if (!this.pagination.accept(result.page.count)) return;
           this.cards.set(result.page.data);
         } else {
+          this.favorites.set([]);
           this.cards.set([]);
           this.options.set(null);
           this.failed.set(true);
@@ -111,42 +103,39 @@ export class ResourceBrowseComponent {
     this.load();
   }
 
-  shortcut(event: KeyboardEvent): void {
-    if (
-      !(event.ctrlKey || event.metaKey) ||
-      event.key.toLowerCase() !== 'k' ||
-      event.altKey ||
-      event.shiftKey ||
-      this.dialog.openDialogs.length
-    )
-      return;
-    event.preventDefault();
-    const input = this.search().nativeElement;
-    input.focus();
-    input.select();
+  toggleFavorite(card: ResourceBrowseItemDto): void {
+    if (this.pending().has(card.id)) return;
+    this.pending.update((ids) => new Set(ids).add(card.id));
+    const request = card.isFavorite
+      ? this.favoritesApi.remove(card.id)
+      : this.favoritesApi.add({ resourceId: card.id }).pipe(map(() => true));
+    request
+      .pipe(
+        finalize(() =>
+          this.pending.update((ids) => {
+            const next = new Set(ids);
+            next.delete(card.id);
+            return next;
+          }),
+        ),
+      )
+      .subscribe({
+        next: () => this.load(),
+        error: () => {
+          this.snackBar.open(
+            this.translate.instant(this.keys.favoriteFailed),
+            undefined,
+            { duration: 3000 },
+          );
+          this.load();
+        },
+      });
   }
 
-  type(value: string): void {
-    this.keyword.set(value);
-    this.pagination.pageIndex = 0;
-    this.load(250);
-  }
-
-  choose(key: Dimension, id: string | null): void {
-    this.filters.update((current) => ({ ...current, [key]: id }));
-    this.pagination.search();
-  }
-
-  reset(): void {
-    this.filters.set(all);
-    this.keyword.set('');
-    this.pagination.search();
-  }
-
-  load(delay = 0): void {
+  load(): void {
     this.loading.set(true);
     this.failed.set(false);
-    this.requests.next(delay);
+    this.requests.next();
   }
 
   detail(id: string): void {

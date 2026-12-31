@@ -72,6 +72,13 @@ public partial class ResourceManager(
             .WhereNotNull(filter.EnvironmentId, resource => resource.EnvironmentId == filter.EnvironmentId)
             .WhereNotNull(filter.DefinitionId, resource => resource.DefinitionId == filter.DefinitionId)
             .WhereNotNull(filter.CategoryId, resource => resource.CategoryId == filter.CategoryId);
+        var userId = _userContext.UserId;
+        if (filter.FavoritesOnly)
+        {
+            query = query.Where(resource => _dbContext.UserFavoriteResources.Any(favorite =>
+                favorite.UserId == userId && favorite.ResourceId == resource.Id));
+        }
+
         var searchKey = filter.SearchKey?.Trim() ?? string.Empty;
 
         if (searchKey.Length != 0)
@@ -98,11 +105,26 @@ public partial class ResourceManager(
             .Take(pageSize)
             .ToListAsync();
 
+        var cards = await LoadResourceBrowseItemsAsync(_dbContext, resources);
+        if (cards.Count > 0)
+        {
+            var ids = cards.Select(card => card.Id).ToArray();
+            var favoriteIds = filter.FavoritesOnly
+                ? ids.ToHashSet()
+                : (await _dbContext.UserFavoriteResources
+                    .Where(favorite => favorite.UserId == userId && ids.Contains(favorite.ResourceId))
+                    .ToListAsync()).Select(favorite => favorite.ResourceId).ToHashSet();
+            foreach (var card in cards)
+            {
+                card.IsFavorite = favoriteIds.Contains(card.Id);
+            }
+        }
+
         return new PageList<ResourceBrowseItemDto>
         {
             Count = count,
             PageIndex = pageIndex,
-            Data = await LoadResourceBrowseItemsAsync(_dbContext, resources),
+            Data = cards,
         };
     }
 

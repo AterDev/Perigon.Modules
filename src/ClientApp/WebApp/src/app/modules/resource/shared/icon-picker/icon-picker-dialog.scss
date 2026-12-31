@@ -71,3 +71,13 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.more-icons {
+  display: flex;
+  margin: 0.75rem auto;
+}
+
+.resource-icon-dialog-current code {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}

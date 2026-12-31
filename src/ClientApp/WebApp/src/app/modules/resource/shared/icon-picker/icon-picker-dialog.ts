@@ -27,6 +27,34 @@ import {
   ResourceIconStyle,
 } from 'src/app/modules/resource/shared/resource-appearance';
 
+import { MATERIAL_SYMBOL_NAMES } from './material-symbols';
+
+const iconNames = [
+  ...new Set([...RESOURCE_ICON_OPTIONS, ...MATERIAL_SYMBOL_NAMES]),
+];
+const batchSize = 204;
+
+function normalize(value: string): string {
+  return value.toLowerCase().replace(/[\s_-]+/g, '');
+}
+
+const catalog = iconNames.map((name) => ({ name, key: normalize(name) }));
+
+// Prefer exact matches and prefixes, then substrings and abbreviated names.
+function matchRank(key: string, query: string): number {
+  if (key === query) return 0;
+  if (key.startsWith(query)) return 1;
+  if (key.includes(query)) return 2;
+  if (query.length < 3) return -1;
+  let offset = 0;
+  for (const char of query) {
+    offset = key.indexOf(char, offset);
+    if (offset < 0) return -1;
+    offset++;
+  }
+  return 3;
+}
+
 export interface ResourceIconPickerDialogData {
   value?: string;
 }
@@ -50,7 +78,7 @@ export interface ResourceIconPickerDialogData {
 })
 export class ResourceIconPickerDialogComponent {
   readonly i18nKeys = I18N_KEYS;
-  readonly icons = RESOURCE_ICON_OPTIONS;
+  readonly limit = signal(batchSize);
   readonly query = signal('');
   private readonly data = inject<ResourceIconPickerDialogData>(MAT_DIALOG_DATA);
   readonly currentName = resourceIconName(this.data.value);
@@ -58,22 +86,37 @@ export class ResourceIconPickerDialogComponent {
     resourceIconStyle(this.data.value),
   );
   readonly filteredIcons = computed(() => {
-    const query = this.query().trim().toLowerCase();
-    const currentName = this.currentName;
-    const options =
-      currentName && !this.icons.includes(currentName as never)
-        ? [currentName, ...this.icons]
-        : this.icons;
-    return query
-      ? options.filter((icon) => icon.toLowerCase().includes(query))
-      : options;
+    const query = normalize(this.query());
+    if (!query) {
+      return this.currentName
+        ? [
+            this.currentName,
+            ...iconNames.filter((name) => name !== this.currentName),
+          ]
+        : iconNames;
+    }
+    const matches: string[][] = [[], [], [], []];
+    for (const { name, key } of catalog) {
+      const rank = matchRank(key, query);
+      if (rank >= 0) matches[rank].push(name);
+    }
+    return matches.flat();
   });
+  readonly visibleIcons = computed(() =>
+    this.filteredIcons().slice(0, this.limit()),
+  );
+
+  showMore(): void {
+    this.limit.update((limit) => limit + batchSize);
+  }
+
   private readonly dialogRef = inject(
     MatDialogRef<ResourceIconPickerDialogComponent>,
   );
 
-  searchChanged(event: Event): void {
-    this.query.set((event.target as HTMLInputElement).value);
+  searchChanged(value: string): void {
+    this.limit.set(batchSize);
+    this.query.set(value);
   }
 
   select(icon: string): void {

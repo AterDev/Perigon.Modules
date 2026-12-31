@@ -1,69 +1,7 @@
 <main class="explorer">
   <h1>{{ keys.menu.browse | translate }}</h1>
-  <form role="search" (ngSubmit)="pagination.search()">
-    <div class="search-box">
-      <mat-icon>search</mat-icon>
-      <input
-        #search
-        name="search"
-        type="search"
-        autocomplete="off"
-        aria-keyshortcuts="Control+k Meta+k"
-        [placeholder]="keys.browseSearch | translate"
-        [attr.aria-label]="keys.resourceSearch | translate"
-        [ngModel]="keyword()"
-        (ngModelChange)="type($event)"
-      />
-      <kbd>Ctrl + K</kbd>
-    </div>
+  <app-resource-search [options]="options()" (selected)="detail($event)" />
 
-    <div class="filters">
-      @for (group of groups(); track group.key) {
-        <fieldset>
-          <legend>{{ group.label | translate }}</legend>
-          <div class="choices">
-            <button
-              type="button"
-              [attr.aria-pressed]="!filters()[group.key]"
-              (click)="choose(group.key, null)"
-            >
-              {{ keys.common.all | translate }}
-            </button>
-            @for (item of group.items; track item.id) {
-              <button
-                type="button"
-                [attr.aria-pressed]="filters()[group.key] === item.id"
-                (click)="choose(group.key, item.id)"
-              >
-                @if (item.icon) {
-                  <mat-icon
-                    [style.color]="item.color"
-                    [class.resource-icon-fill]="style(item.icon) === 'fill'"
-                    >{{ icon(item.icon) }}</mat-icon
-                  >
-                }
-                {{ item.name }}
-              </button>
-            }
-          </div>
-        </fieldset>
-      }
-    </div>
-  </form>
-
-  <header>
-    <h2>
-      {{ keys.browseTitle | translate }}
-      @if (!failed() && !loading()) {
-        <span>{{ pagination.total() }}</span>
-      }
-    </h2>
-    @if (filtered()) {
-      <button mat-button (click)="reset()">
-        <mat-icon>restart_alt</mat-icon>{{ keys.browseReset | translate }}
-      </button>
-    }
-  </header>
   <section [attr.aria-busy]="loading()" aria-live="polite">
     @if (loading()) {
       <mat-spinner diameter="32" />
@@ -75,66 +13,105 @@
           {{ keys.refresh | translate }}
         </button>
       </div>
-    } @else if (!cards().length) {
-      <div class="notice">
-        <mat-icon>{{ filtered() ? "search_off" : "inventory_2" }}</mat-icon>
-        {{ (filtered() ? keys.browseNoMatch : keys.browseEmpty) | translate }}
-      </div>
     } @else {
-      <div class="cards">
-        @for (card of cards(); track card.id) {
-          <button
-            class="entry"
-            (click)="detail(card.id)"
-            aria-haspopup="dialog"
-          >
-            <span class="metadata">
-              <mat-icon
-                class="kind"
-                [style.color]="card.definitionColor"
-                [class.resource-icon-fill]="
-                  style(card.definitionIcon) === 'fill'
-                "
-              >
-                {{ icon(card.definitionIcon, "deployed_code") }}
-              </mat-icon>
-              <span>{{ card.definitionName }}</span>
-              <mat-icon
-                [matTooltip]="card.environmentName"
-                [style.color]="card.environmentColor"
-                [class.resource-icon-fill]="
-                  style(card.environmentIcon) === 'fill'
-                "
-              >
-                {{ icon(card.environmentIcon, "cloud") }}
-              </mat-icon>
-              <mat-icon
-                [matTooltip]="card.categoryName"
-                [style.color]="card.categoryColor"
-                [class.resource-icon-fill]="style(card.categoryIcon) === 'fill'"
-              >
-                {{ icon(card.categoryIcon, "category") }}
-              </mat-icon>
-              <span class="cdk-visually-hidden"
-                >{{ card.environmentName }} · {{ card.categoryName }}</span
-              >
-            </span>
-            <strong>{{ card.name }}</strong>
-            @if (card.description) {
-              <span class="description">{{ card.description }}</span>
-            }
-          </button>
+      @for (section of sections; track section.title) {
+        @if (section.pager === pagination || section.cards().length) {
+          <header>
+            <h2>
+              {{ section.title | translate }}
+              @if (!failed() && !loading()) {
+                <span>{{ section.pager.total() }}</span>
+              }
+            </h2>
+          </header>
+          @if (!section.cards().length) {
+            <div class="notice">
+              <mat-icon>inventory_2</mat-icon>
+              {{ keys.browseEmpty | translate }}
+            </div>
+          } @else {
+            <div class="cards">
+              @for (card of section.cards(); track card.id) {
+                <article class="entry">
+                  <button
+                    type="button"
+                    class="open-detail"
+                    (click)="detail(card.id)"
+                    aria-haspopup="dialog"
+                  >
+                    <span class="metadata">
+                      <mat-icon
+                        class="kind"
+                        [style.color]="card.definitionColor"
+                        [class.resource-icon-fill]="
+                          style(card.definitionIcon) === 'fill'
+                        "
+                      >
+                        {{ icon(card.definitionIcon, "deployed_code") }}
+                      </mat-icon>
+                      <span>{{ card.definitionName }}</span>
+                      <mat-icon
+                        [matTooltip]="card.environmentName"
+                        [style.color]="card.environmentColor"
+                        [class.resource-icon-fill]="
+                          style(card.environmentIcon) === 'fill'
+                        "
+                      >
+                        {{ icon(card.environmentIcon, "cloud") }}
+                      </mat-icon>
+                      <mat-icon
+                        [matTooltip]="card.categoryName"
+                        [style.color]="card.categoryColor"
+                        [class.resource-icon-fill]="
+                          style(card.categoryIcon) === 'fill'
+                        "
+                      >
+                        {{ icon(card.categoryIcon, "category") }}
+                      </mat-icon>
+                      <span class="cdk-visually-hidden"
+                        >{{ card.environmentName }} ·
+                        {{ card.categoryName }}</span
+                      >
+                    </span>
+                    <strong>{{ card.name }}</strong>
+                    @if (card.description) {
+                      <span class="description">{{ card.description }}</span>
+                    }
+                  </button>
+                  @let tip =
+                    (card.isFavorite ? keys.removeFavorite : keys.addFavorite)
+                      | translate;
+                  <button
+                    type="button"
+                    mat-icon-button
+                    class="favorite"
+                    [attr.aria-label]="tip + ' · ' + card.name"
+                    [attr.aria-pressed]="card.isFavorite"
+                    [matTooltip]="tip"
+                    [disabled]="pending().has(card.id)"
+                    (click)="toggleFavorite(card)"
+                  >
+                    <mat-icon
+                      [class.resource-icon-fill]="card.isFavorite"
+                      [class.resource-icon-outline]="!card.isFavorite"
+                      >star</mat-icon
+                    >
+                  </button>
+                </article>
+              }
+            </div>
+          }
+          @if (section.pager.total() > section.pager.pageSize && !failed()) {
+            <mat-paginator
+              [length]="section.pager.total()"
+              [pageIndex]="section.pager.pageIndex"
+              [pageSize]="section.pager.pageSize"
+              [hidePageSize]="true"
+              (page)="section.pager.change($event)"
+            />
+          }
         }
-      </div>
+      }
     }
   </section>
-  @if (pagination.total() > pagination.pageSize && !failed()) {
-    <mat-paginator
-      [length]="pagination.total()"
-      [pageIndex]="pagination.pageIndex"
-      [pageSize]="pagination.pageSize"
-      [hidePageSize]="true"
-      (page)="pagination.change($event)"
-    />
-  }
 </main>

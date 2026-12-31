@@ -156,3 +156,7 @@ AddResourceName 迁移按最近更新的有效“名称”“资源名称”或 
 ### 资源定义图标颜色
 
 迁移 `20261231070000000_AddResDefinitionColor` 为既有定义设置 `#3f51b5`。新增和更新接口接受六位十六进制 `color`，省略时新增使用默认值、更新保留原值。定义列表、浏览筛选选项返回 `color`，浏览卡片返回 `definitionColor`。
+
+### 图标搜索
+
+资源模块内置 Google Material Symbols Outlined 名称目录，常用项优先，按批次展示。搜索忽略大小写、空格、下划线和连字符，支持按顺序输入部分字母。更新目录时使用 `shared/icon-picker/material-symbols.ts` 中注明的 Google codepoints 文件第一列，并核对宿主字体版本。

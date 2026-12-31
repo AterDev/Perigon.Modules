@@ -1147,6 +1147,28 @@ public class ResourceModApiTests
             new UserFavoriteResourceAddDto { ResourceId = resource.Id });
         await Assert.That(duplicate.StatusCode).IsEqualTo(HttpStatusCode.Conflict);
 
+        async Task<JsonElement> BrowseCardsAsync(HttpClient client, bool favoritesOnly)
+        {
+            var page = await PostAsync<JsonDocument>(
+                client,
+                "/api/Resource/browse",
+                new ResourceBrowseFilterDto
+                {
+                    DefinitionId = fixture.Definition.Id,
+                    FavoritesOnly = favoritesOnly
+                },
+                HttpStatusCode.OK);
+            return page.RootElement.GetProperty("data");
+        }
+
+        var pinned = (await BrowseCardsAsync(ownerClient, true)).EnumerateArray().Single();
+        await Assert.That(pinned.GetProperty("id").GetGuid()).IsEqualTo(resource.Id);
+        await Assert.That(pinned.GetProperty("isFavorite").GetBoolean()).IsTrue();
+        await Assert.That(pinned.TryGetProperty("values", out _)).IsFalse();
+        var visibleCard = (await BrowseCardsAsync(ownerClient, false)).EnumerateArray().Single();
+        await Assert.That(visibleCard.GetProperty("isFavorite").GetBoolean()).IsTrue();
+        await Assert.That((await BrowseCardsAsync(otherClient, true)).GetArrayLength()).IsEqualTo(0);
+
         JsonDocument ownerMine = await PostAsync<JsonDocument>(
             ownerClient,
             "/api/UserFavoriteResource/mine",
@@ -1187,6 +1209,9 @@ public class ResourceModApiTests
         await Assert.That(otherFavorite.ResourceId).IsEqualTo(resource.Id);
 
         await DeleteAsync(ownerClient, $"/api/UserFavoriteResource/{resource.Id}", HttpStatusCode.OK);
+        await Assert.That((await BrowseCardsAsync(ownerClient, true)).GetArrayLength()).IsEqualTo(0);
+        var unpinned = (await BrowseCardsAsync(ownerClient, false)).EnumerateArray().Single();
+        await Assert.That(unpinned.GetProperty("isFavorite").GetBoolean()).IsFalse();
         JsonDocument ownerMineAfterRemove = await PostAsync<JsonDocument>(
             ownerClient,
             "/api/UserFavoriteResource/mine",

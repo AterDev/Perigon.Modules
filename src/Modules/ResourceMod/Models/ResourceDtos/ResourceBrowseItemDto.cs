@@ -5,6 +5,12 @@ namespace ResourceMod.Models.ResourceDtos;
 /// <summary>用户资源浏览卡片。</summary>
 public sealed class ResourceBrowseItemDto
 {
+    /// <summary>当前用户是否已收藏。</summary>
+    public bool IsFavorite
+    {
+        get; set;
+    }
+
     public Guid Id { get; set; }
     public required string Name { get; set; }
     public string? Description { get; set; }
