@@ -30,6 +30,8 @@ export interface ResourceBrowseItemDto {
   definitionName: string;
   /** definitionIcon */
   definitionIcon?: string | null;
+  /** definitionColor */
+  definitionColor: string;
   /** updatedTime */
   updatedTime: Date;
 }

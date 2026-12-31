@@ -1,5 +1,5 @@
-import { ResDefinitionPropertyItemDto } from './res-definition-property-item-dto.model';
-import { ResourceItemDto } from './resource-item-dto.model';
+import { ResDefinitionPropertyItemDto } from '../resource-mod/res-definition-property-item-dto.model';
+import { ResourceItemDto } from '../resource-mod/resource-item-dto.model';
 
 /**
  * 资源定义响应结构。
@@ -17,6 +17,8 @@ export interface ResDefinitionItemDto {
   name: string;
   /** Material Icons 图标名称，以字符串形式持久化。 */
   icon?: string | null;
+  /** 资源定义图标颜色。 */
+  color: string;
   /** 定义包含的属性，按关联排序。 */
   properties: ResDefinitionPropertyItemDto[];
   /** 使用此定义的资源。配置接口当前不填充此集合。 */

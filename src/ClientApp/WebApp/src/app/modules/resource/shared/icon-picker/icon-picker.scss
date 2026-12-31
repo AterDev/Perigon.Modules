@@ -1,3 +1,5 @@
+@use './icon-variants';
+
 .resource-icon-picker {
   display: flex;
   flex-wrap: wrap;
@@ -21,7 +23,7 @@
   padding-inline: 0.75rem;
   border: 1px solid var(--mat-sys-outline-variant);
   border-radius: 0.5rem;
-  color: var(--mat-sys-on-surface);
+  color: var(--resource-icon-color, var(--mat-sys-on-surface));
 }
 
 .resource-selected-icon-empty {

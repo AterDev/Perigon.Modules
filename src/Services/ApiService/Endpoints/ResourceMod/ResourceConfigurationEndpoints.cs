@@ -40,8 +40,8 @@ public sealed class ResourceConfigurationEndpoints : RestEndpointBase
         group.MapPost("definitions", AddDefinitionAsync);
         group.MapPut("definitions/{id:guid}", UpdateDefinitionAsync);
         group.MapDelete("definitions/{id:guid}", DeleteDefinitionAsync);
-        group.MapGet("permissions", PermissionsAsync);
-        group.MapPut("permissions", SetPermissionsAsync);
+        group.MapGet("permissions", PermissionsAsync).RequireAuthorization(WebConst.AdminUser);
+        group.MapPut("permissions", SetPermissionsAsync).RequireAuthorization(WebConst.AdminUser);
     }
 
     /// <summary>查询资源环境。</summary>
@@ -174,14 +174,14 @@ public sealed class ResourceConfigurationEndpoints : RestEndpointBase
         return manager.DeleteDefinitionAsync(id);
     }
 
-    /// <summary>查询资源分类权限。</summary>
-    public static async Task<List<ResPermissionItemDto>> PermissionsAsync(Guid environmentId, Guid categoryId, ResourceConfigurationManager manager)
+    /// <summary>查询指定角色的环境及分类授权。</summary>
+    public static Task<ResPermissionItemDto> PermissionsAsync(Guid roleId, ResourceConfigurationManager manager)
     {
-        var entities = await manager.GetPermissionsAsync(environmentId, categoryId);
-        return entities.Select(ResPermissionItemDto.FromEntity).ToList();
+        return manager.GetPermissionsAsync(roleId);
     }
-    /// <summary>设置资源分类权限。</summary>
-    public static Task SetPermissionsAsync(ResPermissionUpdateDto input, ResourceConfigurationManager manager)
+
+    /// <summary>替换当前角色的全部环境与分类组合，任一列表为空时清空授权。</summary>
+    public static Task<bool> SetPermissionsAsync(ResPermissionUpdateDto input, ResourceConfigurationManager manager)
     {
         return manager.SetPermissionsAsync(input);
     }

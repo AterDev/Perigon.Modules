@@ -1,4 +1,5 @@
 using Share;
+using Perigon.PostgreSQL.RawSql;
 using EntityFramework.AppDbFactory;
 using Microsoft.AspNetCore.Http;
 using Perigon.PostgreSQL;
@@ -343,6 +344,7 @@ public partial class ResourceConfigurationManager(
         {
             Name = input.Name.Trim(),
             Icon = input.Icon,
+            Color = input.Color ?? "#3f51b5",
         };
 
         foreach (DefinitionPropertySelection selection in selections)
@@ -383,6 +385,7 @@ public partial class ResourceConfigurationManager(
 
         entity.Name = input.Name.Trim();
         entity.Icon = input.Icon;
+        var color = input.Color ?? entity.Color;
 
         HashSet<Guid> retainedIds = [.. selections.Select(selection => selection.Property.Id)];
         List<ResDefinitionPropertyMap> removed = [.. entity.PropertyMaps.Where(map => !retainedIds.Contains(map.PropertyId))];
@@ -434,7 +437,8 @@ public partial class ResourceConfigurationManager(
         await _dbContext.ResDefinitions.Where(item => item.Id == id)
             .ExecuteUpdateAsync(s => s
                 .Set(item => item.Name, name)
-                .Set(item => item.Icon, input.Icon));
+                .Set(item => item.Icon, input.Icon)
+                .Set(item => item.Color, color));
 
         return ToDefinitionItemDto(await GetDefinitionAsync(entity.Id));
     }
@@ -689,51 +693,63 @@ public partial class ResourceConfigurationManager(
 
     private sealed record DefinitionPropertySelection(ResDefinitionProperty Property, int Sort);
 
-    public async Task<List<ResPermission>> GetPermissionsAsync(Guid environmentId, Guid categoryId)
+    public async Task<ResPermissionItemDto> GetPermissionsAsync(Guid roleId)
     {
-        return await _dbContext.ResPermissions
-            .Where(p =>
-                p.EnvironmentId == environmentId &&
-                p.CategoryId == categoryId)
-            .ToListAsync();
-    }
-
-    public async Task SetPermissionsAsync(ResPermissionUpdateDto input)
-    {
-        EnsureAdmin();
-
-        var environmentExists = await _dbContext.ResEnvironments.AnyAsync(e =>
-            e.Id == input.EnvironmentId);
-        var categoryExists = await _dbContext.ResCategories.AnyAsync(c =>
-            c.Id == input.CategoryId);
-        if (!environmentExists || !categoryExists)
-        {
-            throw new BusinessException(Localizer.Resource_EnvironmentOrCategoryNotFound, StatusCodes.Status400BadRequest);
-        }
-
-        var roleIds = input.RoleIds.Distinct().ToList();
-        // RoleId is an opaque identifier owned by the role provider module.
-        // ResourceMod stores and compares it but must not query that module's entities.
-
-        var existing = await GetPermissionsAsync(input.EnvironmentId, input.CategoryId);
-        List<ResPermission> permissions = [.. roleIds.Select(roleId => new ResPermission
+        EnsurePermissionAdmin(roleId);
+        var grants = await _dbContext.ResPermissions.Where(p => p.RoleId == roleId).ToListAsync();
+        var environments = grants.Select(p => p.EnvironmentId).Distinct().ToList();
+        var categories = grants.Select(p => p.CategoryId).Distinct().ToList();
+        return new ResPermissionItemDto
         {
             RoleId = roleId,
-            EnvironmentId = input.EnvironmentId,
-            CategoryId = input.CategoryId,
-        })];
-        await _dbContext.TransactionAsync(async _ =>
+            EnvironmentIds = environments,
+            CategoryIds = categories,
+            HasPartialAccess = grants.DistinctBy(p => (p.EnvironmentId, p.CategoryId)).Count()
+                < (long)environments.Count * categories.Count
+        };
+    }
+
+    public Task<bool> SetPermissionsAsync(ResPermissionUpdateDto input)
+    {
+        EnsurePermissionAdmin(input.RoleId);
+        Guid[] environments = [.. input.EnvironmentIds.Distinct()];
+        Guid[] categories = [.. input.CategoryIds.Distinct()];
+        return _dbContext.TransactionAsync(async ct =>
         {
-            if (existing.Count != 0)
+            // 串行化同一角色的替换，即使该角色尚无授权记录。
+            await _dbContext.SqlCommand(
+                $"SELECT pg_advisory_xact_lock(hashtextextended({input.RoleId}::text, 17))").ExecuteAsync();
+            if (await _dbContext.ResEnvironments.Where(e => environments.Contains(e.Id)).CountAsync() != environments.Length
+                || await _dbContext.ResCategories.Where(c => categories.Contains(c.Id)).CountAsync() != categories.Length)
             {
-                await _dbContext.ResPermissions.Where(item => item.EnvironmentId == input.EnvironmentId && item.CategoryId == input.CategoryId)
-                    .ExecuteDeleteAsync(cancellationToken: _);
+                throw new BusinessException(Localizer.Resource_EnvironmentOrCategoryNotFound, StatusCodes.Status400BadRequest);
             }
-            if (permissions.Count != 0)
+
+            await _dbContext.ResPermissions.Where(p => p.RoleId == input.RoleId)
+                .ExecuteDeleteAsync(cancellationToken: ct);
+            if (environments.Length > 0 && categories.Length > 0)
             {
-                await _dbContext.ResPermissions.BulkInsertAsync(permissions, cancellationToken: _);
+                var grants = environments.SelectMany(environmentId => categories.Select(categoryId => new ResPermission
+                {
+                    RoleId = input.RoleId,
+                    EnvironmentId = environmentId,
+                    CategoryId = categoryId
+                }));
+                await _dbContext.ResPermissions.BulkInsertAsync(grants.ToList(), cancellationToken: ct);
             }
+
+            return true;
         });
+    }
+
+    private void EnsurePermissionAdmin(Guid roleId)
+    {
+        EnsureAdmin();
+        // 角色由宿主提供，模块仅依赖其标识。
+        if (roleId == Guid.Empty)
+        {
+            throw new BusinessException(Localizer.Resource_RoleRequired, StatusCodes.Status400BadRequest);
+        }
     }
 
     public override Task<bool> HasPermissionAsync(Guid id)

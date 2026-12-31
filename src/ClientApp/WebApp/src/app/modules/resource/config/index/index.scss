@@ -1,0 +1,135 @@
+.configuration-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem;
+}
+
+.configuration-column {
+  min-width: 0;
+}
+
+.configuration-column strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.configuration-column button {
+  flex-shrink: 0;
+}
+
+.permission-workspace {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.8fr) repeat(2, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.permission-panel {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 0.75rem;
+  background: var(--mat-sys-surface-container-low);
+}
+
+.permission-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  span {
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.875rem;
+  }
+}
+
+.permission-role-list,
+.permission-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-height: 32rem;
+  overflow: auto;
+}
+
+.permission-role {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: var(--mat-sys-on-surface);
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover,
+  &.selected {
+    background: var(--mat-sys-secondary-container);
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.65;
+  }
+
+  &.selected {
+    color: var(--mat-sys-on-secondary-container);
+    font-weight: 600;
+  }
+
+  mat-icon {
+    flex: 0 0 auto;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.permission-checklist mat-checkbox {
+  min-height: 2.25rem;
+
+  mat-icon {
+    margin-inline-end: 0.375rem;
+    vertical-align: middle;
+  }
+}
+
+.permission-warning {
+  margin: 0 0 0.75rem;
+  color: var(--mat-sys-error);
+}
+
+.permission-hint {
+  margin: 0 0 0.75rem;
+}
+
+.permission-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding: 0.75rem 0;
+}
+
+@media (max-width: 900px) {
+  .permission-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .permission-role-list,
+  .permission-checklist {
+    max-height: 16rem;
+  }
+}

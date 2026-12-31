@@ -17,6 +17,8 @@ public sealed class ResourceEndpoints : RestEndpointBase
         group.MapGet("browse-options", BrowseOptionsAsync);
         group.MapGet("{id}", DetailAsync);
         group.MapPost("", AddAsync);
+        group.MapPatch("batch", BatchUpdateAsync).RequireAuthorization(WebConst.AdminUser);
+        group.MapPost("batch-delete", BatchDeleteAsync).RequireAuthorization(WebConst.AdminUser);
         group.MapPatch("{id}", UpdateAsync);
         group.MapDelete("{id}", DeleteAsync);
     }
@@ -58,6 +60,18 @@ public sealed class ResourceEndpoints : RestEndpointBase
         return TypedResults.Created(
             $"/api/Resource/{resource.Id}",
             ResourceCreatedDto.FromEntity(resource));
+    }
+
+    /// <summary>批量设置资源环境、分类或两者，返回处理的资源数。</summary>
+    public static Task<int> BatchUpdateAsync(ResourceBatchUpdateDto input, ResourceManager manager)
+    {
+        return manager.BatchUpdateAsync(input);
+    }
+
+    /// <summary>批量软删除资源，返回删除的资源数。</summary>
+    public static Task<int> BatchDeleteAsync(ResourceBatchDeleteDto input, ResourceManager manager)
+    {
+        return manager.BatchDeleteAsync(input);
     }
 
     /// <summary>更新资源。</summary>

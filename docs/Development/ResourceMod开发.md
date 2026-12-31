@@ -57,7 +57,7 @@ AddResourceName 迁移按最近更新的有效“名称”“资源名称”或 
 - 环境、分类、标签和资源定义选择列表；资源定义选择项带其有效属性。
 - `GET groups?categoryId=`，只返回指定分类的分组；未选分类时不返回分组。
 - `GET system-roles` 或等价的模块选择接口，返回当前租户可授权的 `SystemRole` 项；不得让前端通过用户列表推导角色。
-- `GET permissions?environmentId=&categoryId=` 返回该组合的角色授权列表；保存授权使用以环境、分类和完整 `RoleIds` 为输入的替换式请求，事务内删除旧授权并写入去重后的新授权。
+- `GET permissions?roleId=` 返回该角色的环境、分类 ID 列表和旧授权是否只覆盖部分组合（`hasPartialAccess`）。`PUT permissions` 接收 `roleId`、`environmentIds`、`categoryIds`，在事务中按角色替换为去重后的全部组合。任一列表为空时清空该角色的授权。
 
 资源列表 `FilterDto` 支持资源名称关键字、`EnvironmentId`、`CategoryId`、`GroupId`、`DefinitionId`、标签名称和标准分页/排序。列表必须用投影和分页，不返回全部动态值；详情接口才返回完整 `ResValue` 集合。
 
@@ -122,7 +122,7 @@ AddResourceName 迁移按最近更新的有效“名称”“资源名称”或 
 
 - 环境、分类、分组、标签均为可筛选列表加新增/编辑对话框；分类编辑字段使用 `CatalogCode`。分组表单先选分类，图标和颜色控件与其他配置复用。
 - 定义标签页显示定义列表和属性编辑器。属性以可增删、排序的表单数组展示，每行配置名称、类型、必填和最大长度；属性仍被资源值引用时禁用删除并提示后端原因。
-- 权限标签页先选择环境和分类，再加载该组合的授权角色和系统角色候选项；使用多选角色控件，保存采用完整替换。页面展示当前组合、已授权角色数、加载/空态/保存反馈；切换环境或分类前未保存修改需确认。
+- 角色授权页分角色、环境、分类三列。选中角色后回显勾选项，未选择角色时禁用保存。清空授权或将旧的部分组合扩展为全部组合时需要确认。
 - 图标输入使用 Material Icons 名称搜索与选择，保存名称而非 SVG；颜色提供灰、蓝、绿、黄、紫、橙、青、粉八个预设和原生颜色选择器。提交统一保存 CSS 颜色值，API 仍按最大 20 字符约束校验。
 
 ### 4.4 我的资源与公开申请审核
@@ -152,3 +152,7 @@ AddResourceName 迁移按最近更新的有效“名称”“资源名称”或 
 | 前端流程 | 管理员完成资源新建、内联建分组/标签、定义切换、授权配置；普通用户访问只读资源页。 | 路由、菜单、i18n、生成客户端调用和页面反馈正确；普通用户无写控件且只看见 API 允许的数据。 |
 
 本轮在既有 `Initial` 迁移基础上通过 `scripts/EFMigrations.ps1 -Name AddUserFavoriteResource` 生成收藏表迁移，并通过 `dotnet build Perigon.Modules.slnx --no-restore`、`scripts/GenSwagger.ps1 -ServiceName AdminService -DocumentName v1`、`perigon generate request <swagger.json> <WebApp/src/app> -t angular`、`pnpm build` 和 `dotnet test --project test/ApiTest/ApiTest.csproj --no-restore --maximum-parallel-tests 1` 验证；集成测试 29 项全部通过。由于验证宿主默认只初始化管理员账号，用户资源和收藏 API 测试通过现有 `SystemUser` 管理接口创建带 `User` 角色的测试用户并走真实登录流程，再验证普通用户的 `UserContext`、租户和授权行为。生成的 Swagger 文件是请求代码生成的临时输入，不作为模块运行时契约手工维护。
+
+### 资源定义图标颜色
+
+迁移 `20261231070000000_AddResDefinitionColor` 为既有定义设置 `#3f51b5`。新增和更新接口接受六位十六进制 `color`，省略时新增使用默认值、更新保留原值。定义列表、浏览筛选选项返回 `color`，浏览卡片返回 `definitionColor`。

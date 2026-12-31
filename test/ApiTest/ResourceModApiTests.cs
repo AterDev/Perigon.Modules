@@ -538,14 +538,16 @@ public class ResourceModApiTests
         ResDefinitionItemDto updated = await PutAsync<ResDefinitionItemDto>(
             client,
             $"/api/ResourceConfiguration/definitions/{definition.Id}",
-            new ResDefinitionAddDto
+            new ResDefinitionUpdateDto
             {
                 Name = definition.Name,
+                Color = "#aa6611",
                 Icon = definition.Icon,
                 Properties = properties
             },
             HttpStatusCode.OK);
 
+        await Assert.That(updated.Color).IsEqualTo("#aa6611");
         await Assert.That(updated.Properties.Any(property => property.Name == $"Host-{suffix}")).IsTrue();
         await DeleteAsync(client, $"/api/ResourceConfiguration/definitions/{definition.Id}", HttpStatusCode.OK);
     }
@@ -662,6 +664,155 @@ public class ResourceModApiTests
 
     [ClassDataSource<TestHttpClientData>(Shared = SharedType.None)]
     [Test]
+    public async Task ResourceBatchApis_ShouldUpdateRelationsDeleteResourcesAndValidateAtomically(
+        TestHttpClientData data)
+    {
+        HttpClient client = data.HttpClient;
+        ResourceFixture fixture = await CreateFixtureAsync(client);
+        ResEnvironment targetEnvironment = await PostAsync<ResEnvironment>(
+            client,
+            "/api/ResourceConfiguration/environments",
+            new ResEnvironmentAddDto { Name = $"BatchEnvironment-{Guid.CreateVersion7():N}", Icon = "public", Color = "#123456" },
+            HttpStatusCode.OK);
+        ResCategory targetCategory = await PostAsync<ResCategory>(
+            client,
+            "/api/ResourceConfiguration/categories",
+            new ResCategoryAddDto
+            {
+                Name = $"BatchCategory-{Guid.CreateVersion7():N}",
+                CatalogCode = $"batch-category-{Guid.CreateVersion7():N}",
+                Icon = "category",
+                Color = "#654321"
+            },
+            HttpStatusCode.OK);
+        List<Guid> resourceIds = [];
+
+        try
+        {
+            foreach (string suffix in new[] { "one", "two" })
+            {
+                ResourceCreatedDto created = await PostAsync<ResourceCreatedDto>(
+                    client,
+                    "/api/Resource",
+                    new ResourceAddDto
+                    {
+                        Name = $"Batch-{suffix}-{Guid.CreateVersion7():N}",
+                        EnvironmentId = fixture.Environment.Id,
+                        CategoryId = fixture.Category.Id,
+                        GroupId = fixture.Group.Id,
+                        DefinitionId = fixture.Definition.Id,
+                        Values = fixture.Values
+                    },
+                    HttpStatusCode.Created);
+                resourceIds.Add(created.Id);
+            }
+
+            int moved = await PatchBatchAsync(client, new ResourceBatchUpdateDto
+            {
+                Ids = resourceIds,
+                EnvironmentId = targetEnvironment.Id
+            }, HttpStatusCode.OK);
+            await Assert.That(moved).IsEqualTo(2);
+            await PatchBatchAsync(client, new ResourceBatchUpdateDto
+            {
+                Ids = resourceIds,
+                CategoryId = fixture.Category.Id
+            }, HttpStatusCode.OK);
+            ResourceDetailDto preserved = await GetAsync<ResourceDetailDto>(
+                client, $"/api/Resource/{resourceIds[0]}", HttpStatusCode.OK);
+            await Assert.That(preserved.EnvironmentId).IsEqualTo(targetEnvironment.Id);
+            await Assert.That(preserved.GroupId).IsEqualTo(fixture.Group.Id);
+            await Assert.That(preserved.Values.Count).IsEqualTo(fixture.Values.Count);
+
+            int updatedCount = await PatchBatchAsync(
+                client,
+                new ResourceBatchUpdateDto
+                {
+                    Ids = [resourceIds[0], resourceIds[1], resourceIds[0]],
+                    EnvironmentId = targetEnvironment.Id,
+                    CategoryId = targetCategory.Id
+                },
+                HttpStatusCode.OK);
+            await Assert.That(updatedCount).IsEqualTo(2);
+
+            foreach (Guid id in resourceIds)
+            {
+                ResourceDetailDto detail = await GetAsync<ResourceDetailDto>(
+                    client,
+                    $"/api/Resource/{id}",
+                    HttpStatusCode.OK);
+                await Assert.That(detail.EnvironmentId).IsEqualTo(targetEnvironment.Id);
+                await Assert.That(detail.CategoryId).IsEqualTo(targetCategory.Id);
+                await Assert.That(detail.GroupId).IsNull();
+            }
+
+            Guid missingId = Guid.CreateVersion7();
+            using HttpResponseMessage missing = await client.PatchAsJsonAsync(
+                "/api/Resource/batch",
+                new ResourceBatchUpdateDto
+                {
+                    Ids = [resourceIds[0], missingId],
+                    EnvironmentId = fixture.Environment.Id
+                });
+            await Assert.That(missing.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+            ResourceDetailDto unchanged = await GetAsync<ResourceDetailDto>(
+                client,
+                $"/api/Resource/{resourceIds[0]}",
+                HttpStatusCode.OK);
+            await Assert.That(unchanged.EnvironmentId).IsEqualTo(targetEnvironment.Id);
+
+            foreach (object invalid in new object[]
+            {
+                new ResourceBatchUpdateDto { Ids = [], EnvironmentId = fixture.Environment.Id },
+                new ResourceBatchUpdateDto { Ids = resourceIds, CategoryId = missingId },
+                new ResourceBatchUpdateDto { Ids = resourceIds, EnvironmentId = missingId },
+                new ResourceBatchUpdateDto { Ids = resourceIds, EnvironmentId = null, CategoryId = null },
+                new ResourceBatchUpdateDto { Ids = Enumerable.Range(0, 101).Select(_ => Guid.CreateVersion7()).ToList(), EnvironmentId = fixture.Environment.Id },
+            })
+            {
+                using HttpResponseMessage response = await client.PatchAsJsonAsync(
+                    "/api/Resource/batch", invalid);
+                await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+            }
+
+            (HttpClient userClient, _) = await data.CreateSysUserClientAsync();
+            using HttpResponseMessage forbidden = await userClient.PatchAsJsonAsync(
+                "/api/Resource/batch",
+                new ResourceBatchUpdateDto { Ids = resourceIds, EnvironmentId = fixture.Environment.Id });
+            await Assert.That(forbidden.StatusCode).IsIn(HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized);
+
+            using HttpResponseMessage forbiddenDelete = await userClient.PostAsJsonAsync(
+                "/api/Resource/batch-delete", new ResourceBatchDeleteDto { Ids = resourceIds });
+            await Assert.That(forbiddenDelete.StatusCode).IsEqualTo(HttpStatusCode.Forbidden);
+            using HttpResponseMessage missingDelete = await client.PostAsJsonAsync(
+                "/api/Resource/batch-delete", new ResourceBatchDeleteDto { Ids = [resourceIds[0], missingId] });
+            await Assert.That(missingDelete.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+
+            int deletedCount = await PostAsync<int>(
+                client,
+                "/api/Resource/batch-delete",
+                new ResourceBatchDeleteDto { Ids = [resourceIds[0], resourceIds[1], resourceIds[0]] },
+                HttpStatusCode.OK);
+            await Assert.That(deletedCount).IsEqualTo(2);
+            foreach (Guid id in resourceIds)
+            {
+                using HttpResponseMessage deleted = await client.GetAsync($"/api/Resource/{id}");
+                await Assert.That(deleted.StatusCode).IsEqualTo(HttpStatusCode.Forbidden);
+            }
+        }
+        finally
+        {
+            foreach (Guid id in resourceIds)
+            {
+                using HttpResponseMessage cleanup = await client.DeleteAsync($"/api/Resource/{id}");
+                await Assert.That(cleanup.StatusCode).IsIn(HttpStatusCode.OK, HttpStatusCode.NotFound);
+            }
+        }
+    }
+
+    [ClassDataSource<TestHttpClientData>(Shared = SharedType.None)]
+    [Test]
+    [NotInParallel("resource-user-role-permissions")]
     public async Task ResourceAndFavoriteLists_ShouldPageVisibleRows(
         TestHttpClientData data)
     {
@@ -670,6 +821,7 @@ public class ResourceModApiTests
         ResourceFixture fixture = await CreateFixtureAsync(adminClient);
         string searchKey = $"page-resource-{Guid.CreateVersion7():N}";
         List<Guid> resourceIds = [];
+        Guid? userRoleId = null;
 
         try
         {
@@ -718,16 +870,16 @@ public class ResourceModApiTests
                 "/api/SysRole/filter",
                 new SysRoleFilterDto { NameValue = "User", PageSize = 100 },
                 HttpStatusCode.OK);
-            Guid userRoleId = roleList.RootElement.GetProperty("data").EnumerateArray()
+            userRoleId = roleList.RootElement.GetProperty("data").EnumerateArray()
                 .Single(item => item.GetProperty("nameValue").GetString() == "User")
                 .GetProperty("id").GetGuid();
             using (HttpResponseMessage setPermissions = await adminClient.PutAsJsonAsync(
                 "/api/ResourceConfiguration/permissions",
                 new ResPermissionUpdateDto
                 {
-                    EnvironmentId = fixture.Environment.Id,
-                    CategoryId = fixture.Category.Id,
-                    RoleIds = [userRoleId]
+                    RoleId = userRoleId.Value,
+                    EnvironmentIds = [fixture.Environment.Id],
+                    CategoryIds = [fixture.Category.Id]
                 }))
             {
                 await Assert.That(setPermissions.StatusCode).IsEqualTo(HttpStatusCode.OK);
@@ -771,15 +923,16 @@ public class ResourceModApiTests
                 await DeleteAsync(adminClient, $"/api/Resource/{resourceId}", HttpStatusCode.OK);
             }
 
-            using (HttpResponseMessage clearPermissions = await adminClient.PutAsJsonAsync(
-                "/api/ResourceConfiguration/permissions",
-                new ResPermissionUpdateDto
-                {
-                    EnvironmentId = fixture.Environment.Id,
-                    CategoryId = fixture.Category.Id,
-                    RoleIds = []
-                }))
+            if (userRoleId.HasValue)
             {
+                using HttpResponseMessage clearPermissions = await adminClient.PutAsJsonAsync(
+                    "/api/ResourceConfiguration/permissions",
+                    new ResPermissionUpdateDto
+                    {
+                        RoleId = userRoleId.Value,
+                        EnvironmentIds = [],
+                        CategoryIds = []
+                    });
                 await Assert.That(clearPermissions.StatusCode).IsEqualTo(HttpStatusCode.OK);
             }
         }
@@ -933,6 +1086,7 @@ public class ResourceModApiTests
 
     [ClassDataSource<TestHttpClientData>(Shared = SharedType.None)]
     [Test]
+    [NotInParallel("resource-user-role-permissions")]
     public async Task UserFavoriteResourceApis_ShouldRestrictToVisibleResourcesAndSupportCancellation(
         TestHttpClientData data)
     {
@@ -975,9 +1129,9 @@ public class ResourceModApiTests
             "/api/ResourceConfiguration/permissions",
             new ResPermissionUpdateDto
             {
-                EnvironmentId = fixture.Environment.Id,
-                CategoryId = fixture.Category.Id,
-                RoleIds = [userRoleId]
+                RoleId = userRoleId,
+                EnvironmentIds = [fixture.Environment.Id],
+                CategoryIds = [fixture.Category.Id]
             });
         await Assert.That(setPermissions.StatusCode).IsEqualTo(HttpStatusCode.OK);
 
@@ -1059,9 +1213,9 @@ public class ResourceModApiTests
             "/api/ResourceConfiguration/permissions",
             new ResPermissionUpdateDto
             {
-                EnvironmentId = fixture.Environment.Id,
-                CategoryId = fixture.Category.Id,
-                RoleIds = []
+                RoleId = userRoleId,
+                EnvironmentIds = [],
+                CategoryIds = []
             });
         await Assert.That(clearPermissions.StatusCode).IsEqualTo(HttpStatusCode.OK);
         await DeleteAsync(adminClient, $"/api/Resource/{resource.Id}", HttpStatusCode.OK);
@@ -1069,6 +1223,7 @@ public class ResourceModApiTests
 
     [ClassDataSource<TestHttpClientData>(Shared = SharedType.None)]
     [Test]
+    [NotInParallel("resource-user-role-permissions")]
     public async Task ResourceBrowse_ShouldApplyPermissionsAndReturnPrivacySafeCards(
         TestHttpClientData data)
     {
@@ -1087,6 +1242,7 @@ public class ResourceModApiTests
                 Values = fixture.Values
             },
             HttpStatusCode.Created);
+        Guid? userRoleId = null;
 
         try
         {
@@ -1116,7 +1272,7 @@ public class ResourceModApiTests
                 "/api/SysRole/filter",
                 new SysRoleFilterDto { NameValue = "User", PageSize = 100 },
                 HttpStatusCode.OK);
-            Guid userRoleId = roleList.RootElement.GetProperty("data").EnumerateArray()
+            userRoleId = roleList.RootElement.GetProperty("data").EnumerateArray()
                 .Single(item => item.GetProperty("nameValue").GetString() == "User")
                 .GetProperty("id")
                 .GetGuid();
@@ -1125,9 +1281,9 @@ public class ResourceModApiTests
                 "/api/ResourceConfiguration/permissions",
                 new ResPermissionUpdateDto
                 {
-                    EnvironmentId = fixture.Environment.Id,
-                    CategoryId = fixture.Category.Id,
-                    RoleIds = [userRoleId]
+                    RoleId = userRoleId.Value,
+                    EnvironmentIds = [fixture.Environment.Id],
+                    CategoryIds = [fixture.Category.Id]
                 });
             await Assert.That(setPermissions.StatusCode).IsEqualTo(HttpStatusCode.OK);
 
@@ -1136,7 +1292,7 @@ public class ResourceModApiTests
                 "/api/Resource/browse-options",
                 HttpStatusCode.OK);
             await Assert.That(options.Environments.Any(item => item.Id == fixture.Environment.Id)).IsTrue();
-            await Assert.That(options.Definitions.Any(item => item.Id == fixture.Definition.Id)).IsTrue();
+            await Assert.That(options.Definitions.Single(item => item.Id == fixture.Definition.Id).Color).IsEqualTo("#247abc");
             await Assert.That(options.Categories.Any(item => item.Id == fixture.Category.Id)).IsTrue();
 
             JsonDocument page = await PostAsync<JsonDocument>(
@@ -1156,6 +1312,7 @@ public class ResourceModApiTests
             await Assert.That(card.Name).IsEqualTo("Browse-visible-resource");
             await Assert.That(card.EnvironmentName).IsEqualTo(fixture.Environment.Name);
             await Assert.That(card.CategoryName).IsEqualTo(fixture.Category.Name);
+            await Assert.That(card.DefinitionColor).IsEqualTo("#247abc");
             await Assert.That(card.DefinitionName).IsEqualTo(fixture.Definition.Name);
             await Assert.That(card.Description).IsEqualTo("团队文档入口");
 
@@ -1184,15 +1341,18 @@ public class ResourceModApiTests
         finally
         {
             await DeleteAsync(adminClient, $"/api/Resource/{created.Id}", HttpStatusCode.OK);
-            using HttpResponseMessage clearPermissions = await adminClient.PutAsJsonAsync(
-                "/api/ResourceConfiguration/permissions",
-                new ResPermissionUpdateDto
-                {
-                    EnvironmentId = fixture.Environment.Id,
-                    CategoryId = fixture.Category.Id,
-                    RoleIds = []
-                });
-            await Assert.That(clearPermissions.StatusCode).IsEqualTo(HttpStatusCode.OK);
+            if (userRoleId.HasValue)
+            {
+                using HttpResponseMessage clearPermissions = await adminClient.PutAsJsonAsync(
+                    "/api/ResourceConfiguration/permissions",
+                    new ResPermissionUpdateDto
+                    {
+                        RoleId = userRoleId.Value,
+                        EnvironmentIds = [],
+                        CategoryIds = []
+                    });
+                await Assert.That(clearPermissions.StatusCode).IsEqualTo(HttpStatusCode.OK);
+            }
         }
     }
 
@@ -1316,7 +1476,8 @@ public class ResourceModApiTests
 
     [ClassDataSource<TestHttpClientData>(Shared = SharedType.None)]
     [Test]
-    public async Task PermissionApi_ShouldReplaceRolesForEnvironmentAndCategory(TestHttpClientData data)
+    [NotInParallel("resource-user-role-permissions")]
+    public async Task PermissionApi_ShouldReplaceRoleEnvironmentAndCategorySelections(TestHttpClientData data)
     {
         HttpClient client = data.HttpClient;
         ResourceFixture fixture = await CreateFixtureAsync(client);
@@ -1325,37 +1486,109 @@ public class ResourceModApiTests
             "/api/SysRole/filter",
             new SysRoleFilterDto { PageSize = 20 },
             HttpStatusCode.OK);
-        Guid roleId = roleList.RootElement.GetProperty("data").EnumerateArray().First()
-            .GetProperty("id").GetGuid();
+        Guid[] roleIds = roleList.RootElement.GetProperty("data").EnumerateArray()
+            .Select(item => item.GetProperty("id").GetGuid())
+            .Distinct()
+            .Take(2)
+            .ToArray();
+        await Assert.That(roleIds.Length).IsEqualTo(2);
+        Guid roleId = roleIds[0];
+        Guid otherRoleId = roleIds[1];
+
+        ResEnvironment secondEnvironment = await PostAsync<ResEnvironment>(
+            client,
+            "/api/ResourceConfiguration/environments",
+            new ResEnvironmentAddDto
+            {
+                Name = $"PermissionEnvironment-{Guid.CreateVersion7():N}",
+                Icon = "cloud",
+                Color = "#123456"
+            },
+            HttpStatusCode.OK);
+        ResCategory secondCategory = await PostAsync<ResCategory>(
+            client,
+            "/api/ResourceConfiguration/categories",
+            new ResCategoryAddDto
+            {
+                Name = $"PermissionCategory-{Guid.CreateVersion7():N}",
+                CatalogCode = $"permission-category-{Guid.CreateVersion7():N}",
+                Icon = "category",
+                Color = "#654321"
+            },
+            HttpStatusCode.OK);
 
         HttpResponseMessage setResponse = await client.PutAsJsonAsync(
             "/api/ResourceConfiguration/permissions",
             new ResPermissionUpdateDto
             {
-                EnvironmentId = fixture.Environment.Id,
-                CategoryId = fixture.Category.Id,
-                RoleIds = [roleId, roleId]
+                RoleId = roleId,
+                EnvironmentIds = [fixture.Environment.Id, secondEnvironment.Id, fixture.Environment.Id],
+                CategoryIds = [fixture.Category.Id, secondCategory.Id]
             });
         await Assert.That(setResponse.StatusCode).IsEqualTo(HttpStatusCode.OK);
 
-        List<ResPermission>? permissions = await GetAsync<List<ResPermission>>(
+        ResPermissionItemDto permissions = await GetAsync<ResPermissionItemDto>(
             client,
-            $"/api/ResourceConfiguration/permissions?environmentId={fixture.Environment.Id}&categoryId={fixture.Category.Id}",
+            $"/api/ResourceConfiguration/permissions?roleId={roleId}",
             HttpStatusCode.OK);
-        await Assert.That(permissions).IsNotNull();
-        await Assert.That(permissions!.Count).IsEqualTo(1);
-        await Assert.That(permissions[0].RoleId).IsEqualTo(roleId);
+        await Assert.That(permissions.RoleId).IsEqualTo(roleId);
+        await Assert.That(permissions.EnvironmentIds).IsEquivalentTo([fixture.Environment.Id, secondEnvironment.Id]);
+        await Assert.That(permissions.CategoryIds).IsEquivalentTo([fixture.Category.Id, secondCategory.Id]);
+        await Assert.That(permissions.HasPartialAccess).IsFalse();
+
+        HttpResponseMessage setOtherResponse = await client.PutAsJsonAsync(
+            "/api/ResourceConfiguration/permissions",
+            new ResPermissionUpdateDto
+            {
+                RoleId = otherRoleId,
+                EnvironmentIds = [fixture.Environment.Id],
+                CategoryIds = [fixture.Category.Id]
+            });
+        await Assert.That(setOtherResponse.StatusCode).IsEqualTo(HttpStatusCode.OK);
+
+        ResPermissionItemDto otherPermissions = await GetAsync<ResPermissionItemDto>(
+            client,
+            $"/api/ResourceConfiguration/permissions?roleId={otherRoleId}",
+            HttpStatusCode.OK);
+        await Assert.That(otherPermissions.EnvironmentIds).IsEquivalentTo([fixture.Environment.Id]);
+        await Assert.That(otherPermissions.CategoryIds).IsEquivalentTo([fixture.Category.Id]);
 
         HttpResponseMessage clearPermissions = await client.PutAsJsonAsync(
             "/api/ResourceConfiguration/permissions",
             new ResPermissionUpdateDto
             {
-                EnvironmentId = fixture.Environment.Id,
-                CategoryId = fixture.Category.Id,
-                RoleIds = []
+                RoleId = roleId,
+                EnvironmentIds = [],
+                CategoryIds = []
             });
         await Assert.That(clearPermissions.StatusCode).IsEqualTo(HttpStatusCode.OK);
 
+        ResPermissionItemDto clearedPermissions = await GetAsync<ResPermissionItemDto>(
+            client,
+            $"/api/ResourceConfiguration/permissions?roleId={roleId}",
+            HttpStatusCode.OK);
+        await Assert.That(clearedPermissions.EnvironmentIds).IsEmpty();
+        await Assert.That(clearedPermissions.CategoryIds).IsEmpty();
+
+        ResPermissionItemDto preservedOtherPermissions = await GetAsync<ResPermissionItemDto>(
+            client,
+            $"/api/ResourceConfiguration/permissions?roleId={otherRoleId}",
+            HttpStatusCode.OK);
+        await Assert.That(preservedOtherPermissions.EnvironmentIds).IsEquivalentTo([fixture.Environment.Id]);
+        await Assert.That(preservedOtherPermissions.CategoryIds).IsEquivalentTo([fixture.Category.Id]);
+
+        HttpResponseMessage clearOtherPermissions = await client.PutAsJsonAsync(
+            "/api/ResourceConfiguration/permissions",
+            new ResPermissionUpdateDto
+            {
+                RoleId = otherRoleId,
+                EnvironmentIds = [],
+                CategoryIds = []
+            });
+        await Assert.That(clearOtherPermissions.StatusCode).IsEqualTo(HttpStatusCode.OK);
+
+        await DeleteAsync(client, $"/api/ResourceConfiguration/categories/{secondCategory.Id}", HttpStatusCode.OK);
+        await DeleteAsync(client, $"/api/ResourceConfiguration/environments/{secondEnvironment.Id}", HttpStatusCode.OK);
         await DeleteAsync(client, $"/api/ResourceConfiguration/groups/{fixture.Group.Id}", HttpStatusCode.OK);
         await DeleteAsync(client, $"/api/ResourceConfiguration/categories/{fixture.Category.Id}", HttpStatusCode.OK);
         await DeleteAsync(client, $"/api/ResourceConfiguration/environments/{fixture.Environment.Id}", HttpStatusCode.OK);
@@ -1368,6 +1601,7 @@ public class ResourceModApiTests
         return new ResDefinitionAddDto
         {
             Name = $"Definition-{suffix}",
+            Color = "#247abc",
             Properties =
             [
                 new() { Name = "Address", ValueType = ResValueType.IPAddress, IsRequired = true, MaxLength = 40, Sort = 2 },
@@ -1501,6 +1735,22 @@ public class ResourceModApiTests
     private static async Task<HttpResponseMessage> PatchAsync(HttpClient client, string path, object body)
     {
         return await client.PatchAsJsonAsync(path, body);
+    }
+
+    private static async Task<int> PatchBatchAsync(
+        HttpClient client,
+        ResourceBatchUpdateDto input,
+        HttpStatusCode status)
+    {
+        using HttpResponseMessage response = await client.PatchAsJsonAsync("/api/Resource/batch", input);
+        if (response.StatusCode != status)
+        {
+            string error = await response.Content.ReadAsStringAsync();
+            throw new InvalidOperationException(
+                $"PATCH /api/Resource/batch returned {(int)response.StatusCode}: {error}");
+        }
+
+        return await response.Content.ReadFromJsonAsync<int>();
     }
 
     private static async Task DeleteAsync(HttpClient client, string path, HttpStatusCode status)

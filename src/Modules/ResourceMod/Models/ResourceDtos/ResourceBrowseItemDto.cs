@@ -19,6 +19,7 @@ public sealed class ResourceBrowseItemDto
     public Guid DefinitionId { get; set; }
     public required string DefinitionName { get; set; }
     public string? DefinitionIcon { get; set; }
+    public required string DefinitionColor { get; set; }
     public DateTimeOffset UpdatedTime { get; set; }
 
     public static ResourceBrowseItemDto FromEntity(
@@ -44,6 +45,7 @@ public sealed class ResourceBrowseItemDto
             DefinitionId = definition.Id,
             DefinitionName = definition.Name,
             DefinitionIcon = definition.Icon,
+            DefinitionColor = definition.Color,
             UpdatedTime = resource.UpdatedTime,
         };
     }

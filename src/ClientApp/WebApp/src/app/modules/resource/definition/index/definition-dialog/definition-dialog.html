@@ -13,7 +13,12 @@
 
     <div class="resource-picker-field">
       <h3 class="mat-title-small">{{ i18nKeys.resource.common.icon | translate }}</h3>
-      <app-resource-icon-picker formControlName="icon" />
+      <app-resource-icon-picker formControlName="icon" [style.--resource-icon-color]="form.controls.color.value" />
+    </div>
+
+    <div class="resource-picker-field">
+      <h3 class="mat-title-small">{{ i18nKeys.resource.common.color | translate }}</h3>
+      <app-resource-color-picker formControlName="color" />
     </div>
 
     <div class="d-flex align-items-center justify-content-between">

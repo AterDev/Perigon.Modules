@@ -203,7 +203,7 @@ public partial class ResourceManager(
             Id = entity.Id,
             Name = entity.Name,
             Icon = entity.Icon,
-            Color = string.Empty,
+            Color = entity.Color,
         };
     }
 
@@ -328,6 +328,83 @@ public partial class ResourceManager(
             }
 
             return true;
+        });
+    }
+
+    public Task<int> BatchUpdateAsync(ResourceBatchUpdateDto input)
+    {
+        return ExecuteBatchAsync(input.Ids, async (resources, ct) =>
+        {
+            if (input.EnvironmentId is null && input.CategoryId is null)
+            {
+                throw new BusinessException(Localizer.Resource_BatchTargetRequired, StatusCodes.Status400BadRequest);
+            }
+
+            var now = DateTimeOffset.UtcNow;
+            var affected = 0;
+            if (input.EnvironmentId is Guid environmentId)
+            {
+                if (!await _dbContext.ResEnvironments.AnyAsync(e => e.Id == environmentId, cancellationToken: ct))
+                {
+                    throw new BusinessException(Localizer.Resource_EnvironmentNotFound, StatusCodes.Status400BadRequest);
+                }
+
+                affected = await resources.ExecuteUpdateAsync(setter => setter
+                    .Set(r => r.EnvironmentId, environmentId)
+                    .Set(r => r.UpdatedTime, now), cancellationToken: ct);
+            }
+
+            if (input.CategoryId is Guid categoryId)
+            {
+                if (!await _dbContext.ResCategories.AnyAsync(c => c.Id == categoryId, cancellationToken: ct))
+                {
+                    throw new BusinessException(Localizer.Resource_CategoryNotFound, StatusCodes.Status400BadRequest);
+                }
+
+                affected = await resources.ExecuteUpdateAsync(setter => setter
+                    .Set(r => r.CategoryId, categoryId)
+                    .Set(r => r.UpdatedTime, now), cancellationToken: ct);
+
+                // 只移除与目标分类不匹配的分组，保留同分类内的原分组。
+                await resources.Where(r => r.GroupId != null && !_dbContext.ResGroups.Any(
+                        group => group.Id == r.GroupId && group.CategoryId == categoryId))
+                    .ExecuteUpdateAsync(setter => setter.Set(r => r.GroupId, (Guid?)null), cancellationToken: ct);
+            }
+
+            return affected;
+        });
+    }
+
+    public Task<int> BatchDeleteAsync(ResourceBatchDeleteDto input)
+    {
+        return ExecuteBatchAsync(input.Ids, (resources, ct) =>
+            resources.ExecuteUpdateAsync(setter => setter
+                .Set(r => r.IsDeleted, true)
+                .Set(r => r.UpdatedTime, DateTimeOffset.UtcNow), cancellationToken: ct));
+    }
+
+    private Task<int> ExecuteBatchAsync(
+        List<Guid> ids,
+        Func<IQueryable<Resource>, CancellationToken, Task<int>> execute)
+    {
+        EnsureAdmin();
+        if (ids is not { Count: >= 1 and <= 100 } || ids.Contains(Guid.Empty))
+        {
+            throw new BusinessException(Localizer.Resource_BatchIdsInvalid, StatusCodes.Status400BadRequest);
+        }
+
+        Guid[] selected = [.. ids.Distinct()];
+        return _dbContext.TransactionAsync(async ct =>
+        {
+            var resources = _dbContext.Resources.Where(r => selected.Contains(r.Id) && !r.IsDeleted);
+            var affected = await execute(resources, ct);
+            if (affected != selected.Length)
+            {
+                // 选中的资源可能已被其他管理员删除，回滚整批变更。
+                throw new BusinessException(Localizer.Resource_NotFound, StatusCodes.Status404NotFound);
+            }
+
+            return affected;
         });
     }
 
@@ -495,7 +572,7 @@ public partial class ResourceManager(
     {
         if (string.IsNullOrWhiteSpace(name) || name.Length > 200)
         {
-            throw new BusinessException(Localizer.Resource_NameInvalid, StatusCodes.Status400BadRequest);
+            throw new BusinessException(Localizer.Resource_NameLengthInvalid, StatusCodes.Status400BadRequest);
         }
 
         return name.Trim();

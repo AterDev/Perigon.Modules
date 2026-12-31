@@ -24,6 +24,14 @@ public class ResDefinitionAddDto
         get; set;
     }
 
+    /// <summary>图标颜色，使用六位十六进制色值。</summary>
+    [RegularExpression("^#[0-9a-fA-F]{6}$")]
+    [StringLength(20, MinimumLength = 7)]
+    public string? Color
+    {
+        get; set;
+    }
+
     /// <summary>
     /// 资源定义包含的属性配置，按 Sort 排序。
     /// </summary>

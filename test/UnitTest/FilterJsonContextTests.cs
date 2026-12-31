@@ -17,6 +17,25 @@ namespace UnitTest;
 public sealed class FilterJsonContextTests
 {
     [Test]
+    public async Task ResourceBatch_ShouldBindIdsAndOptionalTargetsThroughGeneratedContext()
+    {
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
+        {
+            TypeInfoResolver = ApiJsonSerializerContext.Default,
+        };
+        var id = Guid.NewGuid();
+        var categoryId = Guid.NewGuid();
+        string updateJson = $$"""{"ids":["{{id}}"],"categoryId":"{{categoryId}}"}""";
+        var update = JsonSerializer.Deserialize<ResourceBatchUpdateDto>(updateJson, options)!;
+        await Assert.That(update.Ids.Single()).IsEqualTo(id);
+        await Assert.That(update.CategoryId).IsEqualTo(categoryId);
+        await Assert.That(update.EnvironmentId).IsNull();
+        string deleteJson = $$"""{"ids":["{{id}}"]}""";
+        var delete = JsonSerializer.Deserialize<ResourceBatchDeleteDto>(deleteJson, options)!;
+        await Assert.That(delete.Ids.Single()).IsEqualTo(id);
+    }
+
+    [Test]
     public async Task ResourceBrowse_ShouldRegisterResponseMetadata()
     {
         var context = ApiJsonSerializerContext.Default;

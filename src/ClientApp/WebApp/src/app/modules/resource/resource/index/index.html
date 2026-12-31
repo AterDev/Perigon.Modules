@@ -45,7 +45,7 @@
         <input
           matInput
           [(ngModel)]="searchKey"
-          (keyup.enter)="pagination.search()"
+          (keyup.enter)="searchKey.trim().length !== 1 && pagination.search()"
           autocomplete="off"
         />
         <!-- <mat-hint>{{ i18nKeys.resource.searchHint | translate }}</mat-hint> -->
@@ -67,7 +67,24 @@
       </button>
     </div>
   </div>
-  @if (loading()) {
+  @if (selectedIds().size > 0) {
+  <div class="bulk-actions">
+    <strong>{{ i18nKeys.resource.bulkSelected | translate: { count: selectedIds().size } }}</strong>
+    <button mat-stroked-button [disabled]="saving()" (click)="bulk('environment')">
+      <mat-icon>cloud</mat-icon>{{ i18nKeys.resource.bulkEnvironment | translate }}
+    </button>
+    <button mat-stroked-button [disabled]="saving()" (click)="bulk('category')">
+      <mat-icon>category</mat-icon>{{ i18nKeys.resource.bulkCategory | translate }}
+    </button>
+    <button mat-stroked-button [disabled]="saving()" (click)="bulk('delete')">
+      <mat-icon class="error">delete</mat-icon>{{ i18nKeys.resource.bulkDelete | translate }}
+    </button>
+    <button mat-button [disabled]="saving()" (click)="clearSelection()">
+      {{ i18nKeys.resource.bulkClear | translate }}
+    </button>
+  </div>
+  }
+  @if (loading() || saving()) {
   <mat-spinner diameter="32" />
   } @else if (resources().length === 0) {
   <p>{{ i18nKeys.resource.common.noData | translate }}</p>
@@ -76,6 +93,13 @@
     <table>
       <thead>
         <tr>
+          @if (isAdmin) {
+          <th class="selection">
+            <mat-checkbox [checked]="allSelected()"
+              [indeterminate]="selectedIds().size > 0 && !allSelected()"
+              (change)="toggleAll()" [aria-label]="i18nKeys.resource.bulkSelectAll | translate" />
+          </th>
+          }
           <th>{{ i18nKeys.resource.name | translate }}</th>
           <th>{{ i18nKeys.resource.group | translate }}</th>
           <th>{{ i18nKeys.resource.definition | translate }}</th>
@@ -85,7 +109,13 @@
       </thead>
       <tbody>
         @for (resource of resources(); track resource.id) {
-        <tr>
+        <tr [class.selected]="selectedIds().has(resource.id)">
+          @if (isAdmin) {
+          <td class="selection">
+            <mat-checkbox [checked]="selectedIds().has(resource.id)" (change)="toggle(resource)"
+              [aria-label]="resource.name" />
+          </td>
+          }
           <td>
             <span class="resource-name">
               <strong>{{ resource.name }}</strong>
@@ -129,6 +159,7 @@
           <td>
             <span class="d-inline-flex align-items-center gap-1">
               <mat-icon
+                [style.color]="definitionsById().get(resource.definitionId)?.color"
                 [class.resource-icon-fill]="iconStyle(definitionsById().get(resource.definitionId)?.icon) === 'fill'"
                 [class.resource-icon-outline]="iconStyle(definitionsById().get(resource.definitionId)?.icon) === 'outline'"
               >
@@ -180,6 +211,7 @@
   </div>
   }
   <mat-paginator
+    [disabled]="loading() || saving()"
     [length]="pagination.total()"
     [pageIndex]="pagination.pageIndex"
     [pageSize]="pagination.pageSize"

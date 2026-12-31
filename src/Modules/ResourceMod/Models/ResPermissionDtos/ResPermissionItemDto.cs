@@ -1,29 +1,19 @@
 namespace ResourceMod.Models.ResPermissionDtos;
 
-/// <summary>资源环境和分类的角色读取授权响应结构。</summary>
+/// <summary>角色的资源授权范围。</summary>
 public sealed class ResPermissionItemDto
 {
-    public Guid Id { get; set; }
-    public DateTimeOffset CreatedTime { get; set; }
-    public DateTimeOffset UpdatedTime { get; set; }
-    public bool IsDeleted { get; set; }
-    public Guid RoleId { get; set; }
-    public Guid EnvironmentId { get; set; }
-    public Guid CategoryId { get; set; }
-    public ResEnvironmentItemDto? Environment { get; set; }
-    public ResCategoryItemDto? Category { get; set; }
+    /// <summary>授权角色。</summary>
+    public required Guid RoleId { get; set; }
 
-    public static ResPermissionItemDto FromEntity(ResPermission entity)
-    {
-        return new ResPermissionItemDto
-        {
-            Id = entity.Id,
-            CreatedTime = entity.CreatedTime,
-            UpdatedTime = entity.UpdatedTime,
-            IsDeleted = entity.IsDeleted,
-            RoleId = entity.RoleId,
-            EnvironmentId = entity.EnvironmentId,
-            CategoryId = entity.CategoryId
-        };
-    }
+    /// <summary>选中的环境。</summary>
+    [Required]
+    public required List<Guid> EnvironmentIds { get; set; }
+
+    /// <summary>选中的分类。</summary>
+    [Required]
+    public required List<Guid> CategoryIds { get; set; }
+
+    /// <summary>已有授权只覆盖部分环境和分类组合。</summary>
+    public bool HasPartialAccess { get; set; }
 }

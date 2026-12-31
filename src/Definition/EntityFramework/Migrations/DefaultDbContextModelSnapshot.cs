@@ -356,6 +356,7 @@ public sealed class DefaultDbContextModelSnapshot : MigrationModelSnapshot
         }),
         new MigrationTable(null, "ResDefinitions", null, new MigrationColumn[]
         {
+            new MigrationColumn("Color", "character varying(20)", false, false, false, null, null, null),
             new MigrationColumn("CreatedTime", "timestamp with time zone", false, false, false, null, null, null),
             new MigrationColumn("Icon", "character varying(60)", true, false, false, null, null, null),
             new MigrationColumn("Id", "uuid", false, false, false, null, null, null),

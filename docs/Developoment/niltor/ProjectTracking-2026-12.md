@@ -11,3 +11,8 @@
 - 2026-12-01：Modules 客户端统一迁至 `services/api`，删除旧 admin；Angular 生产构建通过。五个未发布模块包按原候选版本重打并验证，审计 facade 随包携带。现有 Notifier 尚使用 admin 客户端，新包安装前需先迁移宿主客户端。
 - 2026-12-23：核对 16 个 index.html，补齐 12 个页面的分页，修正审核筛选页码。Angular 生产构建与分页状态断言通过。
 - 2026-12-31：[DevCenter 资源查询](../../Development/Iter3-DevCenter/PT0001-ResourceBrowser.md) 已迁入 ResourceMod 独立路由 `/resource/browse`，保留宿主首页和登录跳转。前后端构建、15 项集成测试、31 项单元测试及 Edge 交互验证通过。2 项 Redis 测试跳过，未执行 Native AOT 发布。
+- 2026-12-31：[后台资源批量管理](../../Development/Iter3-DevCenter/PT0001-ResourceBrowser.md) 已完成环境、分类和软删除操作。16 项集成测试、32 项单元测试及 Edge 交互验证通过，2 项 Redis 测试跳过。
+
+- 2026-12-31：修复新增环境、分类时选择实心图标的显示与取消行为。Angular 生产构建及两个入口的 Edge 验证通过。
+
+- 2026-12-31：管理员在 `/resource/config` 选择角色后，可查看并多选环境和分类。保存仅替换当前角色的授权，覆盖所选环境与分类的全部组合。任一列未勾选时，确认保存将清空该角色的资源授权。

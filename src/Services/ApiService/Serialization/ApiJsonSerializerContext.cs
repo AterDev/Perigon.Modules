@@ -139,6 +139,8 @@ namespace ApiService;
 [JsonSerializable(typeof(ResTagItemDto))]
 [JsonSerializable(typeof(ResTagUpdateDto))]
 [JsonSerializable(typeof(ResourceAddDto))]
+[JsonSerializable(typeof(ResourceBatchDeleteDto))]
+[JsonSerializable(typeof(ResourceBatchUpdateDto))]
 [JsonSerializable(typeof(ResourceCreatedDto))]
 [JsonSerializable(typeof(ResourceDetailDto))]
 [JsonSerializable(typeof(ResourceBrowseFilterDto))]

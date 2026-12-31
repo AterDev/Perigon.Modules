@@ -1,54 +1,50 @@
 <section class="page">
   <mat-tab-group animationDuration="0ms" (selectedTabChange)="load()">
-    <mat-tab [label]="i18nKeys.resource.environments | translate">
-      <div class="resource-compact-list py-2">
-        <div class="d-flex align-items-center justify-content-between gap-2">
-          <p class="m-0 text-body-secondary flex-grow-1">
-            {{ i18nKeys.resource.environmentDescription | translate }}
-          </p>
-          <button mat-flat-button (click)="createEnvironment()">
-            {{ i18nKeys.resource.addEnvironment | translate }}
-          </button>
-        </div>
-        @for (item of environmentsPage.items(); track item.id) {
-        <mat-card>
-          <mat-card-content class="d-flex align-items-center gap-2">
-            <mat-icon
-              [style.color]="item.color"
-              [class.resource-icon-fill]="iconStyle(item.icon) === 'fill'"
-              [class.resource-icon-outline]="iconStyle(item.icon) === 'outline'"
-              >{{ iconName(item.icon, 'cloud') }}</mat-icon
-            >
-            <strong>{{ item.name }}</strong>
-            <span class="ms-auto d-flex gap-2">
-              <button
-                mat-icon-button
-                (click)="editEnvironment(item)"
-                [attr.aria-label]="i18nKeys.resource.common.edit | translate"
-              >
-                <mat-icon class="primary">edit</mat-icon>
-              </button>
-              <button
-                mat-icon-button
-                (click)="deleteEnvironment(item)"
-                [attr.aria-label]="i18nKeys.resource.common.delete | translate"
-              >
-                <mat-icon class="error">delete</mat-icon>
-              </button>
-            </span>
-          </mat-card-content>
-        </mat-card>
-        } @empty {
-        <p class="empty">{{ i18nKeys.resource.common.noData | translate }}</p>
-        }
+    <mat-tab [label]="i18nKeys.resource.environmentsAndTags | translate">
+      <div class="configuration-columns py-2">
+        <section class="configuration-column">
+          <div class="d-flex align-items-center justify-content-between gap-2">
+            <p class="m-0 text-body-secondary flex-grow-1">
+              {{ i18nKeys.resource.environmentDescription | translate }}
+            </p>
+            <button mat-flat-button (click)="createEnvironment()">
+              {{ i18nKeys.resource.addEnvironment | translate }}
+            </button>
+          </div>
+          @for (item of environmentsPage.items(); track item.id) {
+          <mat-card>
+            <mat-card-content class="d-flex align-items-center gap-2">
+              <mat-icon [style.color]="item.color" [class.resource-icon-fill]="iconStyle(item.icon) === 'fill'" [class.resource-icon-outline]="iconStyle(item.icon) === 'outline'">{{ iconName(item.icon, 'cloud') }}</mat-icon>
+              <strong>{{ item.name }}</strong>
+              <span class="ms-auto d-flex gap-2">
+                <button mat-icon-button (click)="editEnvironment(item)" [attr.aria-label]="i18nKeys.resource.common.edit | translate"><mat-icon class="primary">edit</mat-icon></button>
+                <button mat-icon-button (click)="deleteEnvironment(item)" [attr.aria-label]="i18nKeys.resource.common.delete | translate"><mat-icon class="error">delete</mat-icon></button>
+              </span>
+            </mat-card-content>
+          </mat-card>
+          } @empty { <p class="empty">{{ i18nKeys.resource.common.noData | translate }}</p> }
+          <mat-paginator [length]="environments().length" [pageIndex]="environmentsPage.pageIndex()" [pageSize]="environmentsPage.pageSize()" [pageSizeOptions]="[10, 20, 50, 100]" (page)="environmentsPage.change($event)"></mat-paginator>
+        </section>
+        <section class="configuration-column">
+          <div class="d-flex align-items-center justify-content-between gap-2">
+            <p class="m-0 text-body-secondary flex-grow-1">{{ i18nKeys.resource.tagDescription | translate }}</p>
+            <button mat-flat-button (click)="createTag()">{{ i18nKeys.resource.addTag | translate }}</button>
+          </div>
+          @for (item of tagsPage.items(); track item.id) {
+          <mat-card>
+            <mat-card-content class="d-flex align-items-center gap-2">
+              <mat-icon [style.color]="item.color" [class.resource-icon-fill]="iconStyle(item.icon) === 'fill'" [class.resource-icon-outline]="iconStyle(item.icon) === 'outline'">{{ iconName(item.icon, 'label') }}</mat-icon>
+              <strong>{{ item.name }}</strong>
+              <span class="ms-auto d-flex gap-2">
+                <button mat-icon-button (click)="editTag(item)" [attr.aria-label]="i18nKeys.resource.common.edit | translate"><mat-icon class="primary">edit</mat-icon></button>
+                <button mat-icon-button (click)="deleteTag(item)" [attr.aria-label]="i18nKeys.resource.common.delete | translate"><mat-icon class="error">delete</mat-icon></button>
+              </span>
+            </mat-card-content>
+          </mat-card>
+          } @empty { <p class="empty">{{ i18nKeys.resource.common.noData | translate }}</p> }
+          <mat-paginator [length]="tags().length" [pageIndex]="tagsPage.pageIndex()" [pageSize]="tagsPage.pageSize()" [pageSizeOptions]="[10, 20, 50, 100]" (page)="tagsPage.change($event)"></mat-paginator>
+        </section>
       </div>
-      <mat-paginator
-        [length]="environments().length"
-        [pageIndex]="environmentsPage.pageIndex()"
-        [pageSize]="environmentsPage.pageSize()"
-        [pageSizeOptions]="[10, 20, 50, 100]"
-        (page)="environmentsPage.change($event)"
-      ></mat-paginator>
     </mat-tab>
 
     <mat-tab [label]="i18nKeys.resource.categories | translate">
@@ -104,52 +100,114 @@
     </mat-tab>
 
     <mat-tab [label]="i18nKeys.resource.rolePermissions | translate">
-      <div class="d-flex flex-column gap-3 py-3">
-        <div class="d-flex flex-wrap align-items-center gap-3">
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-label
-              >{{ i18nKeys.resource.environment | translate }}</mat-label
-            >
-            <mat-select
-              [(ngModel)]="permissionEnvironmentId"
-              (selectionChange)="loadPermissions()"
-            >
-              @for (item of environments(); track item.id) {
-              <mat-option [value]="item.id">{{ item.name }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-label>{{ i18nKeys.resource.category | translate }}</mat-label>
-            <mat-select
-              [(ngModel)]="permissionCategoryId"
-              (selectionChange)="loadPermissions()"
-            >
-              @for (item of categories(); track item.id) {
-              <mat-option [value]="item.id">{{ item.name }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-        </div>
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label
-            >{{ i18nKeys.resource.readableRoles | translate }}</mat-label
+      <div class="permission-workspace py-3">
+        <section class="permission-panel">
+          <header class="permission-panel-header">
+            <h3>{{ i18nKeys.resource.readableRoles | translate }}</h3>
+            <span>{{ roles().length }}</span>
+          </header>
+          <div
+            class="permission-role-list"
+            role="listbox"
+            [attr.aria-label]="i18nKeys.resource.readableRoles | translate"
           >
-          <mat-select [(ngModel)]="permissionRoleIds" multiple>
             @for (role of roles(); track role.id) {
-            <mat-option [value]="role.id">{{ role.name }}</mat-option>
+            <button
+              type="button"
+              class="permission-role"
+              [class.selected]="selectedRoleId() === role.id"
+              [attr.aria-selected]="selectedRoleId() === role.id"
+              [disabled]="permissionSaving()"
+              (click)="selectRole(role)"
+            >
+              <mat-icon>badge</mat-icon>
+              <span>{{ role.name }}</span>
+            </button>
+            } @empty {
+            <p class="empty">{{ i18nKeys.resource.common.noData | translate }}</p>
             }
-          </mat-select>
-        </mat-form-field>
-        <div>
-          <button
-            mat-flat-button
-            [disabled]="!permissionEnvironmentId || !permissionCategoryId"
-            (click)="savePermissions()"
-          >
-            {{ i18nKeys.resource.savePermissions | translate }}
-          </button>
-        </div>
+          </div>
+        </section>
+
+        <section class="permission-panel">
+          <header class="permission-panel-header">
+            <h3>{{ i18nKeys.resource.environment | translate }}</h3>
+            <span>{{ permissionEnvironmentIds().size }}</span>
+          </header>
+          @if (permissionLoading()) {
+          <mat-spinner diameter="28"></mat-spinner>
+          } @else {
+          <div class="permission-checklist">
+            @for (item of environments(); track item.id) {
+            <mat-checkbox
+              [checked]="isEnvironmentSelected(item.id)"
+              [disabled]="!selectedRoleId() || permissionSaving()"
+              (change)="toggleEnvironment(item.id)"
+            >
+              <mat-icon
+                [style.color]="item.color"
+                [class.resource-icon-fill]="iconStyle(item.icon) === 'fill'"
+                [class.resource-icon-outline]="iconStyle(item.icon) === 'outline'"
+                >{{ iconName(item.icon, 'cloud') }}</mat-icon
+              >
+              {{ item.name }}
+            </mat-checkbox>
+            } @empty {
+            <p class="empty">{{ i18nKeys.resource.common.noData | translate }}</p>
+            }
+          </div>
+          }
+        </section>
+
+        <section class="permission-panel">
+          <header class="permission-panel-header">
+            <h3>{{ i18nKeys.resource.category | translate }}</h3>
+            <span>{{ permissionCategoryIds().size }}</span>
+          </header>
+          @if (permissionLoading()) {
+          <mat-spinner diameter="28"></mat-spinner>
+          } @else {
+          <div class="permission-checklist">
+            @for (item of categories(); track item.id) {
+            <mat-checkbox
+              [checked]="isCategorySelected(item.id)"
+              [disabled]="!selectedRoleId() || permissionSaving()"
+              (change)="toggleCategory(item.id)"
+            >
+              <mat-icon
+                [style.color]="item.color"
+                [class.resource-icon-fill]="iconStyle(item.icon) === 'fill'"
+                [class.resource-icon-outline]="iconStyle(item.icon) === 'outline'"
+                >{{ iconName(item.icon, 'category') }}</mat-icon
+              >
+              {{ item.name }}
+            </mat-checkbox>
+            } @empty {
+            <p class="empty">{{ i18nKeys.resource.common.noData | translate }}</p>
+            }
+          </div>
+          }
+        </section>
+      </div>
+      @if (!selectedRoleId() && !permissionLoading()) {
+      <p class="permission-hint text-body-secondary">
+        {{ 'resource.permissionHint' | translate }}
+      </p>
+      }
+      @if (permissionHasPartialAccess()) {
+      <p class="permission-warning">
+        {{ 'resource.permissionPartialWarning' | translate }}
+      </p>
+      }
+      <div class="permission-actions">
+        <span class="text-body-secondary">{{ selectedRoleName() }}</span>
+        <button
+          mat-flat-button
+          [disabled]="!selectedRoleId() || permissionLoading() || permissionSaving()"
+          (click)="savePermissions()"
+        >
+          {{ i18nKeys.resource.savePermissions | translate }}
+        </button>
       </div>
     </mat-tab>
   </mat-tab-group>

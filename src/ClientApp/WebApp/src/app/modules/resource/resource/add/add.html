@@ -58,6 +58,7 @@
           @for (item of definitions(); track item.id) {
           <mat-option [value]="item.id">
             <mat-icon
+              [style.color]="item.color"
               [class.resource-icon-fill]="iconStyle(item.icon) === 'fill'"
               [class.resource-icon-outline]="iconStyle(item.icon) === 'outline'"
               >{{ iconName(item.icon, 'schema') }}</mat-icon

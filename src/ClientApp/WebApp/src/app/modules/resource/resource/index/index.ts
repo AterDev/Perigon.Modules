@@ -27,7 +27,12 @@ import {
   resourceIconName,
   resourceIconStyle,
 } from 'src/app/modules/resource/shared/resource-appearance';
-import { forkJoin } from 'rxjs';
+import { forkJoin, Observable } from 'rxjs';
+import { AuthService } from 'src/app/services/auth.service';
+import {
+  BulkResourceDialogComponent,
+  BulkResourceDialogData,
+} from './bulk-dialog';
 
 @Component({
   selector: 'app-resource-index',
@@ -67,11 +72,20 @@ export class ResourceIndexComponent {
     () => new Map(this.tags().map((item) => [item.name, item])),
   );
   readonly loading = signal(false);
+  readonly isAdmin = inject(AuthService).isAdmin;
+  readonly saving = signal(false);
+  readonly selectedIds = signal<Set<string>>(new Set());
   environmentId = '';
   categoryId = '';
   definitionId = '';
   tagName = '';
   searchKey = '';
+
+  readonly allSelected = computed(
+    () =>
+      this.resources().length > 0 &&
+      this.resources().every((item) => this.selectedIds().has(item.id)),
+  );
 
   constructor() {
     this.loading.set(true);
@@ -98,8 +112,7 @@ export class ResourceIndexComponent {
   }
 
   load(): void {
-    const searchKey = this.searchKey.trim();
-    if (searchKey.length === 1) return;
+    this.clearSelection();
 
     this.loading.set(true);
     this.resourceList().subscribe({
@@ -119,7 +132,8 @@ export class ResourceIndexComponent {
       groupId: null,
       definitionId: this.definitionId || null,
       tagName: this.tagName || null,
-      searchKey: this.searchKey.trim() || null,
+      searchKey:
+        this.searchKey.trim().length > 1 ? this.searchKey.trim() : null,
       ...this.pagination.params,
     };
     return this.client.resource.list(filter);
@@ -184,5 +198,96 @@ export class ResourceIndexComponent {
           this.load();
         });
       });
+  }
+
+  toggle(resource: ResourceItemDto): void {
+    this.selectedIds.update((current) => {
+      const next = new Set(current);
+      if (next.has(resource.id)) next.delete(resource.id);
+      else next.add(resource.id);
+      return next;
+    });
+  }
+
+  toggleAll(): void {
+    if (this.allSelected()) {
+      this.selectedIds.set(new Set());
+      return;
+    }
+    this.selectedIds.set(new Set(this.resources().map((item) => item.id)));
+  }
+
+  clearSelection(): void {
+    this.selectedIds.set(new Set());
+  }
+
+  bulk(action: BulkResourceDialogData['action'] | 'delete'): void {
+    const ids = [...this.selectedIds()];
+    if (!ids.length || this.saving() || !this.isAdmin) return;
+    const keys = this.i18nKeys.resource;
+    if (action === 'delete') {
+      this.dialog
+        .open(ConfirmDialogComponent, {
+          data: {
+            title: this.translate.instant(keys.bulkDelete),
+            content: this.translate.instant(keys.bulkDeleteConfirm, {
+              count: ids.length,
+            }),
+          },
+        })
+        .afterClosed()
+        .subscribe((confirmed) => {
+          if (!confirmed) return;
+          this.executeBulk(
+            this.client.resource.batchDelete({ ids }),
+            keys.bulkDeleteSuccess,
+          );
+        });
+      return;
+    }
+
+    this.dialog
+      .open<BulkResourceDialogComponent, BulkResourceDialogData, string>(
+        BulkResourceDialogComponent,
+        {
+          width: '420px',
+          data: {
+            action,
+            count: ids.length,
+            options:
+              action === 'environment'
+                ? this.environments()
+                : this.categories(),
+          },
+        },
+      )
+      .afterClosed()
+      .subscribe((id) => {
+        if (!id) return;
+        const payload =
+          action === 'environment'
+            ? { ids, environmentId: id }
+            : { ids, categoryId: id };
+        this.executeBulk(
+          this.client.resource.batchUpdate(payload),
+          keys.bulkUpdateSuccess,
+        );
+      });
+  }
+
+  private executeBulk(request: Observable<number>, message: string): void {
+    this.saving.set(true);
+    request.subscribe({
+      next: (count) => {
+        this.saving.set(false);
+        this.snackBar.open(
+          this.translate.instant(message, { count }),
+          this.translate.instant(this.i18nKeys.resource.common.close),
+          { duration: 2500 },
+        );
+        this.load();
+      },
+      error: () => this.saving.set(false),
+    });
   }
 }

@@ -18,6 +18,8 @@ public class ResDefinitionItemDto
     public string Name { get; set; } = string.Empty;
     /// <summary>Material Icons 图标名称，以字符串形式持久化。</summary>
     public string? Icon { get; set; }
+    /// <summary>资源定义图标颜色。</summary>
+    public string Color { get; set; } = string.Empty;
     /// <summary>定义包含的属性，按关联排序。</summary>
     public List<ResDefinitionPropertyItemDto> Properties { get; set; } = [];
     /// <summary>使用此定义的资源。配置接口当前不填充此集合。</summary>
@@ -35,6 +37,7 @@ public class ResDefinitionItemDto
             IsDeleted = entity.IsDeleted,
             Name = entity.Name,
             Icon = entity.Icon,
+            Color = entity.Color,
             Properties = [.. properties],
         };
     }

@@ -1,11 +1,11 @@
 /**
- * 资源权限替换请求结构。
+ * 替换单个角色的全部环境与分类授权。
  */
 export interface ResPermissionUpdateDto {
-  /** 资源环境 ID。 */
-  environmentId?: string | null;
-  /** 资源分类 ID。 */
-  categoryId?: string | null;
-  /** 允许查看该环境和分类资源的角色 ID 列表；提交时会去重并整体替换原授权。 */
-  roleIds?: string[] | null;
+  /** 授权角色。 */
+  roleId: string;
+  /** 选中的环境。 */
+  environmentIds: string[];
+  /** 选中的分类。 */
+  categoryIds: string[];
 }

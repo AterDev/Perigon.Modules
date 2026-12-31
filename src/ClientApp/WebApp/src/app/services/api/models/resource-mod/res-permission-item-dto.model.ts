@@ -1,26 +1,13 @@
-import { ResEnvironmentItemDto } from './res-environment-item-dto.model';
-import { ResCategoryItemDto } from './res-category-item-dto.model';
-
 /**
- * 资源环境和分类的角色读取授权响应结构。
+ * 角色的资源授权范围。
  */
 export interface ResPermissionItemDto {
-  /** id */
-  id: string;
-  /** createdTime */
-  createdTime: Date;
-  /** updatedTime */
-  updatedTime: Date;
-  /** isDeleted */
-  isDeleted: boolean;
-  /** roleId */
+  /** 授权角色。 */
   roleId: string;
-  /** environmentId */
-  environmentId: string;
-  /** categoryId */
-  categoryId: string;
-  /** environment */
-  environment: any;
-  /** category */
-  category: any;
+  /** 选中的环境。 */
+  environmentIds: string[];
+  /** 选中的分类。 */
+  categoryIds: string[];
+  /** 已有授权只覆盖部分环境和分类组合。 */
+  hasPartialAccess: boolean;
 }

@@ -52,8 +52,11 @@ export class ResourceIconPickerDialogComponent {
   readonly i18nKeys = I18N_KEYS;
   readonly icons = RESOURCE_ICON_OPTIONS;
   readonly query = signal('');
-  readonly currentName: string;
-  readonly currentStyle: ResourceIconStyle;
+  private readonly data = inject<ResourceIconPickerDialogData>(MAT_DIALOG_DATA);
+  readonly currentName = resourceIconName(this.data.value);
+  readonly activeStyle = signal<ResourceIconStyle>(
+    resourceIconStyle(this.data.value),
+  );
   readonly filteredIcons = computed(() => {
     const query = this.query().trim().toLowerCase();
     const currentName = this.currentName;
@@ -65,29 +68,19 @@ export class ResourceIconPickerDialogComponent {
       ? options.filter((icon) => icon.toLowerCase().includes(query))
       : options;
   });
-  private readonly data = inject<ResourceIconPickerDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(
     MatDialogRef<ResourceIconPickerDialogComponent>,
   );
-
-  constructor() {
-    this.currentName = resourceIconName(this.data.value);
-    this.currentStyle = resourceIconStyle(this.data.value);
-  }
 
   searchChanged(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
   }
 
-  select(icon: string, style: ResourceIconStyle): void {
-    this.dialogRef.close(resourceIconValue(icon, style));
+  select(icon: string): void {
+    this.dialogRef.close(resourceIconValue(icon, this.activeStyle()));
   }
 
   clear(): void {
     this.dialogRef.close('');
-  }
-
-  isFill(style: string): boolean {
-    return style === 'fill';
   }
 }

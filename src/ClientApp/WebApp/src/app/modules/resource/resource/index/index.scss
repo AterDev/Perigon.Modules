@@ -20,6 +20,25 @@ td {
   border-bottom: 1px solid #ddd;
 }
 
+.bulk-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 12px;
+}
+
+.bulk-actions,
+tr.selected {
+  background: color-mix(in srgb, var(--mat-checkbox-selected-icon-color, #7755bf) 8%, transparent);
+}
+
+.selection {
+  width: 44px;
+  padding-inline-end: 0;
+}
+
 .resource-name {
   display: inline-flex;
   align-items: center;

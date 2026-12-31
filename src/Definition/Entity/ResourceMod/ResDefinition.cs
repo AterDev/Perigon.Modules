@@ -11,6 +11,9 @@ public class ResDefinition : EntityBase
     /// <summary>Material Icons 图标名称，以字符串形式持久化。</summary>
     [StringLength(60)]
     public string? Icon { get; set; }
+    /// <summary>资源定义图标颜色。</summary>
+    [StringLength(20)]
+    public string Color { get; set; } = "#3f51b5";
     /// <summary>定义与属性的关联。</summary>
     [JsonIgnore]
     public ICollection<ResDefinitionPropertyMap> PropertyMaps { get; set; } = [];

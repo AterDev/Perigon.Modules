@@ -25,8 +25,8 @@
     <span>{{ i18nKeys.resource.currentIcon | translate }}</span>
     @if (currentName) {
     <mat-icon
-      [class.resource-icon-fill]="currentStyle === 'fill'"
-      [class.resource-icon-outline]="currentStyle === 'outline'"
+      [class.resource-icon-fill]="activeStyle() === 'fill'"
+      [class.resource-icon-outline]="activeStyle() === 'outline'"
       >{{ currentName }}</mat-icon
     >
     <code>{{ currentName }}</code>
@@ -39,19 +39,18 @@
 
   <mat-tab-group
     animationDuration="0ms"
-    [selectedIndex]="currentStyle === 'fill' ? 1 : 0"
+    [selectedIndex]="activeStyle() === 'fill' ? 1 : 0"
+    (selectedIndexChange)="activeStyle.set($event === 1 ? 'fill' : 'outline')"
   >
     <mat-tab [label]="i18nKeys.resource.iconStyles.outline | translate">
-      <ng-container
-        *ngTemplateOutlet="iconGrid; context: { style: 'outline' }"
-      />
+      <ng-container *ngTemplateOutlet="iconGrid" />
     </mat-tab>
     <mat-tab [label]="i18nKeys.resource.iconStyles.fill | translate">
-      <ng-container *ngTemplateOutlet="iconGrid; context: { style: 'fill' }" />
+      <ng-container *ngTemplateOutlet="iconGrid" />
     </mat-tab>
   </mat-tab-group>
 
-  <ng-template #iconGrid let-style="style">
+  <ng-template #iconGrid>
     <div
       class="resource-icon-grid"
       role="listbox"
@@ -61,19 +60,19 @@
       <button
         type="button"
         class="resource-icon-option"
-        [class.selected]="currentName === icon && currentStyle === style"
+        [class.selected]="currentName === icon"
         [attr.aria-label]="icon"
-        [attr.aria-selected]="currentName === icon && currentStyle === style"
+        [attr.aria-selected]="currentName === icon"
         [matTooltip]="icon"
-        (click)="select(icon, style)"
+        (click)="select(icon)"
       >
         <mat-icon
-          [class.resource-icon-fill]="isFill(style)"
-          [class.resource-icon-outline]="!isFill(style)"
+          [class.resource-icon-fill]="activeStyle() === 'fill'"
+          [class.resource-icon-outline]="activeStyle() === 'outline'"
           >{{ icon }}</mat-icon
         >
         <span>{{ icon }}</span>
-        @if (currentName === icon && currentStyle === style) {
+        @if (currentName === icon) {
         <mat-icon class="resource-icon-selected-mark">check_circle</mat-icon>
         }
       </button>
@@ -89,7 +88,7 @@
   <button mat-button type="button" (click)="clear()">
     {{ i18nKeys.resource.common.none | translate }}
   </button>
-  <button mat-button mat-dialog-close>
+  <button mat-button type="button" [mat-dialog-close]="undefined">
     {{ i18nKeys.resource.common.cancel | translate }}
   </button>
 </mat-dialog-actions>

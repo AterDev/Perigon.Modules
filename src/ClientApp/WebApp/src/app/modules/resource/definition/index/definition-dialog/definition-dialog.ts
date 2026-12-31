@@ -14,6 +14,7 @@ import { ResDefinitionItemDto } from 'src/app/services/api/models/resource-mod/r
 import { ResDefinitionPropertyItemDto } from 'src/app/services/api/models/resource-mod/res-definition-property-item-dto.model';
 import { ResValueType } from 'src/app/services/api/models/entity/res-value-type.model';
 import { ResDefinitionAddDto } from 'src/app/services/api/models/resource-mod/res-definition-add-dto.model';
+import { ResourceColorPickerComponent } from 'src/app/modules/resource/shared/color-picker/color-picker';
 import { ResourceIconPickerComponent } from 'src/app/modules/resource/shared/icon-picker/icon-picker';
 import { ResourcePropertySelectDialogComponent } from 'src/app/modules/resource/definition/index/property-select-dialog/property-select-dialog';
 
@@ -32,7 +33,7 @@ type PropertyForm = FormGroup<{
 
 @Component({
   selector: 'app-resource-definition-dialog',
-  imports: [...CommonFormModules, ResourceIconPickerComponent],
+  imports: [...CommonFormModules, ResourceColorPickerComponent, ResourceIconPickerComponent],
   templateUrl: './definition-dialog.html',
   styleUrl: './definition-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -58,12 +59,14 @@ export class ResourceDefinitionDialogComponent {
   readonly form = this.formBuilder.group({
     name: this.formBuilder.nonNullable.control('', Validators.required),
     icon: this.formBuilder.nonNullable.control('schema'),
+    color: this.formBuilder.nonNullable.control('#3f51b5', Validators.required),
     properties: this.formBuilder.array<PropertyForm>([]),
   });
 
   constructor() {
     this.form.controls.name.setValue(this.data?.definition?.name ?? '');
     this.form.controls.icon.setValue(this.data?.definition?.icon ?? 'schema');
+    this.form.controls.color.setValue(this.data?.definition?.color ?? '#3f51b5');
     for (const property of this.data?.definition?.properties ?? []) {
       this.addProperty(property, true);
     }
@@ -115,6 +118,7 @@ export class ResourceDefinitionDialogComponent {
     const result: ResDefinitionAddDto = {
       name: value.name.trim(),
       icon: value.icon || null,
+      color: value.color,
       properties: value.properties.map((property, index) => ({
         id: property.id,
         name: property.name.trim(),

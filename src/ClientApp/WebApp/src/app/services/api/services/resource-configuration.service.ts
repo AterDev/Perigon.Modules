@@ -222,20 +222,19 @@ export class ResourceConfigurationService extends BaseService {
     return this.request<void>('delete', _url);
   }
   /**
-   * 查询资源分类权限。
-   * @param environmentId string
-   * @param categoryId string
+   * 查询指定角色的环境及分类授权。
+   * @param roleId string
    */
-  permissions(environmentId: string, categoryId: string): Observable<ResPermissionItemDto[]> {
-    const _url = `/api/ResourceConfiguration/permissions?environmentId=${environmentId ?? ''}&categoryId=${categoryId ?? ''}`;
-    return this.request<ResPermissionItemDto[]>('get', _url);
+  permissions(roleId: string): Observable<ResPermissionItemDto> {
+    const _url = `/api/ResourceConfiguration/permissions?roleId=${roleId ?? ''}`;
+    return this.request<ResPermissionItemDto>('get', _url);
   }
   /**
-   * 设置资源分类权限。
+   * 替换当前角色的全部环境与分类组合，任一列表为空时清空授权。
    * @param data ResPermissionUpdateDto
    */
-  setPermissions(data: ResPermissionUpdateDto): Observable<void> {
+  setPermissions(data: ResPermissionUpdateDto): Observable<boolean> {
     const _url = `/api/ResourceConfiguration/permissions`;
-    return this.request<void>('put', _url, data);
+    return this.request<boolean>('put', _url, data);
   }
 }
