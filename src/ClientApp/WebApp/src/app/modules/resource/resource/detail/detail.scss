@@ -1,3 +1,19 @@
+@use '../../../../../theme' as theme;
+
+h2, h3 {
+  overflow-wrap: anywhere;
+}
+
+.detail-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  min-height: 40px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .values-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -12,15 +28,32 @@
   padding: 0.75rem;
   border: 1px solid rgba(128, 150, 180, 0.2);
   border-radius: 0.5rem;
+  min-width: 0;
 }
 
 .values-grid span {
-  color: var(--mat-sys-on-surface-variant);
+  color: theme.$light-primary-color;
+  @media (prefers-color-scheme: dark) { color: #cbb6ff; }
   font-size: 0.85rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.values-grid strong {
+  color: #595b68;
+  @media (prefers-color-scheme: dark) { color: #c3bfce; }
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+mat-dialog-content {
+  max-height: min(65vh, 720px);
 }
 
 .values-section h3 {
-  margin: 0 0 1rem;
+  margin: 0;
   font-size: 1rem;
 }
 

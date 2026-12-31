@@ -1,35 +1,52 @@
-<h2 mat-dialog-title>{{ resource()?.name || (i18nKeys.resource.detailTitle | translate) }}</h2>
+<h2 mat-dialog-title>
+  {{ resource()?.name || (i18nKeys.resource.detailTitle | translate) }}
+</h2>
 <mat-dialog-content>
   @if (resource(); as item) {
-  <section class="values-section">
-    <h3>
-      {{ i18nKeys.resource.properties | translate: { name: item.definitionName }
-      }}
-    </h3>
-    <div class="values-grid">
-      @for (value of item.values; track value.definitionPropertyId) {
-      <div>
-        <span>{{ value.name }}</span>
-        <strong>{{ value.value }}</strong>
+    <section class="values-section">
+      <div class="detail-actions">
+        <h3>
+          {{
+            i18nKeys.resource.properties
+              | translate: { name: item.definitionName }
+          }}
+        </h3>
+        <button
+          mat-button
+          type="button"
+          (click)="copyResource(item)"
+          [attr.aria-label]="i18nKeys.resource.copy | translate"
+        >
+          <mat-icon>content_copy</mat-icon
+          >{{ i18nKeys.resource.copy | translate }}
+        </button>
       </div>
-      } @empty {
-      <span class="text-body-secondary"
-        >{{ i18nKeys.resource.common.noData | translate }}</span
-      >
-      }
-    </div>
-  </section>
+      <div class="values-grid">
+        @for (value of item.values; track value.definitionPropertyId) {
+          <div>
+            <span>{{ value.name }}</span>
+            <strong>{{ value.value }}</strong>
+          </div>
+        } @empty {
+          <span class="text-body-secondary">{{
+            i18nKeys.resource.common.noData | translate
+          }}</span>
+        }
+      </div>
+    </section>
+  } @else if (failed()) {
+    <p role="alert">{{ i18nKeys.resource.common.loadFail | translate }}</p>
   } @else {
-  <mat-spinner diameter="36" />
+    <mat-spinner diameter="36" />
   }
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close>
     {{ i18nKeys.resource.common.close | translate }}
   </button>
-  @if (resource()) {
-  <button mat-flat-button color="primary" (click)="edit()">
-    <mat-icon>edit</mat-icon>{{ i18nKeys.resource.common.edit | translate }}
-  </button>
+  @if (resource() && !readOnly) {
+    <button mat-flat-button color="primary" (click)="edit()">
+      <mat-icon>edit</mat-icon>{{ i18nKeys.resource.common.edit | translate }}
+    </button>
   }
 </mat-dialog-actions>

@@ -17,6 +17,9 @@ public partial class ResourceManager(
     IUserContext userContext
 ) : ManagerBase<DefaultDbContext, Resource>(dbContextFactory, userContext, logger)
 {
+    private const string DescriptionPropertyName = "描述";
+    private const string DescriptionPropertyNameEnglish = "Description";
+    private const string DescriptionPropertyNameLowercase = "description";
     [GeneratedRegex(@"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$", RegexOptions.Compiled | RegexOptions.CultureInvariant)]
     private static partial Regex NumberRegex
     {
@@ -59,6 +62,159 @@ public partial class ResourceManager(
             Count = count,
             PageIndex = pageIndex,
             Data = await LoadResourceItemsAsync(_dbContext, resources)
+        };
+    }
+
+    /// <summary>按当前用户的数据权限浏览资源卡片。</summary>
+    public async Task<PageList<ResourceBrowseItemDto>> BrowseAsync(ResourceBrowseFilterDto filter)
+    {
+        IQueryable<Resource> query = GetVisibleQuery(_dbContext)
+            .WhereNotNull(filter.EnvironmentId, resource => resource.EnvironmentId == filter.EnvironmentId)
+            .WhereNotNull(filter.DefinitionId, resource => resource.DefinitionId == filter.DefinitionId)
+            .WhereNotNull(filter.CategoryId, resource => resource.CategoryId == filter.CategoryId);
+        var searchKey = filter.SearchKey?.Trim() ?? string.Empty;
+
+        if (searchKey.Length != 0)
+        {
+            query = query.Where(resource =>
+                resource.Name.Contains(searchKey)
+                || _dbContext.ResDefinitions.Any(definition =>
+                    definition.Id == resource.DefinitionId && definition.Name.Contains(searchKey))
+                || _dbContext.ResValues.Any(value =>
+                    value.ResourceId == resource.Id
+                    && (value.PropertyNameSnapshot == DescriptionPropertyName
+                        || value.PropertyNameSnapshot == DescriptionPropertyNameEnglish
+                        || value.PropertyNameSnapshot == DescriptionPropertyNameLowercase)
+                    && value.Value.Contains(searchKey)));
+        }
+
+        var pageIndex = filter.PageIndex.GetValueOrDefault(1);
+        var pageSize = Math.Clamp(filter.PageSize.GetValueOrDefault(20), 1, 100);
+        var count = await query.CountAsync();
+        var resources = await query
+            .OrderByDescending(resource => resource.UpdatedTime)
+            .ThenBy(resource => resource.Id)
+            .Skip((pageIndex - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PageList<ResourceBrowseItemDto>
+        {
+            Count = count,
+            PageIndex = pageIndex,
+            Data = await LoadResourceBrowseItemsAsync(_dbContext, resources),
+        };
+    }
+
+    /// <summary>获取当前用户有权浏览的资源筛选项。</summary>
+    public async Task<ResourceBrowseOptionsDto> BrowseOptionsAsync()
+    {
+        IQueryable<Resource> query = GetVisibleQuery(_dbContext);
+        var relationIds = await query
+            .Select(resource => new ResourceBrowseRelationIds
+            {
+                EnvironmentId = resource.EnvironmentId,
+                DefinitionId = resource.DefinitionId,
+                CategoryId = resource.CategoryId,
+            })
+            .Distinct()
+            .ToListAsync();
+        Guid[] environmentIds = [.. relationIds.Select(item => item.EnvironmentId).Distinct()];
+        Guid[] definitionIds = [.. relationIds.Select(item => item.DefinitionId).Distinct()];
+        Guid[] categoryIds = [.. relationIds.Select(item => item.CategoryId).Distinct()];
+
+        var environments = await _dbContext.ResEnvironments
+            .Where(environment => environmentIds.Contains(environment.Id))
+            .OrderBy(environment => environment.Name)
+            .ToListAsync();
+        var definitions = await _dbContext.ResDefinitions
+            .Where(definition => definitionIds.Contains(definition.Id))
+            .OrderBy(definition => definition.Name)
+            .ToListAsync();
+        var categories = await _dbContext.ResCategories
+            .Where(category => categoryIds.Contains(category.Id))
+            .OrderBy(category => category.Name)
+            .ToListAsync();
+
+        return new ResourceBrowseOptionsDto
+        {
+            Environments = [.. environments.Select(ToBrowseOption)],
+            Definitions = [.. definitions.Select(ToBrowseOption)],
+            Categories = [.. categories.Select(ToBrowseOption)],
+        };
+    }
+
+    private static async Task<List<ResourceBrowseItemDto>> LoadResourceBrowseItemsAsync(
+        DefaultDbContext dbContext,
+        List<Resource> resources)
+    {
+        if (resources.Count == 0)
+        {
+            return [];
+        }
+
+        var environmentIds = resources.Select(resource => resource.EnvironmentId).Distinct().ToArray();
+        var categoryIds = resources.Select(resource => resource.CategoryId).Distinct().ToArray();
+        var definitionIds = resources.Select(resource => resource.DefinitionId).Distinct().ToArray();
+        var resourceIds = resources.Select(resource => resource.Id).ToArray();
+        var environments = (await dbContext.ResEnvironments
+            .Where(environment => environmentIds.Contains(environment.Id))
+            .ToListAsync()).ToDictionary(environment => environment.Id);
+        var categories = (await dbContext.ResCategories
+            .Where(category => categoryIds.Contains(category.Id))
+            .ToListAsync()).ToDictionary(category => category.Id);
+        var definitions = (await dbContext.ResDefinitions
+            .Where(definition => definitionIds.Contains(definition.Id))
+            .ToListAsync()).ToDictionary(definition => definition.Id);
+        var descriptions = await dbContext.ResValues
+            .Where(value => resourceIds.Contains(value.ResourceId)
+                && (value.PropertyNameSnapshot == DescriptionPropertyName
+                    || value.PropertyNameSnapshot == DescriptionPropertyNameEnglish
+                    || value.PropertyNameSnapshot == DescriptionPropertyNameLowercase))
+            .OrderByDescending(value => value.UpdatedTime)
+            .ToListAsync();
+        var descriptionByResourceId = descriptions
+            .GroupBy(value => value.ResourceId)
+            .ToDictionary(group => group.Key, group => group.First().Value);
+
+        return [.. resources.Select(resource => ResourceBrowseItemDto.FromEntity(
+            resource,
+            environments[resource.EnvironmentId],
+            categories[resource.CategoryId],
+            definitions[resource.DefinitionId],
+            descriptionByResourceId.GetValueOrDefault(resource.Id)))];
+    }
+
+    private static ResourceBrowseOptionDto ToBrowseOption(ResEnvironment entity)
+    {
+        return new ResourceBrowseOptionDto
+        {
+            Id = entity.Id,
+            Name = entity.Name,
+            Icon = entity.Icon,
+            Color = entity.Color,
+        };
+    }
+
+    private static ResourceBrowseOptionDto ToBrowseOption(ResDefinition entity)
+    {
+        return new ResourceBrowseOptionDto
+        {
+            Id = entity.Id,
+            Name = entity.Name,
+            Icon = entity.Icon,
+            Color = string.Empty,
+        };
+    }
+
+    private static ResourceBrowseOptionDto ToBrowseOption(ResCategory entity)
+    {
+        return new ResourceBrowseOptionDto
+        {
+            Id = entity.Id,
+            Name = entity.Name,
+            Icon = entity.Icon,
+            Color = entity.Color,
         };
     }
 

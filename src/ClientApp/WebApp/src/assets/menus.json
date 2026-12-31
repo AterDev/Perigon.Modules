@@ -34,6 +34,14 @@
     "menuType": 0,
     "children": [
       {
+        "name": "resource.menu.browse",
+        "path": "/resource/browse",
+        "accessCode": "resource-browse",
+        "icon": "deployed_code",
+        "sort": -1,
+        "menuType": 0
+      },
+      {
         "name": "resource.menu.resourceList",
         "path": "/resource/index",
         "accessCode": "resource-list",

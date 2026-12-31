@@ -12,6 +12,8 @@ Modules 使用单个 PostgreSQL 业务库，不再解析租户或按租户分库
 | `Iter2-NotificationAudit` | [PD0002-NotificationAudit](Iter2-NotificationAudit/PD0002-NotificationAudit.md) | NotificationMod 与 AuditMod 接入 Angular 后台。站内消息区分消息和公告，每位收件人单独保存阅读状态。审核流转与管理权限由服务端校验。 |
 | `Iter2-NotificationAudit` | [PD0003-ModuleLocalization](Iter2-NotificationAudit/PD0003-ModuleLocalization.md) | 前端业务模块使用各自的语言节点，宿主保留共享组件及旧菜单资源。 |
 | `Iter2-NotificationAudit` | [PD0004-BackendModuleLocalization](Iter2-NotificationAudit/PD0004-BackendModuleLocalization.md) | 后端继续使用 Share Localizer，以模块名前缀区分待打包资源。 |
+| `Iter3-DevCenter` | [PD0001-ResourceBrowser](Iter3-DevCenter/PD0001-ResourceBrowser.md) | 资源卡片、可选筛选项与详情共用服务端授权范围，属性按需加载。 |
+
 - 服务 HTTP JSON 元数据按实际请求体、handler 声明返回类型和直接 JSON 调用生成；OpenAPI 所需的非 JSON 类型作为显式兼容项。登录策略 JSON 使用 SystemMod 自有的源生成 Context。
 
 - ApiService 使用 OpenAPI 3.1 和共享构建任务生成的 `enum-meta.generated.xml`。非 Flags 整数枚举通过 `oneOf`/`const` 描述，别名使用 `anyOf`。枚举元数据嵌入程序集，Native AOT 不在运行时反射枚举字段。旧 `x-enumData` 扩展和 `/api/SysConfig/enum` 手写枚举目录已移除。

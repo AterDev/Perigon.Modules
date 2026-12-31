@@ -13,6 +13,8 @@ public sealed class ResourceEndpoints : RestEndpointBase
     {
         var group = MapGroup(endpoints, "/api/Resource", "Resource", WebConst.User);
         group.MapPost("list", ListAsync);
+        group.MapPost("browse", BrowseAsync);
+        group.MapGet("browse-options", BrowseOptionsAsync);
         group.MapGet("{id}", DetailAsync);
         group.MapPost("", AddAsync);
         group.MapPatch("{id}", UpdateAsync);
@@ -25,6 +27,20 @@ public sealed class ResourceEndpoints : RestEndpointBase
         ResourceManager manager)
     {
         return manager.FilterAsync(filter);
+    }
+
+    /// <summary>按当前用户的数据权限分页浏览资源卡片。</summary>
+    public static Task<PageList<ResourceBrowseItemDto>> BrowseAsync(
+        ResourceBrowseFilterDto filter,
+        ResourceManager manager)
+    {
+        return manager.BrowseAsync(filter);
+    }
+
+    /// <summary>获取当前用户有权浏览的资源筛选项。</summary>
+    public static Task<ResourceBrowseOptionsDto> BrowseOptionsAsync(ResourceManager manager)
+    {
+        return manager.BrowseOptionsAsync();
     }
 
     /// <summary>获取资源详情。</summary>

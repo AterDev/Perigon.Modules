@@ -9,6 +9,12 @@ import { AdminGuard } from 'src/app/modules/share/admin.guard';
 
 const routes: Routes = [
   { path: '', redirectTo: 'index', pathMatch: 'full' },
+  {
+    path: 'browse',
+    title: 'DevCenter',
+    loadComponent: () =>
+      import('./browse/browse').then((m) => m.ResourceBrowseComponent),
+  },
   { path: 'index', component: ResourceIndexComponent },
   { path: 'config', component: ResourceConfigIndexComponent },
   { path: 'definition', component: ResourceDefinitionIndexComponent },

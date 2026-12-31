@@ -1069,6 +1069,135 @@ public class ResourceModApiTests
 
     [ClassDataSource<TestHttpClientData>(Shared = SharedType.None)]
     [Test]
+    public async Task ResourceBrowse_ShouldApplyPermissionsAndReturnPrivacySafeCards(
+        TestHttpClientData data)
+    {
+        HttpClient adminClient = data.HttpClient;
+        (HttpClient userClient, _) = await data.CreateSysUserClientAsync();
+        ResourceFixture fixture = await CreateFixtureAsync(adminClient, includeDescription: true);
+        ResourceCreatedDto created = await PostAsync<ResourceCreatedDto>(
+            adminClient,
+            "/api/Resource",
+            new ResourceAddDto
+            {
+                Name = "Browse-visible-resource",
+                EnvironmentId = fixture.Environment.Id,
+                CategoryId = fixture.Category.Id,
+                DefinitionId = fixture.Definition.Id,
+                Values = fixture.Values
+            },
+            HttpStatusCode.Created);
+
+        try
+        {
+            using HttpClient unauthorizedClient = (GlobalHooks.App ?? throw new InvalidOperationException(
+                "AppHost is not running.")).CreateHttpClient("ApiService");
+            using HttpResponseMessage unauthorized = await unauthorizedClient.PostAsJsonAsync(
+                "/api/Resource/browse",
+                new ResourceBrowseFilterDto());
+            await Assert.That(unauthorized.StatusCode).IsIn(HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden);
+
+            ResourceBrowseOptionsDto beforeOptions = await GetAsync<ResourceBrowseOptionsDto>(
+                userClient,
+                "/api/Resource/browse-options",
+                HttpStatusCode.OK);
+            await Assert.That(beforeOptions.Environments.Any(item => item.Id == fixture.Environment.Id)).IsFalse();
+            JsonDocument beforePage = await PostAsync<JsonDocument>(
+                userClient,
+                "/api/Resource/browse",
+                new ResourceBrowseFilterDto { EnvironmentId = fixture.Environment.Id, SearchKey = "Browse-visible" },
+                HttpStatusCode.OK);
+            await Assert.That(beforePage.RootElement.GetProperty("count").GetInt32()).IsEqualTo(0);
+            using HttpResponseMessage deniedDetail = await userClient.GetAsync($"/api/Resource/{created.Id}");
+            await Assert.That(deniedDetail.StatusCode).IsEqualTo(HttpStatusCode.Forbidden);
+
+            JsonDocument roleList = await PostAsync<JsonDocument>(
+                adminClient,
+                "/api/SysRole/filter",
+                new SysRoleFilterDto { NameValue = "User", PageSize = 100 },
+                HttpStatusCode.OK);
+            Guid userRoleId = roleList.RootElement.GetProperty("data").EnumerateArray()
+                .Single(item => item.GetProperty("nameValue").GetString() == "User")
+                .GetProperty("id")
+                .GetGuid();
+
+            using HttpResponseMessage setPermissions = await adminClient.PutAsJsonAsync(
+                "/api/ResourceConfiguration/permissions",
+                new ResPermissionUpdateDto
+                {
+                    EnvironmentId = fixture.Environment.Id,
+                    CategoryId = fixture.Category.Id,
+                    RoleIds = [userRoleId]
+                });
+            await Assert.That(setPermissions.StatusCode).IsEqualTo(HttpStatusCode.OK);
+
+            ResourceBrowseOptionsDto options = await GetAsync<ResourceBrowseOptionsDto>(
+                userClient,
+                "/api/Resource/browse-options",
+                HttpStatusCode.OK);
+            await Assert.That(options.Environments.Any(item => item.Id == fixture.Environment.Id)).IsTrue();
+            await Assert.That(options.Definitions.Any(item => item.Id == fixture.Definition.Id)).IsTrue();
+            await Assert.That(options.Categories.Any(item => item.Id == fixture.Category.Id)).IsTrue();
+
+            JsonDocument page = await PostAsync<JsonDocument>(
+                userClient,
+                "/api/Resource/browse",
+                new ResourceBrowseFilterDto
+                {
+                    EnvironmentId = fixture.Environment.Id,
+                    DefinitionId = fixture.Definition.Id,
+                    CategoryId = fixture.Category.Id,
+                    SearchKey = "Browse-visible"
+                },
+                HttpStatusCode.OK);
+            JsonElement row = page.RootElement.GetProperty("data").EnumerateArray().Single();
+            ResourceBrowseItemDto card = row.Deserialize<ResourceBrowseItemDto>(JsonSerializerOptions.Web)!;
+            await Assert.That(card.Id).IsEqualTo(created.Id);
+            await Assert.That(card.Name).IsEqualTo("Browse-visible-resource");
+            await Assert.That(card.EnvironmentName).IsEqualTo(fixture.Environment.Name);
+            await Assert.That(card.CategoryName).IsEqualTo(fixture.Category.Name);
+            await Assert.That(card.DefinitionName).IsEqualTo(fixture.Definition.Name);
+            await Assert.That(card.Description).IsEqualTo("团队文档入口");
+
+            await Assert.That(row.TryGetProperty("values", out _)).IsFalse();
+            string serialized = row.GetRawText();
+            await Assert.That(serialized.Contains("192.168", StringComparison.Ordinal)).IsFalse();
+            await Assert.That(serialized.Contains("server", StringComparison.Ordinal)).IsFalse();
+
+            foreach ((string keyword, int expected) in new[] { ("文", 1), (fixture.Definition.Name, 1), ("192.168", 0), ("server", 0) })
+            {
+                using JsonDocument result = await PostAsync<JsonDocument>(
+                    userClient,
+                    "/api/Resource/browse",
+                    new ResourceBrowseFilterDto
+                    {
+                        EnvironmentId = fixture.Environment.Id,
+                        SearchKey = keyword
+                    },
+                    HttpStatusCode.OK);
+                await Assert.That(result.RootElement.GetProperty("count").GetInt32()).IsEqualTo(expected);
+            }
+
+            using HttpResponseMessage detail = await userClient.GetAsync($"/api/Resource/{created.Id}");
+            await Assert.That(detail.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        }
+        finally
+        {
+            await DeleteAsync(adminClient, $"/api/Resource/{created.Id}", HttpStatusCode.OK);
+            using HttpResponseMessage clearPermissions = await adminClient.PutAsJsonAsync(
+                "/api/ResourceConfiguration/permissions",
+                new ResPermissionUpdateDto
+                {
+                    EnvironmentId = fixture.Environment.Id,
+                    CategoryId = fixture.Category.Id,
+                    RoleIds = []
+                });
+            await Assert.That(clearPermissions.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        }
+    }
+
+    [ClassDataSource<TestHttpClientData>(Shared = SharedType.None)]
+    [Test]
     public async Task ResourceAndDefinitionApis_ShouldRejectInvalidValuesAndReferencedDeletes(
         TestHttpClientData data)
     {
@@ -1251,7 +1380,7 @@ public class ResourceModApiTests
         };
     }
 
-    private static async Task<ResourceFixture> CreateFixtureAsync(HttpClient client)
+    private static async Task<ResourceFixture> CreateFixtureAsync(HttpClient client, bool includeDescription = false)
     {
         string suffix = Guid.NewGuid().ToString("N");
         ResEnvironment environment = await PostAsync<ResEnvironment>(
@@ -1280,10 +1409,21 @@ public class ResourceModApiTests
             "/api/ResourceConfiguration/tags",
             new ResTagAddDto { Name = $"Tag-{suffix}", Color = "#fedcba" },
             HttpStatusCode.OK);
+        var input = DefinitionInput(suffix);
+        if (includeDescription)
+        {
+            input.Properties.Add(new ResDefinitionPropertyDto
+            {
+                Name = "描述",
+                ValueType = ResValueType.String,
+                Sort = 7
+            });
+        }
+
         ResDefinitionItemDto definition = await PostAsync<ResDefinitionItemDto>(
             client,
             "/api/ResourceConfiguration/definitions",
-            DefinitionInput(suffix),
+            input,
             HttpStatusCode.OK);
 
         ResDefinitionPropertyItemDto address = definition.Properties.Single(property => property.Name == "Address");
@@ -1293,7 +1433,7 @@ public class ResourceModApiTests
         ResDefinitionPropertyItemDto uri = definition.Properties.Single(property => property.Name == "Uri");
         ResDefinitionPropertyItemDto when = definition.Properties.Single(property => property.Name == "When");
 
-        return new ResourceFixture(
+        var fixture = new ResourceFixture(
             environment,
             category,
             group,
@@ -1308,6 +1448,16 @@ public class ResourceModApiTests
                 new ResourceValueDto { DefinitionPropertyId = uri.Id, Value = "https://example.com" },
                 new ResourceValueDto { DefinitionPropertyId = when.Id, Value = "2026-07-15" }
             ]);
+        if (includeDescription)
+        {
+            fixture.Values.Add(new ResourceValueDto
+            {
+                DefinitionPropertyId = definition.Properties.Single(property => property.Name == "描述").Id,
+                Value = "团队文档入口"
+            });
+        }
+
+        return fixture;
     }
 
     private static async Task<T> GetAsync<T>(HttpClient client, string path, HttpStatusCode status)

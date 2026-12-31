@@ -17,6 +17,14 @@ namespace UnitTest;
 public sealed class FilterJsonContextTests
 {
     [Test]
+    public async Task ResourceBrowse_ShouldRegisterResponseMetadata()
+    {
+        var context = ApiJsonSerializerContext.Default;
+        await Assert.That(context.GetTypeInfo(typeof(PageList<ResourceBrowseItemDto>))).IsNotNull();
+        await Assert.That(context.GetTypeInfo(typeof(ResourceBrowseOptionsDto))).IsNotNull();
+    }
+
+    [Test]
     public async Task PostFilterDtos_ShouldDeserializeInheritedPagingThroughGeneratedContext()
     {
         Type[] types =
@@ -27,6 +35,7 @@ public sealed class FilterJsonContextTests
             typeof(ArticleCategoryFilterDto),
             typeof(ArticleFilterDto),
             typeof(ResourceFilterDto),
+            typeof(ResourceBrowseFilterDto),
             typeof(UserFavoriteResourceFilterDto),
             typeof(UserResourceFilterDto),
             typeof(SysRoleFilterDto),
